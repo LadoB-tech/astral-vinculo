@@ -362,17 +362,12 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="title-av text-xl"><i class="ti ti-flame text-orange-400"></i> Desafíos de hoy (+30 pts)</h2>
-            <p class="text-xs text-slate-400">Cumplí un gesto para sumar puntos y ganar el premio del día</p>
+            <p class="text-xs text-slate-400">2 recomendados que cambian cada día + 1 propio. Cada uno tiene su chat.</p>
           </div>
-          <button onclick="shuffleChallenges()" class="text-xs bg-rose-500/20 text-rose-200 px-2.5 py-1 rounded-lg border border-rose-400/30"><i class="ti ti-dice-5"></i> Mezclar</button>
+          <span class="text-[10px] text-orange-200 bg-orange-500/15 border border-orange-400/30 px-2 py-1 rounded-full shrink-0"><i class="ti ti-clock"></i> Cambian a las 00:00</span>
         </div>
 
-        <div id="challenges-list" class="space-y-2"></div>
-
-        <div class="flex gap-2 pt-1">
-          <input id="custom-challenge-input" type="text" placeholder="Agregar desafío propio (ej. traer facturas)..." class="flex-1 bg-midnight/90 border border-rose-500/20 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500" />
-          <button onclick="addCustomChallenge()" class="bg-rose-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">+</button>
-        </div>
+        <div id="challenges-list" class="space-y-3"></div>
       </section>
 
       <!-- TAREAS PENDIENTES DE CONVIVENCIA -->
@@ -682,6 +677,8 @@
     state.capsulePhotos = state.capsulePhotos || { p1: '', p2: '' };
     state.history = state.history || {};
     state.advice = state.advice || { p1: '', p2: '' };
+    state.dayCustom = state.dayCustom || '';
+    state.challengeChats = state.challengeChats || {};
 
     // ===== SINCRONIZACIÓN (Firebase Realtime Database + login anónimo) =====
     // Completar con los datos del proyecto de Firebase (Configuración del proyecto > Tus apps > Web).
@@ -693,7 +690,7 @@
       appId: '1:376659001948:web:cf9015cc30e45819645c99'
     };
     // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
-    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'capsules', 'advice', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
+    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'capsules', 'advice', 'dayCustom', 'challengeChats', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
     const MEDIA_KEYS = ['avatars', 'capsulePhotos'];
     const ARRAY_KEYS = ['completedChallenges', 'customChallenges', 'tasks', 'dates'];
     let fbDb = null, fbUser = null, lastSynced = {}, listeners = [];
@@ -748,7 +745,8 @@
     function applyRemote(prefix, key, val) {
       if (val === null || val === undefined) {
         if (ARRAY_KEYS.includes(key)) val = [];
-        else if (['answers', 'history'].includes(key)) val = {};
+        else if (['answers', 'history', 'challengeChats'].includes(key)) val = {};
+        else if (key === 'dayCustom') val = '';
         else return;
       }
       if (ARRAY_KEYS.includes(key) && isObj(val)) val = Object.values(val);
@@ -1756,6 +1754,9 @@
       state.capsules = { p1: '', p2: '' };
       state.capsulePhotos = { p1: '', p2: '' };
       state.advice = { p1: '', p2: '' };
+      state.completedChallenges = [];
+      state.dayCustom = '';
+      state.challengeChats = {};
       state.day = today;
       saveState();
       renderAll();
@@ -2052,43 +2053,148 @@
         : (bothAnswered || state.activeUser === 'p2' ? ans.p2 : '🔒 Respondido (contestá vos para revelar)');
     }
 
-    function renderChallenges() {
-      const all = [...state.customChallenges, ...DEFAULT_CHALLENGES];
-      const container = document.getElementById('challenges-list');
-      container.innerHTML = all.slice(0, 8).map((c, idx) => {
-        const doneBy = state.completedChallenges.find(x => x.text === c);
-        return `
-          <div class="flex items-center justify-between gap-2 bg-midnight/75 p-3 rounded-xl border ${doneBy ? 'border-rose-500/40 opacity-75' : 'border-rose-500/15'}">
-            <p class="text-xs text-slate-200 leading-snug">${esc(c)}</p>
-            <button onclick="completeChallenge(${idx})" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${doneBy ? 'bg-rose-500/25 text-rose-300' : 'bg-rose-500 text-white'}">
-              ${doneBy ? `<i class="ti ti-check"></i> ${esc(doneBy.user)}` : '<i class="ti ti-flame"></i> Cumplir'}
-            </button>
-          </div>
-        `;
-      }).join('');
+    // ===== DESAFÍOS: 2 recomendados por día + 1 propio, cada uno con su chat =====
+    const openChats = new Set();
+    const dayNumAR = () => Math.floor(Date.parse(todayAR() + 'T12:00:00Z') / 86400000);
+
+    function todayChallenges() {
+      const n = DEFAULT_CHALLENGES.length, d = dayNumAR();
+      const a = d % n;
+      let b = (d * 7 + 3) % n;
+      if (b === a) b = (a + 5) % n;
+      const list = [{ slot: 'r0', text: DEFAULT_CHALLENGES[a] }, { slot: 'r1', text: DEFAULT_CHALLENGES[b] }];
+      if (state.dayCustom && state.dayCustom.text) list.push({ slot: 'c', text: state.dayCustom.text, by: state.dayCustom.by, custom: true });
+      return list;
     }
 
-    function completeChallenge(idx) {
-      const all = [...state.customChallenges, ...DEFAULT_CHALLENGES];
-      const text = all[idx];
-      if (state.completedChallenges.some(x => x.text === text)) return;
-      state.completedChallenges.push({ text, user: state[state.activeUser].name });
+    function linkify(t) {
+      return esc(t).replace(/(https?:\/\/[^\s<]+)/g, u => {
+        const music = /spotify|youtu|music|deezer|soundcloud/i.test(u);
+        return `<a href="${u}" target="_blank" rel="noopener" class="underline text-cyan-300 break-all"><i class="ti ${music ? 'ti-music' : 'ti-link'}"></i> ${music ? 'Escuchar canción' : u}</a>`;
+      });
+    }
+
+    function chatMsgs(slot) {
+      const c = (state.challengeChats || {})[slot] || {};
+      return Object.values(c).filter(m => m && m.text).sort((x, y) => x.t - y.t);
+    }
+
+    function renderChallenges() {
+      const container = document.getElementById('challenges-list');
+      // conservo lo que se está escribiendo si llega un mensaje mientras tanto
+      const drafts = {};
+      container.querySelectorAll('.chat-input').forEach(inp => { drafts[inp.dataset.slot] = inp.value; });
+      const focused = document.activeElement && document.activeElement.classList.contains('chat-input') ? document.activeElement.dataset.slot : null;
+      const me = state.activeUser;
+
+      const items = todayChallenges().map((c, i) => {
+        const doneBy = state.completedChallenges.find(x => x.text === c.text);
+        const msgs = chatMsgs(c.slot);
+        const open = openChats.has(c.slot);
+        const bubbles = msgs.map(m => {
+          const mine = m.from === me;
+          return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] rounded-2xl px-3 py-1.5 text-sm ${mine ? 'bg-rose-500/80 text-white rounded-br-md' : 'bg-white/10 text-slate-100 rounded-bl-md'}">
+              ${mine ? '' : `<p class="text-[10px] text-pink-300 font-semibold">${esc(state[m.from] ? state[m.from].name : '')}</p>`}
+              <p class="leading-snug break-words">${linkify(m.text)}</p>
+            </div></div>`;
+        }).join('');
+        return `
+          <div class="rounded-xl bg-midnight/75 border ${doneBy ? 'border-rose-500/40' : 'border-orange-400/20'} overflow-hidden">
+            <div class="flex items-center justify-between gap-2 p-3">
+              <div class="min-w-0">
+                <p class="text-[10px] uppercase tracking-wider font-semibold ${c.custom ? 'text-violet-300' : 'text-orange-300'}">${c.custom ? `<i class="ti ti-pencil"></i> Propio · de ${esc(c.by || '')}` : `<i class="ti ti-sparkles"></i> Recomendado ${i + 1}`}</p>
+                <p class="text-sm text-slate-100 leading-snug ${doneBy ? 'opacity-70' : ''}">${esc(c.text)}</p>
+              </div>
+              <button onclick="completeChallenge('${c.slot}')" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${doneBy ? 'bg-rose-500/25 text-rose-300' : 'bg-rose-500 text-white'}">
+                ${doneBy ? `<i class="ti ti-check"></i> ${esc(doneBy.user)}` : '<i class="ti ti-flame"></i> Cumplir'}
+              </button>
+            </div>
+            <div class="flex items-center gap-3 px-3 pb-2 -mt-1">
+              <button onclick="toggleChat('${c.slot}')" class="text-xs ${open ? 'text-cyan-200' : 'text-slate-400'} hover:text-cyan-200">
+                <i class="ti ti-message-circle"></i> Chat${msgs.length ? ` <span class="bg-cyan-400/20 text-cyan-200 rounded-full px-1.5">${msgs.length}</span>` : ''} <i class="ti ${open ? 'ti-chevron-up' : 'ti-chevron-down'}"></i>
+              </button>
+              ${c.custom && !doneBy ? `<button onclick="removeCustomChallenge()" class="text-xs text-slate-500 hover:text-rose-300 ml-auto"><i class="ti ti-x"></i> Quitar</button>` : ''}
+            </div>
+            ${open ? `<div class="border-t border-white/10 bg-black/25 p-3 space-y-2">
+              <div class="chat-box space-y-1.5 max-h-56 overflow-y-auto pr-1">${bubbles || '<p class="text-xs text-slate-500 text-center py-1">Mandale una canción, un link o aclarale algo sobre este desafío.</p>'}</div>
+              <div class="flex gap-2">
+                <input data-slot="${c.slot}" class="chat-input flex-1 bg-midnight/90 border border-cyan-400/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-300" placeholder="Escribí o pegá el link de una canción..." onkeydown="if(event.key==='Enter')sendChat('${c.slot}')" />
+                <button onclick="sendChat('${c.slot}')" class="bg-cyan-500/80 text-midnight font-semibold px-3 rounded-xl"><i class="ti ti-send"></i></button>
+              </div>
+            </div>` : ''}
+          </div>`;
+      });
+
+      if (!(state.dayCustom && state.dayCustom.text)) {
+        items.push(`
+          <div class="rounded-xl border border-dashed border-violet-400/40 bg-violet-500/5 p-3 space-y-2">
+            <p class="text-[10px] uppercase tracking-wider font-semibold text-violet-300"><i class="ti ti-pencil-plus"></i> Desafío propio de hoy (opcional)</p>
+            <div class="flex gap-2">
+              <input id="custom-challenge-input" type="text" maxlength="140" placeholder="Ej. traer facturas para la merienda" class="flex-1 bg-midnight/90 border border-violet-400/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" onkeydown="if(event.key==='Enter')addCustomChallenge()" />
+              <button onclick="addCustomChallenge()" class="bg-violet-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl"><i class="ti ti-plus"></i></button>
+            </div>
+          </div>`);
+      }
+      container.innerHTML = items.join('');
+
+      container.querySelectorAll('.chat-input').forEach(inp => {
+        if (drafts[inp.dataset.slot]) inp.value = drafts[inp.dataset.slot];
+        if (focused === inp.dataset.slot) inp.focus();
+      });
+      container.querySelectorAll('.chat-box').forEach(b => { b.scrollTop = b.scrollHeight; });
+    }
+
+    function toggleChat(slot) {
+      if (openChats.has(slot)) openChats.delete(slot); else openChats.add(slot);
+      FX.sonar('click');
+      renderChallenges();
+      if (openChats.has(slot)) {
+        const inp = document.querySelector(`.chat-input[data-slot="${slot}"]`);
+        if (inp && matchMedia('(min-width: 1024px)').matches) inp.focus();
+      }
+    }
+
+    function sendChat(slot) {
+      const inp = document.querySelector(`.chat-input[data-slot="${slot}"]`);
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) return;
+      inp.value = '';
+      state.challengeChats = state.challengeChats || {};
+      state.challengeChats[slot] = state.challengeChats[slot] || {};
+      const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      state.challengeChats[slot][id] = { from: state.activeUser, text: txt.slice(0, 500), t: Date.now() };
+      saveState();
+      renderChallenges();
+      FX.sonar('click');
+      FX.emoji(/https?:\/\//.test(txt) ? '🎵' : '💬');
+    }
+
+    function completeChallenge(slot) {
+      const c = todayChallenges().find(x => x.slot === slot);
+      if (!c || state.completedChallenges.some(x => x.text === c.text)) return;
+      state.completedChallenges.push({ text: c.text, user: state[state.activeUser].name });
       FX.llamas();
       FX.sonar('fuego');
       addPoints(30, '🔥');
       renderChallenges();
     }
 
-    function shuffleChallenges() {
-      DEFAULT_CHALLENGES.sort(() => Math.random() - 0.5);
-      renderChallenges();
-    }
-
     function addCustomChallenge() {
       const inp = document.getElementById('custom-challenge-input');
-      if (!inp.value.trim()) return;
-      state.customChallenges.unshift(inp.value.trim());
-      inp.value = '';
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) return;
+      state.dayCustom = { text: txt, by: state[state.activeUser].name };
+      saveState();
+      renderChallenges();
+      FX.brillos('✨');
+      FX.sonar('ok');
+    }
+
+    function removeCustomChallenge() {
+      if (!confirm('¿Quitar el desafío propio de hoy? También se borra su chat.')) return;
+      state.dayCustom = '';
+      if (state.challengeChats) delete state.challengeChats.c;
       saveState();
       renderChallenges();
     }
