@@ -1,0 +1,99 @@
+name: Notificaciones Astral Vinculo
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: notificaciones
+  cancel-in-progress: false
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Mandar avisos
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          npm init -y > /dev/null
+          npm install firebase-admin@12 --silent --no-audit --no-fund
+          cat > notify.mjs <<'EOF'
+          import admin from 'firebase-admin';
+          const DB = 'https://astral-vinculo-default-rtdb.firebaseio.com';
+          const APP = 'https://ladob-tech.github.io/astral-vinculo/';
+          admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.SA)), databaseURL: DB });
+          const db = admin.database();
+          const tz = 'America/Argentina/Buenos_Aires';
+          const today = new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date());
+          const hour = Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hour12: false }).format(new Date()));
+          const [ty, tm, td] = today.split('-').map(Number);
+
+          const tok = (await admin.app().options.credential.getAccessToken()).access_token;
+          const codes = Object.keys((await (await fetch(`${DB}/parejas.json?shallow=true&access_token=${tok}`)).json()) || {});
+          let sent = 0;
+
+          async function send(base, tokens, to, title, body) {
+            for (const [uid, t] of Object.entries(tokens)) {
+              if (!t || !t.token || (to !== 'both' && t.who !== to)) continue;
+              try {
+                await admin.messaging().send({
+                  token: t.token,
+                  data: { title, body: body || '', link: APP },
+                  webpush: { headers: { Urgency: 'high', TTL: '86400' } }
+                });
+                sent++;
+              } catch (e) {
+                console.log('error', e.code);
+                if (/registration-token-not-registered|invalid-registration-token|invalid-argument/.test(e.code || '')) {
+                  await base.child('pushTokens/' + uid).remove();
+                }
+              }
+            }
+          }
+
+          for (const code of codes) {
+            const base = db.ref(`parejas/${code}/data`);
+            const tokens = (await base.child('pushTokens').once('value')).val() || {};
+            const queue = (await base.child('notifyQueue').once('value')).val() || {};
+            for (const [id, m] of Object.entries(queue)) {
+              if (m && Date.now() - (m.t || 0) < 86400000) await send(base, tokens, m.to, m.title, m.body);
+              await base.child('notifyQueue/' + id).remove();
+            }
+            // aviso de cumples y aniversarios, una vez por día a partir de las 9
+            if (hour >= 9 && Object.keys(tokens).length) {
+              const last = (await base.child('lastDaily').once('value')).val();
+              if (last !== today) {
+                await base.child('lastDaily').set(today);
+                const [p1, p2, dates] = await Promise.all(['p1', 'p2', 'dates'].map(async k => (await base.child(k).once('value')).val()));
+                const out = [];
+                for (const p of [p1, p2]) {
+                  if (p && p.date) {
+                    const [y, m, d] = p.date.split('-').map(Number);
+                    if (m === tm && d === td) out.push(`🎂 Hoy es el cumple de ${p.name}: cumple ${ty - y}`);
+                  }
+                }
+                for (const ev of Object.values(dates || {})) {
+                  if (!ev || !ev.date) continue;
+                  const [y, m, d] = ev.date.split('-').map(Number);
+                  const rep = ev.repeat || (/cumple|aniversario|conocimos|novios|casamos|compromet/i.test(ev.title || '') ? 'year' : 'once');
+                  if (rep === 'year' && m === tm && d === td && ty > y) out.push(`💞 ${ev.title}: cumplen ${ty - y} ${ty - y === 1 ? 'año' : 'años'}`);
+                  if (rep === 'month' && d === td && (ty - y) * 12 + (tm - m) > 0) {
+                    const months = (ty - y) * 12 + (tm - m);
+                    out.push(`💞 ${ev.title}: cumplen ${months % 12 === 0 ? (months / 12) + (months === 12 ? ' año' : ' años') : months + (months === 1 ? ' mes' : ' meses')}`);
+                  }
+                  if (rep === 'once' && ev.date === today) out.push(`📌 Hoy: ${ev.title}`);
+                }
+                if (out.length) await send(base, tokens, 'both', '🎉 ¡Hoy es un día especial!', out.join(' · '));
+              }
+            }
+          }
+          console.log(`Parejas: ${codes.length} · avisos enviados: ${sent}`);
+          process.exit(0);
+          EOF
+          node notify.mjs
