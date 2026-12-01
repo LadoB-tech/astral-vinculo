@@ -29,6 +29,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
@@ -272,6 +273,9 @@
 
     <!-- TAB 1: HOY (ordenado de más a menos importante) -->
     <div id="tab-hoy" class="tab-grid space-y-5">
+
+      <!-- ACTIVAR NOTIFICACIONES -->
+      <section id="notify-box" class="hidden rounded-2xl p-3.5 bg-cyan-500/10 border border-cyan-400/30" style="grid-column: 1 / -1"></section>
 
       <!-- FECHA ESPECIAL DE HOY (solo aparece ese día) -->
       <section id="today-events" class="hidden card-quimica rounded-2xl p-4" style="grid-column: 1 / -1"></section>
@@ -719,6 +723,7 @@
       authDomain: 'astral-vinculo.firebaseapp.com',
       databaseURL: 'https://astral-vinculo-default-rtdb.firebaseio.com',
       projectId: 'astral-vinculo',
+      messagingSenderId: '376659001948',
       appId: '1:376659001948:web:cf9015cc30e45819645c99'
     };
     // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
@@ -1580,6 +1585,85 @@
         ${aiButton(q)}`);
     }
 
+
+    // ===== NOTIFICACIONES (las manda GitHub cada ~5 min a través de Firebase) =====
+    const VAPID_KEY = 'BI1QhHLF8dJ2vYU0raGmWzFoeVBSzUna5A4iPx6FxrFnEZBtP6bdkY7CSpEm0HBjJyKur2H5cBxcaYIbCHeIxyo';
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+    function notifyStatus() {
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+        if (isIOS && !isStandalone) return 'ios-install';
+        return 'unsupported';
+      }
+      if (isIOS && !isStandalone) return 'ios-install';
+      return Notification.permission; // 'default' | 'granted' | 'denied'
+    }
+
+    // Deja un aviso en la cola para que GitHub se lo mande al otro celular
+    function notifyPartner(title, body, to) {
+      try {
+        if (!state.cloud || !state.cloud.linked || !fbDb) return;
+        const dest = to || (state.activeUser === 'p1' ? 'p2' : 'p1');
+        fbDb.ref(`parejas/${state.cloud.room}/data/notifyQueue`).push({
+          to: dest, from: state.activeUser, title: String(title).slice(0, 80), body: String(body || '').slice(0, 160), t: Date.now()
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    async function registerPush(ask) {
+      try {
+        if (!state.cloud || !state.cloud.linked) { if (ask) FX.cartel('Primero vinculen los celulares ☁️'); return false; }
+        const st = notifyStatus();
+        if (st === 'ios-install' || st === 'unsupported' || st === 'denied') { renderNotifyBox(); return false; }
+        if (st === 'default') {
+          if (!ask) return false;
+          const perm = await Notification.requestPermission();
+          if (perm !== 'granted') { renderNotifyBox(); return false; }
+        }
+        let vapid = VAPID_KEY;
+        if (vapid.startsWith('PEGAR')) {
+          try { vapid = (await (await fetch('./vapid.txt', { cache: 'no-store' })).text()).trim(); } catch (e) { vapid = ''; }
+        }
+        if (!vapid || vapid.length < 40 || /</.test(vapid)) { if (ask) FX.cartel('Falta la clave de notificaciones (vapid.txt)'); return false; }
+        await initCloud();
+        const reg = await navigator.serviceWorker.register('./sw.js');
+        await navigator.serviceWorker.ready;
+        const token = await firebase.messaging().getToken({ vapidKey: vapid, serviceWorkerRegistration: reg });
+        if (!token) return false;
+        await fbDb.ref(`parejas/${state.cloud.room}/data/pushTokens/${fbUser.uid}`).set({ token, who: state.activeUser, t: Date.now(), ios: isIOS });
+        if (ask) { FX.cartel('🔔 ¡Notificaciones activadas!'); FX.confeti(); FX.sonar('tada'); }
+        renderNotifyBox();
+        return true;
+      } catch (e) {
+        if (ask) FX.cartel('No se pudieron activar. Probá de nuevo');
+        return false;
+      }
+    }
+
+    function renderNotifyBox() {
+      const box = document.getElementById('notify-box');
+      if (!box) return;
+      const st = notifyStatus();
+      const linked = state.cloud && state.cloud.linked;
+      let html = '';
+      if (!linked) html = '';
+      else if (st === 'granted') html = '';
+      else if (st === 'ios-install') html = `
+        <p class="text-sm text-white font-medium"><i class="ti ti-bell-ringing"></i> Activá las notificaciones</p>
+        <p class="text-xs text-slate-300 mt-1">En iPhone, primero agregá la app a la pantalla de inicio: tocá <b>Compartir</b> <i class="ti ti-share-2"></i> y después <b>"Agregar a inicio"</b>. Abrila desde ese ícono y vas a ver acá el botón para activarlas.</p>`;
+      else if (st === 'denied') html = `
+        <p class="text-sm text-white font-medium"><i class="ti ti-bell-off"></i> Las notificaciones están bloqueadas</p>
+        <p class="text-xs text-slate-300 mt-1">Habilitalas desde los ajustes del celular para esta app y volvé a abrirla.</p>`;
+      else if (st === 'default') html = `
+        <div class="flex items-center gap-3">
+          <p class="text-sm text-white flex-1"><i class="ti ti-bell-ringing"></i> Enterate cuando tu pareja te mande algo</p>
+          <button onclick="registerPush(true)" class="shrink-0 bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-xs font-semibold px-3 py-2 rounded-xl">Activar</button>
+        </div>`;
+      box.innerHTML = html;
+      box.classList.toggle('hidden', !html);
+    }
+
     // ===== PESTAÑA HOY: EL CIELO DE HOY =====
     let dayCache = null;
     function getDay() {
@@ -1977,6 +2061,7 @@
       const txt = inp.value.trim();
       if (!txt) return;
       state.advice[state.activeUser] = txt;
+      notifyPartner(`💬 ${state[state.activeUser].name} te dejó un consejo`, txt);
       inp.value = '';
       saveState();
       renderAdvice();
@@ -2062,7 +2147,7 @@
       const wasEmpty = !state.capsules[state.activeUser];
       state.capsules[state.activeUser] = txt;
       inp.value = '';
-      if (wasEmpty) addPoints(15, '💌');
+      if (wasEmpty) { addPoints(15, '💌'); notifyPartner(`💌 ${state[state.activeUser].name} te dejó una cápsula`, 'Escribí la tuya para poder leerla'); }
       else saveState();
       renderCapsule();
     }
@@ -2140,7 +2225,7 @@
       const firstTime = !state.answers[key][state.activeUser];
       state.answers[key][state.activeUser] = val;
       document.getElementById('my-answer-input').value = '';
-      if (firstTime) addPoints(20, '💞');
+      if (firstTime) { addPoints(20, '💞'); notifyPartner(`🃏 ${state[state.activeUser].name} respondió una carta`, 'Respondé vos para ver su respuesta'); }
       else saveState();
       renderQuestion();
     }
@@ -2329,6 +2414,7 @@
       if (!txt) return;
       inp.value = '';
       pushChat(slot, { text: txt.slice(0, 500) });
+      notifyPartner(/https?:\/\//.test(txt) ? `🎵 ${state[state.activeUser].name} te mandó una canción` : `💬 ${state[state.activeUser].name} te escribió`, txt.replace(/https?:\/\/\S+/g, '').trim() || 'Abrí el desafío para escucharla');
       renderChallenges();
       FX.sonar('click');
       FX.emoji(/https?:\/\//.test(txt) ? '🎵' : '💬');
@@ -2341,6 +2427,7 @@
       proofSlot = slot;
       if (c.together) {
         state.completedChallenges.push({ slot, text: c.text, user: 'Los dos', together: true, t: Date.now() });
+        notifyPartner('👫 ¡Desafío de a dos cumplido! +30 para cada uno', c.text);
         state.p1.score = (state.p1.score || 0) + 30;
         state.p2.score = (state.p2.score || 0) + 30;
         saveState();
@@ -2354,6 +2441,7 @@
         FX.pop(document.getElementById('p2-score'));
       } else {
         state.completedChallenges.push({ slot, text: c.text, user: state[state.activeUser].name, t: Date.now() });
+        notifyPartner(`🔥 ${state[state.activeUser].name} cumplió un desafío`, c.text);
         FX.llamas();
         FX.sonar('fuego');
         addPoints(30, '🔥');
@@ -2374,7 +2462,7 @@
     function sendProof(slot) {
       const inp = document.getElementById('proof-input');
       const txt = inp ? inp.value.trim() : '';
-      if (txt) pushChat(slot, { text: '✅ ' + txt.slice(0, 500) });
+      if (txt) { pushChat(slot, { text: '✅ ' + txt.slice(0, 500) }); notifyPartner(`✅ ${state[state.activeUser].name} te contó cómo fue`, txt); }
       proofSlot = null;
       if (txt) { openChats.add(slot); FX.emoji('💬'); FX.sonar('click'); }
       renderChallenges();
@@ -2393,6 +2481,7 @@
       const pi = document.getElementById('proof-input');
       const caption = isProof && pi && pi.value.trim() ? '✅ ' + pi.value.trim().slice(0, 500) : (isProof ? '✅ ¡Hecho!' : '📷');
       pushChat(slot, { text: caption, img });
+      notifyPartner(`📷 ${state[state.activeUser].name} te mandó una foto`, isProof ? 'De un desafío cumplido' : 'En el chat de un desafío');
       if (isProof) proofSlot = null;
       openChats.add(slot);
       renderChallenges();
@@ -2452,6 +2541,7 @@
       const key = 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
       state.customList = state.customList || {};
       state.customList[key] = { text: txt, by: state[state.activeUser].name, byKey: state.activeUser, for: sel ? sel.value : 'both', t: Date.now() };
+      if (!sel || sel.value !== state.activeUser) notifyPartner(`✨ ${state[state.activeUser].name} te propuso un desafío`, txt);
       saveState();
       renderChallenges();
       FX.brillos('✨');
@@ -2692,6 +2782,7 @@
       state.activeUser = who.value;
       chartView = who.value;
       dayCache = null;
+      setTimeout(() => { if (notifyStatus() === 'granted') registerPush(false); }, 1500);
       delete state.whoPending;
       state.setupDone = true;
 
@@ -2721,6 +2812,7 @@
       document.getElementById('active-user-label').textContent = state.setupDone ? `Soy ${state[state.activeUser].name}` : 'Configurar';
       renderAstralMsg();
       renderAdvice();
+      renderNotifyBox();
       renderSky();
       renderScoreboard();
       renderCapsule();
@@ -2737,6 +2829,7 @@
 
     renderAll();
     FX.renderMute();
+    setTimeout(() => { if (notifyStatus() === 'granted') registerPush(false); }, 2500);
     FX.entrar(document.getElementById('tab-hoy'));
     if (!state.setupDone) openModal('astro-modal');
     startCloud();
