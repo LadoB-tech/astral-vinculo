@@ -584,6 +584,7 @@
         <p id="link-code-show" class="text-3xl font-semibold tracking-[0.3em] text-cyan-200"></p>
         <button onclick="copyLinkCode()" class="text-rose-200 underline">Copiar código</button>
         <p id="link-members" class="text-slate-400"></p>
+        <button onclick="reconnectSame()" class="w-full bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold py-2.5 rounded-xl"><i class="ti ti-refresh"></i> Reconectar y elegir quién soy</button>
         <button onclick="unlinkPhone()" class="w-full bg-navylight border border-rose-400/20 text-slate-300 py-2 rounded-xl">Desvincular este celular</button>
       </div>
       <p id="link-msg" class="hidden text-[11px] text-amber-300 text-center"></p>
@@ -850,13 +851,24 @@
       const code = raw.slice(0, 4) + '-' + raw.slice(4);
       try {
         await initCloud();
-        const base = fbDb.ref(`parejas/${code}`);
-        await base.child(`members/${fbUser.uid}`).set('joined');
-        const snap = await base.child('data').once('value');
-        if (!snap.exists()) {
-          await base.child(`members/${fbUser.uid}`).remove();
-          throw new Error('no existe');
+      } catch (e) {
+        return linkMsg('No hay conexión. Revisá internet e intentá de nuevo.');
+      }
+      const base = fbDb.ref(`parejas/${code}`);
+      let snap = null;
+      // 1) si este celular ya estaba anotado en el código, se reconecta directo
+      try { snap = await base.child('data').once('value'); } catch (e) { snap = null; }
+      // 2) si no, se anota como integrante y vuelve a leer
+      if (!snap || !snap.exists()) {
+        let anotado = false;
+        try { await base.child(`members/${fbUser.uid}`).set('joined'); anotado = true; } catch (e) {}
+        try { snap = await base.child('data').once('value'); } catch (e) { snap = null; }
+        if (!snap || !snap.exists()) {
+          if (anotado) base.child(`members/${fbUser.uid}`).remove().catch(() => {});
+          return linkMsg('Ese código no existe. Revisalo y probá de nuevo.');
         }
+      }
+      try {
         // primero traigo todo lo de la pareja, así no piso sus datos con los míos
         lastSynced = {};
         const remote = snap.val();
@@ -864,15 +876,22 @@
         const media = (await base.child('media').once('value')).val() || {};
         MEDIA_KEYS.forEach(k => applyRemote('media/', k, media[k]));
         state.cloud = { room: code, linked: true };
+        state.whoPending = true;  // siempre pregunta quién es, así se puede corregir
         localStorage.setItem('astral_vinculo_v2', JSON.stringify(state));
         renderAll();
         listenCouple();
         closeModal('cloud-modal');
-        state.whoPending = true;  // que elija quién es con los datos de la pareja
+        FX.cartel('💞 ¡Conectados!');
+        FX.lluviaCorazones();
         setTimeout(() => openModal('astro-modal'), 600);
       } catch (e) {
-        linkMsg('Ese código no existe o ya tiene a los dos integrantes conectados.');
+        linkMsg('No se pudo conectar. Revisá internet e intentá de nuevo.');
       }
+    }
+
+    function reconnectSame() {
+      document.getElementById('join-code-input').value = state.cloud.room;
+      joinLink();
     }
 
     function copyLinkCode() {
