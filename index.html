@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <meta name="apple-mobile-web-app-title" content="Astral Vínculo" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -138,7 +141,10 @@
           <span class="text-rose-400 font-semibold">Premio en juego: </span>
           <span id="daily-reward-text" class="text-slate-200">Elegir la peli de hoy + 10 min de masajes</span>
         </div>
-        <button onclick="resetDailyPoints()" title="Reiniciar puntos del día" class="text-xs text-slate-400 hover:text-rose-300">↺</button>
+        <div class="flex items-center gap-3 shrink-0">
+          <button onclick="openModal('history-modal')" title="Historial de días" class="text-xs text-slate-300 hover:text-rose-300">📜 Historial</button>
+          <button onclick="resetDailyPoints()" title="Reiniciar puntos del día" class="text-xs text-slate-400 hover:text-rose-300">↺</button>
+        </div>
       </div>
     </section>
 
@@ -385,6 +391,18 @@
     </div>
   </div>
 
+  <!-- MODAL HISTORIAL DE DÍAS -->
+  <div id="history-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold text-white">Historial de días</h3>
+        <button onclick="closeModal('history-modal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-400">Cada día a las 00:00 los puntos y las cápsulas vuelven a cero, y el resumen del día queda guardado acá.</p>
+      <div id="history-list" class="space-y-3"></div>
+    </div>
+  </div>
+
   <!-- MODAL CLOUD (FIREBASE + GOOGLE PHOTOS PICKER) -->
   <div id="cloud-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
@@ -521,6 +539,7 @@
     state.cloud = { room: (state.cloud && state.cloud.room && state.cloud.linked) ? state.cloud.room : '', linked: !!(state.cloud && state.cloud.linked) };
     state.avatars = state.avatars || { p1: '', p2: '' };
     state.capsulePhotos = state.capsulePhotos || { p1: '', p2: '' };
+    state.history = state.history || {};
 
     // ===== SINCRONIZACIÓN (Firebase Realtime Database + login anónimo) =====
     // Completar con los datos del proyecto de Firebase (Configuración del proyecto > Tus apps > Web).
@@ -532,7 +551,7 @@
       appId: '1:376659001948:web:cf9015cc30e45819645c99'
     };
     // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
-    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'capsules', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates'];
+    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'capsules', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
     const MEDIA_KEYS = ['avatars', 'capsulePhotos'];
     const ARRAY_KEYS = ['completedChallenges', 'customChallenges', 'tasks', 'dates'];
     let fbDb = null, fbUser = null, lastSynced = {}, listeners = [];
@@ -587,7 +606,7 @@
     function applyRemote(prefix, key, val) {
       if (val === null || val === undefined) {
         if (ARRAY_KEYS.includes(key)) val = [];
-        else if (['answers'].includes(key)) val = {};
+        else if (['answers', 'history'].includes(key)) val = {};
         else return;
       }
       if (ARRAY_KEYS.includes(key) && isObj(val)) val = Object.values(val);
@@ -1007,6 +1026,62 @@
     }
 
 
+    // ===== REINICIO DIARIO + HISTORIAL =====
+    // El día se cuenta con la hora de Argentina (cambia a las 00:00).
+    const todayAR = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
+    const esc = t => String(t || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function checkNewDay() {
+      const today = todayAR();
+      if (!state.day) { state.day = today; saveState(); return; }
+      if (state.day >= today) return;
+      const s1 = state.p1.score || 0, s2 = state.p2.score || 0;
+      const c = state.capsules || {};
+      const hadActivity = s1 || s2 || c.p1 || c.p2;
+      state.history = state.history || {};
+      // si el otro celular ya guardó ese día, no lo piso
+      if (hadActivity && !state.history[state.day]) {
+        state.history[state.day] = {
+          p1: { name: state.p1.name || '', score: s1, capsule: c.p1 || '' },
+          p2: { name: state.p2.name || '', score: s2, capsule: c.p2 || '' },
+          reward: state.reward || ''
+        };
+      }
+      state.p1.score = 0;
+      state.p2.score = 0;
+      state.capsules = { p1: '', p2: '' };
+      state.capsulePhotos = { p1: '', p2: '' };
+      state.day = today;
+      saveState();
+      renderAll();
+    }
+
+    function renderHistory() {
+      const box = document.getElementById('history-list');
+      const days = Object.keys(state.history || {}).sort().reverse();
+      if (!days.length) {
+        box.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">Todavía no hay días guardados. El primero aparece mañana.</p>';
+        return;
+      }
+      box.innerHTML = days.map(d => {
+        const h = state.history[d];
+        const [y, m, dd] = d.split('-');
+        const fecha = new Date(+y, +m - 1, +dd).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+        const a = h.p1 || {}, b = h.p2 || {};
+        const winner = a.score > b.score ? `🏆 Ganó ${esc(a.name)}` : b.score > a.score ? `🏆 Ganó ${esc(b.name)}` : '🤝 Empate astral';
+        const caps = [a, b].filter(x => x.capsule).map(x => `<p class="text-xs text-slate-300 italic"><span class="not-italic text-rose-300">${esc(x.name)}:</span> “${esc(x.capsule)}”</p>`).join('');
+        return `<div class="bg-midnight/70 rounded-xl p-3 border border-rose-500/20 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-semibold text-white capitalize">${fecha}</p>
+            <p class="text-[11px] text-rose-200">${winner}</p>
+          </div>
+          <p class="text-xs text-slate-300">${esc(a.name)} <b class="text-rose-400">${a.score || 0}</b> · ${esc(b.name)} <b class="text-pink-400">${b.score || 0}</b> pts</p>
+          ${h.reward ? `<p class="text-[11px] text-slate-400">Premio: ${esc(h.reward)}</p>` : ''}
+          ${caps}
+        </div>`;
+      }).join('');
+    }
+
     function nextAstralMessage() {
       state.astralIdx = (state.astralIdx + 1) % ASTRAL_MESSAGES.length;
       saveState();
@@ -1320,6 +1395,7 @@
         document.getElementById('astro-save-btn').textContent = first ? 'Empezar' : 'Guardar datos';
         document.getElementById('astro-modal-error').classList.add('hidden');
       }
+      if (id === 'history-modal') renderHistory();
       if (id === 'cloud-modal') {
         renderLinkModal();
         linkMsg('');
@@ -1376,6 +1452,10 @@
     renderAll();
     if (!state.setupDone) openModal('astro-modal');
     startCloud();
+    // si está vinculado, espera a recibir los datos de la pareja antes de revisar el día
+    setTimeout(checkNewDay, state.cloud.linked ? 4000 : 0);
+    setInterval(checkNewDay, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkNewDay, 1500); });
   </script>
 </body>
 </html>

@@ -4,14 +4,20 @@
   "description": "App de astrología, sinastría, retos diarios y conexión profunda para parejas.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#070B19",
+  "background_color": "#000000",
   "theme_color": "#070B19",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%23070B19'/><circle cx='256' cy='256' r='170' fill='none' stroke='%23F43F5E' stroke-width='16'/><circle cx='256' cy='256' r='110' fill='none' stroke='%23FB7185' stroke-width='8' stroke-dasharray='12 12'/><path d='M256 130 L282 230 L382 256 L282 282 L256 382 L230 282 L130 256 L230 230 Z' fill='%23F43F5E'/></svg>",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
