@@ -255,6 +255,9 @@
     <!-- TAB 1: HOY (ordenado de más a menos importante) -->
     <div id="tab-hoy" class="tab-grid space-y-5">
 
+      <!-- FECHA ESPECIAL DE HOY (solo aparece ese día) -->
+      <section id="today-events" class="hidden card-quimica rounded-2xl p-4" style="grid-column: 1 / -1"></section>
+
       <!-- 1. EL CIELO DE HOY -->
       <section class="card-cielo stars span-rows rounded-2xl p-4">
         <div class="flex items-start justify-between gap-3">
@@ -380,7 +383,7 @@
           <i class="ti ti-home-heart text-2xl text-emerald-300"></i>
         </div>
 
-        <div id="tasks-list" class="space-y-2"></div>
+        <div id="tasks-list" class="space-y-2 empty:hidden"></div>
 
         <div class="flex gap-2">
           <input id="new-task-input" type="text" placeholder="Ej. Sacar la basura hoy a la noche..." class="flex-1 bg-midnight/90 border border-rose-500/20 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500" />
@@ -400,11 +403,20 @@
 
         <div id="dates-list" class="space-y-2.5"></div>
 
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <input id="new-date-title" type="text" placeholder="Ej. Aniversario, Cumple..." class="bg-midnight/90 border border-rose-500/20 rounded-xl px-3 py-2 text-xs text-white" />
-          <input id="new-date-val" type="date" class="bg-midnight/90 border border-rose-500/20 rounded-xl px-3 py-2 text-xs text-white" />
+        <div class="rounded-xl border border-violet-400/25 bg-black/20 p-3 space-y-2">
+          <p class="text-[11px] uppercase tracking-wider font-semibold text-violet-300"><i class="ti ti-plus"></i> Agregar fecha</p>
+          <div id="date-presets" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <input id="new-date-title" type="text" maxlength="60" placeholder="Nombre (ej. Nos conocimos)" class="w-full bg-midnight/90 border border-violet-400/25 rounded-xl px-3 py-2 text-sm text-white" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="new-date-val" type="date" class="bg-midnight/90 border border-violet-400/25 rounded-xl px-3 py-2 text-sm text-white" />
+            <select id="new-date-repeat" class="bg-midnight/90 border border-violet-400/25 rounded-xl px-3 py-2 text-sm text-white">
+              <option value="year">Cada año</option>
+              <option value="month">Cada mes</option>
+              <option value="once">Una sola vez</option>
+            </select>
+          </div>
+          <button onclick="addImportantDate()" class="w-full bg-violet-500/80 text-white text-sm font-semibold py-2 rounded-xl hover:bg-violet-500"><i class="ti ti-calendar-heart"></i> Guardar fecha</button>
         </div>
-        <button onclick="addImportantDate()" class="w-full bg-navylight border border-rose-400/30 text-rose-200 text-xs font-semibold py-2 rounded-xl hover:bg-rose-500/20">+ Guardar fecha y sugerencia</button>
       </section>
     </div>
 
@@ -616,7 +628,7 @@
       "Hacerle el desayuno y llevárselo con un beso",
       "Comprarle su chocolate favorito de sorpresa",
       "Mandarle una canción sorpresa pensando en nosotros",
-      "Mandarle una canción especial para el próximo viaje juntos",
+      "Mandarle una canción especial para el próximo viaje",
       "Elegir la película de hoy y armar el plan completo",
       "Elegir una serie nueva para empezar juntos esta noche",
       "Vale por un rescate: hacerme cargo por completo de esa tarea doméstica que el otro odia",
@@ -660,10 +672,7 @@
       answers: {},
       completedChallenges: [],
       customChallenges: [],
-      tasks: [
-        { id: 1, text: 'Sacar la basura antes de dormir', done: false },
-        { id: 2, text: 'Lavar lo que quedó de la cena', done: false }
-      ],
+      tasks: [],
       dates: [],
       avatars: { p1: '', p2: '' },
       capsulePhotos: { p1: '', p2: '' },
@@ -678,7 +687,10 @@
     state.history = state.history || {};
     state.advice = state.advice || { p1: '', p2: '' };
     state.dayCustom = state.dayCustom || '';
+
+
     state.challengeChats = state.challengeChats || {};
+    state.challengeEdits = state.challengeEdits || {};
 
     // ===== SINCRONIZACIÓN (Firebase Realtime Database + login anónimo) =====
     // Completar con los datos del proyecto de Firebase (Configuración del proyecto > Tus apps > Web).
@@ -690,7 +702,7 @@
       appId: '1:376659001948:web:cf9015cc30e45819645c99'
     };
     // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
-    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'capsules', 'advice', 'dayCustom', 'challengeChats', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
+    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'capsules', 'advice', 'dayCustom', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
     const MEDIA_KEYS = ['avatars', 'capsulePhotos'];
     const ARRAY_KEYS = ['completedChallenges', 'customChallenges', 'tasks', 'dates'];
     let fbDb = null, fbUser = null, lastSynced = {}, listeners = [];
@@ -745,7 +757,7 @@
     function applyRemote(prefix, key, val) {
       if (val === null || val === undefined) {
         if (ARRAY_KEYS.includes(key)) val = [];
-        else if (['answers', 'history', 'challengeChats'].includes(key)) val = {};
+        else if (['answers', 'history', 'challengeChats', 'challengeEdits'].includes(key)) val = {};
         else if (key === 'dayCustom') val = '';
         else return;
       }
@@ -1757,6 +1769,7 @@
       state.completedChallenges = [];
       state.dayCustom = '';
       state.challengeChats = {};
+      state.challengeEdits = {};
       state.day = today;
       saveState();
       renderAll();
@@ -2057,15 +2070,24 @@
     const openChats = new Set();
     const dayNumAR = () => Math.floor(Date.parse(todayAR() + 'T12:00:00Z') / 86400000);
 
+    const TOGETHER_RE = /juntos|compartida|beso de 2 minutos/i;
+    let editingSlot = null;
+
     function todayChallenges() {
       const n = DEFAULT_CHALLENGES.length, d = dayNumAR();
       const a = d % n;
       let b = (d * 7 + 3) % n;
       if (b === a) b = (a + 5) % n;
-      const list = [{ slot: 'r0', text: DEFAULT_CHALLENGES[a] }, { slot: 'r1', text: DEFAULT_CHALLENGES[b] }];
-      if (state.dayCustom && state.dayCustom.text) list.push({ slot: 'c', text: state.dayCustom.text, by: state.dayCustom.by, custom: true });
+      const ed = state.challengeEdits || {};
+      const list = [a, b].map((k, i) => {
+        const orig = DEFAULT_CHALLENGES[k];
+        return { slot: 'r' + i, text: ed['r' + i] || orig, together: TOGETHER_RE.test(orig) };
+      });
+      if (state.dayCustom && state.dayCustom.text) list.push({ slot: 'c', text: state.dayCustom.text, by: state.dayCustom.by, custom: true, together: !!state.dayCustom.together });
       return list;
     }
+
+    const doneOf = c => state.completedChallenges.find(x => x.slot ? x.slot === c.slot : x.text === c.text);
 
     function linkify(t) {
       return esc(t).replace(/(https?:\/\/[^\s<]+)/g, u => {
@@ -2076,11 +2098,12 @@
 
     function chatMsgs(slot) {
       const c = (state.challengeChats || {})[slot] || {};
-      return Object.values(c).filter(m => m && m.text).sort((x, y) => x.t - y.t);
+      return Object.entries(c).filter(([, m]) => m && m.text).map(([id, m]) => ({ ...m, id })).sort((x, y) => x.t - y.t);
     }
 
     function renderChallenges() {
       const container = document.getElementById('challenges-list');
+      const editDraft = document.getElementById('edit-ch-input') ? document.getElementById('edit-ch-input').value : null;
       // conservo lo que se está escribiendo si llega un mensaje mientras tanto
       const drafts = {};
       container.querySelectorAll('.chat-input').forEach(inp => { drafts[inp.dataset.slot] = inp.value; });
@@ -2088,7 +2111,7 @@
       const me = state.activeUser;
 
       const items = todayChallenges().map((c, i) => {
-        const doneBy = state.completedChallenges.find(x => x.text === c.text);
+        const doneBy = doneOf(c);
         const msgs = chatMsgs(c.slot);
         const open = openChats.has(c.slot);
         const bubbles = msgs.map(m => {
@@ -2096,25 +2119,33 @@
           return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}">
             <div class="max-w-[85%] rounded-2xl px-3 py-1.5 text-sm ${mine ? 'bg-rose-500/80 text-white rounded-br-md' : 'bg-white/10 text-slate-100 rounded-bl-md'}">
               ${mine ? '' : `<p class="text-[10px] text-pink-300 font-semibold">${esc(state[m.from] ? state[m.from].name : '')}</p>`}
-              <p class="leading-snug break-words">${linkify(m.text)}</p>
+              <p class="leading-snug break-words">${linkify(m.text)}${m.edited ? ' <span class="text-[10px] opacity-60">(editado)</span>' : ''}</p>
+              ${mine ? `<p class="text-right text-[10px] opacity-75 mt-0.5"><button onclick="editChatMsg('${c.slot}','${m.id}')" class="hover:underline">Editar</button> · <button onclick="deleteChatMsg('${c.slot}','${m.id}')" class="hover:underline">Borrar</button></p>` : ''}
             </div></div>`;
         }).join('');
         return `
           <div class="rounded-xl bg-midnight/75 border ${doneBy ? 'border-rose-500/40' : 'border-orange-400/20'} overflow-hidden">
             <div class="flex items-center justify-between gap-2 p-3">
               <div class="min-w-0">
-                <p class="text-[10px] uppercase tracking-wider font-semibold ${c.custom ? 'text-violet-300' : 'text-orange-300'}">${c.custom ? `<i class="ti ti-pencil"></i> Propio · de ${esc(c.by || '')}` : `<i class="ti ti-sparkles"></i> Recomendado ${i + 1}`}</p>
-                <p class="text-sm text-slate-100 leading-snug ${doneBy ? 'opacity-70' : ''}">${esc(c.text)}</p>
+                <p class="text-[10px] uppercase tracking-wider font-semibold ${c.custom ? 'text-violet-300' : 'text-orange-300'}">${c.custom ? `<i class="ti ti-pencil"></i> Propio · de ${esc(c.by || '')}` : `<i class="ti ti-sparkles"></i> Recomendado ${i + 1}`}${c.together ? ' <span class="ml-1 normal-case tracking-normal bg-cyan-400/15 text-cyan-200 px-1.5 py-0.5 rounded-full">👫 De a dos</span>' : ''}</p>
+                ${editingSlot === c.slot
+                  ? `<div class="flex gap-1.5 mt-1"><input id="edit-ch-input" value="${esc(c.text)}" maxlength="140" class="flex-1 min-w-0 bg-midnight border border-orange-400/40 rounded-lg px-2 py-1 text-sm text-white" onkeydown="if(event.key==='Enter')saveChallengeEdit('${c.slot}');if(event.key==='Escape')cancelChallengeEdit()" />
+                      <button onclick="saveChallengeEdit('${c.slot}')" class="text-xs bg-orange-500 text-white px-2 rounded-lg"><i class="ti ti-check"></i></button>
+                      <button onclick="cancelChallengeEdit()" class="text-xs text-slate-400 px-1"><i class="ti ti-x"></i></button></div>`
+                  : `<p class="text-sm text-slate-100 leading-snug ${doneBy ? 'opacity-70' : ''}">${esc(c.text)}</p>`}
               </div>
-              <button onclick="completeChallenge('${c.slot}')" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${doneBy ? 'bg-rose-500/25 text-rose-300' : 'bg-rose-500 text-white'}">
-                ${doneBy ? `<i class="ti ti-check"></i> ${esc(doneBy.user)}` : '<i class="ti ti-flame"></i> Cumplir'}
+              <button onclick="completeChallenge('${c.slot}')" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${doneBy ? 'bg-rose-500/25 text-rose-300' : c.together ? 'bg-gradient-to-r from-cyan-500 to-rose-500 text-white' : 'bg-rose-500 text-white'}">
+                ${doneBy ? `<i class="ti ti-check"></i> ${esc(doneBy.user)}` : c.together ? '<i class="ti ti-hearts"></i> ¡Lo hicimos!' : '<i class="ti ti-flame"></i> Cumplir'}
               </button>
             </div>
             <div class="flex items-center gap-3 px-3 pb-2 -mt-1">
               <button onclick="toggleChat('${c.slot}')" class="text-xs ${open ? 'text-cyan-200' : 'text-slate-400'} hover:text-cyan-200">
                 <i class="ti ti-message-circle"></i> Chat${msgs.length ? ` <span class="bg-cyan-400/20 text-cyan-200 rounded-full px-1.5">${msgs.length}</span>` : ''} <i class="ti ${open ? 'ti-chevron-up' : 'ti-chevron-down'}"></i>
               </button>
-              ${c.custom && !doneBy ? `<button onclick="removeCustomChallenge()" class="text-xs text-slate-500 hover:text-rose-300 ml-auto"><i class="ti ti-x"></i> Quitar</button>` : ''}
+              <span class="ml-auto flex gap-3">
+                ${!doneBy && editingSlot !== c.slot ? `<button onclick="startChallengeEdit('${c.slot}')" class="text-xs text-slate-500 hover:text-orange-300"><i class="ti ti-pencil"></i> Editar</button>` : ''}
+                ${c.custom && !doneBy ? `<button onclick="removeCustomChallenge()" class="text-xs text-slate-500 hover:text-rose-300"><i class="ti ti-x"></i> Quitar</button>` : ''}
+              </span>
             </div>
             ${open ? `<div class="border-t border-white/10 bg-black/25 p-3 space-y-2">
               <div class="chat-box space-y-1.5 max-h-56 overflow-y-auto pr-1">${bubbles || '<p class="text-xs text-slate-500 text-center py-1">Mandale una canción, un link o aclarale algo sobre este desafío.</p>'}</div>
@@ -2134,6 +2165,7 @@
               <input id="custom-challenge-input" type="text" maxlength="140" placeholder="Ej. traer facturas para la merienda" class="flex-1 bg-midnight/90 border border-violet-400/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" onkeydown="if(event.key==='Enter')addCustomChallenge()" />
               <button onclick="addCustomChallenge()" class="bg-violet-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl"><i class="ti ti-plus"></i></button>
             </div>
+            <label class="flex items-center gap-2 text-xs text-slate-300"><input id="custom-together" type="checkbox" class="accent-cyan-400 w-4 h-4" /> 👫 Lo hacemos de a dos (suma a los dos)</label>
           </div>`);
       }
       container.innerHTML = items.join('');
@@ -2143,6 +2175,8 @@
         if (focused === inp.dataset.slot) inp.focus();
       });
       container.querySelectorAll('.chat-box').forEach(b => { b.scrollTop = b.scrollHeight; });
+      const ei = document.getElementById('edit-ch-input');
+      if (ei && editDraft !== null) ei.value = editDraft;
     }
 
     function toggleChat(slot) {
@@ -2172,11 +2206,70 @@
 
     function completeChallenge(slot) {
       const c = todayChallenges().find(x => x.slot === slot);
-      if (!c || state.completedChallenges.some(x => x.text === c.text)) return;
-      state.completedChallenges.push({ text: c.text, user: state[state.activeUser].name });
-      FX.llamas();
-      FX.sonar('fuego');
-      addPoints(30, '🔥');
+      if (!c || doneOf(c)) return;
+      if (c.together) {
+        state.completedChallenges.push({ slot, text: c.text, user: 'Los dos', together: true });
+        state.p1.score = (state.p1.score || 0) + 30;
+        state.p2.score = (state.p2.score || 0) + 30;
+        saveState();
+        renderScoreboard();
+        FX.llamas();
+        FX.confeti();
+        FX.emoji('👫');
+        FX.sonar('tada');
+        FX.cartel('+30 pts para los dos 👫');
+        FX.pop(document.getElementById('p1-score'));
+        FX.pop(document.getElementById('p2-score'));
+      } else {
+        state.completedChallenges.push({ slot, text: c.text, user: state[state.activeUser].name });
+        FX.llamas();
+        FX.sonar('fuego');
+        addPoints(30, '🔥');
+      }
+      renderChallenges();
+    }
+
+    function startChallengeEdit(slot) {
+      editingSlot = slot;
+      renderChallenges();
+      const inp = document.getElementById('edit-ch-input');
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    }
+
+    function cancelChallengeEdit() {
+      editingSlot = null;
+      renderChallenges();
+    }
+
+    function saveChallengeEdit(slot) {
+      const inp = document.getElementById('edit-ch-input');
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) return;
+      if (slot === 'c') state.dayCustom = { ...state.dayCustom, text: txt };
+      else { state.challengeEdits = state.challengeEdits || {}; state.challengeEdits[slot] = txt; }
+      editingSlot = null;
+      saveState();
+      renderChallenges();
+      FX.brillos('✏️');
+      FX.sonar('ok');
+    }
+
+    function editChatMsg(slot, id) {
+      const m = ((state.challengeChats || {})[slot] || {})[id];
+      if (!m || m.from !== state.activeUser) return;
+      const txt = prompt('Editar mensaje:', m.text);
+      if (txt === null || !txt.trim()) return;
+      state.challengeChats[slot][id] = { ...m, text: txt.trim().slice(0, 500), edited: true };
+      saveState();
+      renderChallenges();
+    }
+
+    function deleteChatMsg(slot, id) {
+      const m = ((state.challengeChats || {})[slot] || {})[id];
+      if (!m || m.from !== state.activeUser) return;
+      if (!confirm('¿Borrar este mensaje?')) return;
+      delete state.challengeChats[slot][id];
+      saveState();
       renderChallenges();
     }
 
@@ -2184,7 +2277,8 @@
       const inp = document.getElementById('custom-challenge-input');
       const txt = inp ? inp.value.trim() : '';
       if (!txt) return;
-      state.dayCustom = { text: txt, by: state[state.activeUser].name };
+      const tg = document.getElementById('custom-together');
+      state.dayCustom = { text: txt, by: state[state.activeUser].name, together: !!(tg && tg.checked) };
       saveState();
       renderChallenges();
       FX.brillos('✨');
@@ -2195,6 +2289,7 @@
       if (!confirm('¿Quitar el desafío propio de hoy? También se borra su chat.')) return;
       state.dayCustom = '';
       if (state.challengeChats) delete state.challengeChats.c;
+      state.completedChallenges = state.completedChallenges.filter(x => x.slot !== 'c');
       saveState();
       renderChallenges();
     }
@@ -2228,42 +2323,132 @@
       renderTasks();
     }
 
+    // ===== FECHAS: cumpleaños automáticos + fechas que se repiten cada mes o cada año =====
+    const DATE_PRESETS = [
+      ['💫', 'Nos conocimos', 'year'], ['💞', 'Nos pusimos de novios', 'month'], ['💍', 'Nos comprometimos', 'year'],
+      ['💒', 'Nos casamos', 'year'], ['🏡', 'Nos mudamos juntos', 'year']
+    ];
+    const DATE_IDEAS = [
+      'Noche sin celulares, comida favorita y playlist dedicada',
+      'Escapada de tarde con merienda especial y carta escrita',
+      'Masajes, película elegida por el homenajeado/a y brindis',
+      'Volver al lugar donde todo empezó y sacarse una foto igual',
+      'Cocinar juntos esa comida que los representa'
+    ];
+
+    function guessRepeat(d) {
+      if (d.repeat) return d.repeat;
+      return /cumple|aniversario|conocimos|novios|casamos|compromet/i.test(d.title || '') ? 'year' : 'once';
+    }
+
+    // Próxima vez que toca la fecha, días que faltan y cuántos años/meses se cumplen
+    function nextOcc(dateStr, repeat) {
+      const [ty, tm, td] = todayAR().split('-').map(Number);
+      const today = Date.UTC(ty, tm - 1, td);
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dim = (yy, mm) => new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+      let ny = y, nm = m;
+      if (repeat === 'year') {
+        ny = ty;
+        if (Date.UTC(ny, m - 1, Math.min(d, dim(ny, m))) < today) ny++;
+      } else if (repeat === 'month') {
+        ny = ty; nm = tm;
+        if (Date.UTC(ny, nm - 1, Math.min(d, dim(ny, nm))) < today) { nm++; if (nm > 12) { nm = 1; ny++; } }
+        if (Date.UTC(ny, nm - 1, 1) < Date.UTC(y, m - 1, 1)) { ny = y; nm = m; } // todavía no empezó
+      }
+      const target = Date.UTC(ny, nm - 1, Math.min(d, dim(ny, nm)));
+      const diff = Math.round((target - today) / 86400000);
+      const years = ny - y, months = (ny - y) * 12 + (nm - m);
+      return { diff, years, months, day: d };
+    }
+
+    function allDates() {
+      const out = [];
+      ['p1', 'p2'].forEach(p => {
+        if (!state[p].date) return;
+        const o = nextOcc(state[p].date, 'year');
+        out.push({ auto: true, icon: '🎂', title: `Cumple de ${state[p].name}`, date: state[p].date, repeat: 'year', o,
+          count: o.years > 0 ? `cumple ${o.years}` : '', todayText: `¡Hoy es el cumple de ${state[p].name}! Cumple ${o.years} 🎂` });
+      });
+      (state.dates || []).forEach(d => {
+        if (!d || !d.date) return;
+        const repeat = guessRepeat(d);
+        const o = nextOcc(d.date, repeat);
+        let count = '';
+        if (repeat === 'year' && o.years > 0) count = `cumplen ${o.years} ${o.years === 1 ? 'año' : 'años'}`;
+        if (repeat === 'month' && o.months > 0) count = o.months % 12 === 0
+          ? `cumplen ${o.months / 12} ${o.months === 12 ? 'año' : 'años'}`
+          : `cumplen ${o.months} ${o.months === 1 ? 'mes' : 'meses'}`;
+        const preset = DATE_PRESETS.find(x => x[1] === d.title);
+        out.push({ ...d, repeat, o, count, icon: preset ? preset[0] : (repeat === 'once' ? '📌' : '💖'),
+          todayText: count ? `¡Hoy ${count}: ${d.title}! 💞` : `¡Hoy es el día: ${d.title}! 💞` });
+      });
+      return out.filter(x => x.repeat !== 'once' || x.o.diff >= -1).sort((a, b) => a.o.diff - b.o.diff);
+    }
+
     function renderDates() {
-      const now = new Date();
       const container = document.getElementById('dates-list');
-      container.innerHTML = state.dates.map(d => {
-        const target = new Date(d.date + 'T00:00:00');
-        const diff = Math.ceil((target - now) / 86400000);
-        const daysLabel = diff >= 0 ? `Faltan ${diff} días` : `Pasó hace ${Math.abs(diff)} días`;
+      const fmt = s => s.split('-').reverse().join('/');
+      const list = allDates();
+      container.innerHTML = list.map(d => {
+        const when = d.o.diff === 0 ? '¡Es hoy!' : d.o.diff === 1 ? 'Mañana' : d.o.diff < 0 ? 'Fue ayer' : `Faltan ${d.o.diff} días`;
+        const rep = d.repeat === 'month' ? `Todos los ${d.o.day} de cada mes` : d.repeat === 'year' ? `Cada año · ${fmt(d.date).slice(0, 5)}` : fmt(d.date);
         return `
-          <div class="bg-midnight/75 p-3 rounded-xl border border-rose-500/20 space-y-1">
-            <div class="flex items-center justify-between">
-              <p class="text-xs font-bold text-violet-200">${esc(d.title)}</p>
-              <span class="text-[10px] bg-rose-500/20 text-rose-200 px-2 py-0.5 rounded-full font-semibold">${daysLabel}</span>
+          <div class="bg-midnight/75 p-3 rounded-xl border ${d.o.diff === 0 ? 'border-pink-400/70' : 'border-violet-400/20'} space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-sm font-semibold text-violet-100 min-w-0 truncate">${d.icon} ${esc(d.title)}</p>
+              <span class="shrink-0 text-[11px] ${d.o.diff === 0 ? 'bg-pink-500 text-white' : 'bg-violet-500/20 text-violet-200'} px-2 py-0.5 rounded-full font-semibold">${when}</span>
             </div>
-            <p class="text-[11px] text-slate-400"><i class="ti ti-calendar"></i> ${d.date}</p>
-            <p class="text-xs text-violet-200/90 pt-0.5"><i class="ti ti-gift"></i> Sugerencia: ${d.idea}</p>
-          </div>
-        `;
-      }).join('');
+            <p class="text-[11px] text-slate-400"><i class="ti ti-calendar"></i> ${rep}${d.count ? ` · <span class="text-pink-300">${d.count}</span>` : ''}</p>
+            ${d.idea && d.repeat !== 'month' ? `<p class="text-xs text-violet-200/90"><i class="ti ti-gift"></i> Idea: ${esc(d.idea)}</p>` : ''}
+            ${d.auto ? '<p class="text-[10px] text-slate-500">Automático: sale de los datos de nacimiento</p>'
+                     : `<button onclick="deleteImportantDate(${d.id})" class="text-[11px] text-slate-500 hover:text-rose-300"><i class="ti ti-x"></i> Borrar</button>`}
+          </div>`;
+      }).join('') || '<p class="text-xs text-slate-400">Todavía no hay fechas. Carguen sus datos de nacimiento o agreguen una abajo.</p>';
+
+      const pre = document.getElementById('date-presets');
+      if (!pre.children.length) pre.innerHTML = DATE_PRESETS.map((x, i) =>
+        `<button onclick="useDatePreset(${i})" class="shrink-0 text-xs px-2.5 py-1.5 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-100">${x[0]} ${x[1]}</button>`).join('');
+
+      // cartel en Hoy cuando toca alguna fecha
+      const todays = list.filter(d => d.o.diff === 0);
+      const banner = document.getElementById('today-events');
+      banner.classList.toggle('hidden', !todays.length);
+      banner.innerHTML = todays.map(d => `<p class="text-lg font-medium text-white">${esc(d.todayText)}</p>`).join('') +
+        (todays.length ? '<p class="text-xs text-pink-200 mt-1"><i class="ti ti-gift"></i> Hoy se festeja: miren las ideas en Retos &amp; Casa</p>' : '');
+      const key = todayAR() + todays.map(d => d.title).join();
+      if (todays.length && window._datesCelebrated !== key) {
+        window._datesCelebrated = key;
+        setTimeout(() => { FX.lluviaCorazones(); FX.sonar('tada'); }, 900);
+      }
+    }
+
+    function useDatePreset(i) {
+      const [, title, repeat] = DATE_PRESETS[i];
+      document.getElementById('new-date-title').value = title;
+      document.getElementById('new-date-repeat').value = repeat;
+      FX.sonar('click');
+      const d = document.getElementById('new-date-val');
+      try { d.showPicker ? d.showPicker() : d.focus(); } catch (e) { d.focus(); }
     }
 
     function addImportantDate() {
       const title = document.getElementById('new-date-title').value.trim();
       const date = document.getElementById('new-date-val').value;
-      if (!title || !date) return;
-      const ideas = [
-        'Noche sin celulares, comida favorita y playlist dedicada',
-        'Escapada de tarde con merienda especial y carta escrita',
-        'Masajes, película elegida por el homenajeado/a y brindis'
-      ];
-      state.dates.unshift({
-        id: Date.now(),
-        title,
-        date,
-        idea: ideas[Math.floor(Math.random() * ideas.length)]
-      });
+      const repeat = document.getElementById('new-date-repeat').value;
+      if (!title || !date) { FX.cartel('Falta el nombre o la fecha'); return; }
+      state.dates.unshift({ id: Date.now(), title, date, repeat, idea: DATE_IDEAS[Math.floor(Math.random() * DATE_IDEAS.length)] });
       document.getElementById('new-date-title').value = '';
+      document.getElementById('new-date-val').value = '';
+      saveState();
+      renderDates();
+      FX.brillos('💖');
+      FX.sonar('ok');
+    }
+
+    function deleteImportantDate(id) {
+      if (!confirm('¿Borrar esta fecha?')) return;
+      state.dates = state.dates.filter(d => d.id !== id);
       saveState();
       renderDates();
     }
@@ -2343,7 +2528,16 @@
     }
 
 
+    // Limpia datos viejos: tareas de ejemplo de fábrica y cumples cargados a mano que ahora son automáticos
+    function sanitizeLegacy() {
+      const t0 = (state.tasks || []).length, d0 = (state.dates || []).length;
+      state.tasks = (state.tasks || []).filter(t => !((t.id === 1 && t.text === 'Sacar la basura antes de dormir') || (t.id === 2 && t.text === 'Lavar lo que quedó de la cena')));
+      state.dates = (state.dates || []).filter(d => !(/cumple/i.test(d.title || '') && ['p1', 'p2'].some(p => state[p] && state[p].date && state[p].date === d.date)));
+      return state.tasks.length !== t0 || state.dates.length !== d0;
+    }
+
     function renderAll() {
+      if (sanitizeLegacy()) saveState();
       document.getElementById('active-user-label').textContent = state.setupDone ? `Soy ${state[state.activeUser].name}` : 'Configurar';
       renderAstralMsg();
       renderAdvice();
