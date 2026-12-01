@@ -138,6 +138,10 @@
     .combo-ic { width: 24px; height: 24px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--pc); background: color-mix(in srgb, var(--pc) 18%, transparent); }
     .wheel-pl { cursor: pointer; transition: transform .2s; transform-box: fill-box; transform-origin: center; }
     .wheel-pl:hover, .wheel-pl:active { transform: scale(1.3); }
+    .more-box summary::-webkit-details-marker { display: none; }
+    .more-box .more-open { display: none; }
+    .more-box[open] .more-open { display: inline; }
+    .more-box[open] .more-closed { display: none; }
     .av-fx { position: fixed; pointer-events: none; z-index: 9999; }
     .av-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 9999; pointer-events: none; background: linear-gradient(90deg, #F43F5E, #EC4899); color: #fff; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.15rem; padding: .6rem 1.3rem; border-radius: 999px; box-shadow: 0 10px 30px rgba(244,63,94,.45); white-space: nowrap; }
     .nav-btn .ti { font-size: 22px; }
@@ -1291,12 +1295,12 @@
       const natal = ['sun', 'moon', 'mercury', 'venus', 'mars'].concat(chart.hasTime ? ['asc'] : []);
       natal.forEach(nk => {
         const a = aspectOf(sky.moon, chart.deg[nk], 6);
-        if (a) out.push({ moon: true, off: a.off, icon: 'ti-moon', color: PL[nk].color, text: MOON_T[nk][a.tone] });
+        if (a) out.push({ moon: true, off: a.off, tk: 'moon', nk, tone: a.tone, icon: 'ti-moon', color: PL[nk].color, text: MOON_T[nk][a.tone] });
       });
       ['venus', 'mars', 'mercury', 'sun'].forEach(tk => {
         ['sun', 'moon', 'venus', 'mars'].forEach(nk => {
           const a = aspectOf(sky[tk], chart.deg[nk], 3);
-          if (a) out.push({ moon: false, off: a.off, icon: PL[tk].icon, color: PL[tk].color, text: SLOW_T[tk][a.tone].replace('{p}', PL_THE[nk]) });
+          if (a) out.push({ moon: false, off: a.off, tk, nk, tone: a.tone, icon: PL[tk].icon, color: PL[tk].color, text: SLOW_T[tk][a.tone].replace('{p}', PL_THE[nk]) });
         });
       });
       const moonOnes = out.filter(x => x.moon).sort((a, b) => a.off - b.off);
@@ -1506,6 +1510,75 @@
       return { sonar, confeti, brillos, emoji, llamas, lluviaCorazones, cartel, pop, entrar, toggle, renderMute };
     })();
 
+
+    // ===== "VER MÁS" Y "CONSULTAR CON LA IA" =====
+    const NATAL_AREA = { sun: 'su esencia y su energía vital', moon: 'sus emociones y lo que necesita para sentirse bien', mercury: 'su forma de pensar y de comunicarse', venus: 'cómo da y recibe amor', mars: 'su deseo, su energía y su manera de enojarse', asc: 'cómo se muestra hacia afuera' };
+    const TRANSIT_ACT = { moon: 'La Luna marca el ánimo del día y se mueve rápido', sun: 'El Sol ilumina y le da protagonismo a lo que toca', mercury: 'Mercurio activa charlas, mensajes e ideas', venus: 'Venus trae ganas de mimos, placer y armonía', mars: 'Marte aporta empuje, deseo e impaciencia' };
+    const TONE_DESC = ['se juntan: el efecto es fuerte y directo', 'se llevan bien: todo fluye más fácil', 'están en tensión: puede haber roce, pero también motivación'];
+    const DURATION = { moon: 'unas horas (hoy)', sun: '2 o 3 días', mercury: '2 o 3 días', venus: '2 o 3 días', mars: 'alrededor de una semana' };
+    const PARTNER_TIP = {
+      sun: ['Reconocele en voz alta algo que hizo bien.', 'No compitas: dejale ganar esta.'],
+      moon: ['Un abrazo largo y su comida favorita.', 'Escuchá sin dar soluciones: solo acompañá.'],
+      mercury: ['Buen día para planear algo juntos charlando.', 'Hablá claro y sin ironías; mejor en persona que por audio.'],
+      venus: ['Un mensaje cariñoso o un piropo le cambia el día.', 'Un gesto chiquito de cariño: un mimo o un mensaje lindo.'],
+      mars: ['Proponé un plan activo o un encuentro intenso.', 'Dale espacio y no entres en discusiones por pavadas.'],
+      asc: ['Decile lo bien que se ve hoy.', 'Dale un rato para estar en su mundo.']
+    };
+    const COMBO_INFO = {
+      venusMars: ['Venus de uno (cómo ama) con Marte del otro (cómo desea): es el termómetro de la atracción física.', ['Aprovechen la química: propongan algo nuevo en la intimidad.', 'Canalicen la tensión en juego y seducción, no en peleas.']],
+      sunMoon: ['El Sol de uno (su esencia) con la Luna del otro (sus emociones): muestra cuánto se sienten en casa juntos.', ['Celebren cómo se complementan.', 'Expliquen qué necesita cada uno, sin suponer.']],
+      moonMoon: ['Las dos Lunas: cómo procesa cada uno las emociones y el estrés.', ['Armen rituales de calma juntos.', 'Pregunten "¿qué necesitás ahora?" antes de actuar.']],
+      mercMerc: ['Los dos Mercurios: cómo piensan y se comunican.', ['Charlen de proyectos e ideas.', 'Bajen el tono y repitan lo que entendieron antes de responder.']],
+      marsMars: ['Los dos Martes: energía, deseo y forma de pelear.', ['Hagan deporte o planes activos juntos.', 'Eviten discutir con cansancio; descarguen energía antes.']]
+    };
+    const openMore = new Set();
+
+    function chartSummary(p) {
+      if (!state[p].date) return `${state[p].name} (sin fecha de nacimiento)`;
+      const c = calcChart(state[p]);
+      const parts = PLANETS.filter(pl => pl.k !== 'asc' || c.hasTime).map(pl => `${pl.name} en ${ZODIAC[signIdx(c.deg[pl.k])].name}`);
+      return `${state[p].name}: ${parts.join(', ')}`;
+    }
+
+    function aiLink(question) {
+      return 'https://claude.ai/new?q=' + encodeURIComponent(question);
+    }
+
+    function aiButton(question) {
+      return `<a href="${aiLink(question)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2 text-xs font-semibold text-cyan-100 bg-cyan-500/15 border border-cyan-400/30 rounded-full px-3 py-1.5 hover:bg-cyan-500/25"><i class="ti ti-message-chatbot"></i> Consultar con la IA <i class="ti ti-external-link"></i></a>`;
+    }
+
+    function moreBox(key, inner) {
+      const open = openMore.has(key);
+      return `<details class="more-box mt-1" ${open ? 'open' : ''} ontoggle="this.open ? openMore.add('${key}') : openMore.delete('${key}')">
+        <summary class="text-[11px] text-cyan-300 cursor-pointer select-none list-none"><span class="more-closed">Ver más <i class="ti ti-chevron-down"></i></span><span class="more-open">Ver menos <i class="ti ti-chevron-up"></i></span></summary>
+        <div class="mt-1.5 rounded-lg bg-white/5 border border-white/10 p-2.5 space-y-1.5 text-xs text-slate-200 leading-relaxed">${inner}</div>
+      </details>`;
+    }
+
+    function transitDetail(p, t) {
+      if (!t.tk) return '';
+      const name = state[p].name, other = state[p === 'p1' ? 'p2' : 'p1'].name;
+      const bin = t.tone === 2 ? 1 : 0;
+      const strong = t.moon ? (t.off < 1.5 ? 'Muy intenso hoy' : t.off < 3.5 ? 'Intenso' : 'Suave') : (t.off < 1 ? 'Muy intenso' : t.off < 2 ? 'Intenso' : 'Suave');
+      const q = `Soy ${name}. Mi carta natal: ${chartSummary(p)}. Mi pareja es ${chartSummary(p === 'p1' ? 'p2' : 'p1')}. Hoy (${todayAR()}) ${TK_NAME[t.tk]} ${['está en conjunción con', 'hace un aspecto armónico a', 'hace un aspecto tenso a'][t.tone]} ${PL_THE[t.nk]} de mi carta. ¿Qué significa para mí y para mi relación? Dame consejos concretos para hoy.`;
+      return moreBox(`${p}-${t.tk}-${t.nk}`, `
+        <p><b class="text-white">Qué significa:</b> ${TRANSIT_ACT[t.tk]}. En la carta de ${esc(name)}, ${PL_THE[t.nk]} habla de ${NATAL_AREA[t.nk]}. Hoy ${TONE_DESC[t.tone]}.</p>
+        <p><b class="text-white">Cuánto dura:</b> ${DURATION[t.tk]}. <span class="text-cyan-200">· ${strong}</span></p>
+        <p><b class="text-white">Consejo para ${esc(other)}:</b> ${PARTNER_TIP[t.nk][bin]}</p>
+        ${aiButton(q)}`);
+    }
+
+    function comboDetail(x) {
+      const info = COMBO_INFO[x.type];
+      const q = `Somos una pareja. ${chartSummary('p1')}. ${chartSummary('p2')}. En nuestra sinastría: ${x.text.replace(/<[^>]+>/g, '')} ¿Qué significa esto para nuestra relación y qué nos recomendás?`;
+      return moreBox(`combo-${x.type}-${x.from}`, `
+        <p><b class="text-white">Qué mide:</b> ${info[0]}</p>
+        <p><b class="text-white">En ustedes:</b> ${['Fusión: los planetas están juntos y el efecto es muy fuerte.', 'Fluye: se potencian sin esfuerzo.', 'Tensión: hay chispa y roce; bien llevado, los hace crecer.'][x.tone]}</p>
+        <p><b class="text-white">Consejo:</b> ${info[1][x.tone === 2 ? 1 : 0]}</p>
+        ${aiButton(q)}`);
+    }
+
     // ===== PESTAÑA HOY: EL CIELO DE HOY =====
     let dayCache = null;
     function getDay() {
@@ -1537,7 +1610,7 @@
         const col = p === 'p1' ? '#FB7185' : '#F472B6';
         return `<div class="rounded-xl bg-black/25 border border-white/10 p-2.5">
           <p class="text-[11px] font-semibold tracking-wider uppercase mb-1" style="color:${col}"><i class="ti ti-user-heart"></i> Para ${esc(state[p].name)}</p>
-          ${tr.map(t => `<p class="text-xs text-slate-200 leading-relaxed flex gap-1.5"><i class="ti ${t.icon} mt-0.5" style="color:${t.color}"></i><span>${t.text}</span></p>`).join('')}
+          ${tr.map(t => `<div class="mb-1.5 last:mb-0"><p class="text-xs text-slate-200 leading-relaxed flex gap-1.5"><i class="ti ${t.icon} mt-0.5" style="color:${t.color}"></i><span>${t.text}</span></p>${transitDetail(p, t)}</div>`).join('')}
         </div>`;
       }).join('');
     }
@@ -1691,6 +1764,7 @@
             <span class="ml-auto text-[10px] px-2 py-0.5 rounded-full ${x.tone === 2 ? 'bg-red-500/20 text-red-300' : 'bg-cyan-400/15 text-cyan-200'}">${x.tone === 0 ? 'Fusión' : x.tone === 1 ? 'Fluye' : 'Tensión'}</span>
           </div>
           <p class="text-xs text-slate-300 leading-relaxed">${x.text}</p>
+          ${comboDetail(x)}
         </div>`).join('');
     }
 
@@ -2105,6 +2179,7 @@
 
     const TOGETHER_RE = /juntos|compartida|beso de 2 minutos/i;
     let editingSlot = null;
+    let proofSlot = null;
 
     function todayChallenges() {
       const n = DEFAULT_CHALLENGES.length, d = dayNumAR();
@@ -2116,7 +2191,11 @@
         const orig = DEFAULT_CHALLENGES[k];
         return { slot: 'r' + i, text: ed['r' + i] || orig, together: TOGETHER_RE.test(orig) };
       });
-      if (state.dayCustom && state.dayCustom.text) list.push({ slot: 'c', text: state.dayCustom.text, by: state.dayCustom.by, custom: true, together: !!state.dayCustom.together });
+      if (state.dayCustom && state.dayCustom.text) {
+        const dc = state.dayCustom;
+        const forWho = dc.for || (dc.together ? 'both' : '');
+        list.push({ slot: 'c', text: dc.text, by: dc.by, byKey: dc.byKey, custom: true, together: forWho === 'both', forWho: forWho === 'both' ? '' : forWho });
+      }
       return list;
     }
 
@@ -2131,12 +2210,13 @@
 
     function chatMsgs(slot) {
       const c = (state.challengeChats || {})[slot] || {};
-      return Object.entries(c).filter(([, m]) => m && m.text).map(([id, m]) => ({ ...m, id })).sort((x, y) => x.t - y.t);
+      return Object.entries(c).filter(([, m]) => m && (m.text || m.img)).map(([id, m]) => ({ ...m, id })).sort((x, y) => x.t - y.t);
     }
 
     function renderChallenges() {
       const container = document.getElementById('challenges-list');
       const editDraft = document.getElementById('edit-ch-input') ? document.getElementById('edit-ch-input').value : null;
+      const proofDraft = document.getElementById('proof-input') ? document.getElementById('proof-input').value : null;
       // conservo lo que se está escribiendo si llega un mensaje mientras tanto
       const drafts = {};
       container.querySelectorAll('.chat-input').forEach(inp => { drafts[inp.dataset.slot] = inp.value; });
@@ -2152,7 +2232,8 @@
           return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}">
             <div class="max-w-[85%] rounded-2xl px-3 py-1.5 text-sm ${mine ? 'bg-rose-500/80 text-white rounded-br-md' : 'bg-white/10 text-slate-100 rounded-bl-md'}">
               ${mine ? '' : `<p class="text-[10px] text-pink-300 font-semibold">${esc(state[m.from] ? state[m.from].name : '')}</p>`}
-              <p class="leading-snug break-words">${linkify(m.text)}${m.edited ? ' <span class="text-[10px] opacity-60">(editado)</span>' : ''}</p>
+              ${m.img ? `<img src="${m.img}" alt="" class="rounded-xl mt-1 max-h-56 w-auto" />` : ''}
+              ${m.text && m.text !== '📷' ? `<p class="leading-snug break-words">${linkify(m.text)}${m.edited ? ' <span class="text-[10px] opacity-60">(editado)</span>' : ''}</p>` : ''}
               ${mine ? `<p class="text-right text-[10px] opacity-75 mt-0.5"><button onclick="editChatMsg('${c.slot}','${m.id}')" class="hover:underline">Editar</button> · <button onclick="deleteChatMsg('${c.slot}','${m.id}')" class="hover:underline">Borrar</button></p>` : ''}
             </div></div>`;
         }).join('');
@@ -2160,30 +2241,43 @@
           <div class="rounded-xl bg-midnight/75 border ${doneBy ? 'border-rose-500/40' : 'border-orange-400/20'} overflow-hidden">
             <div class="flex items-center justify-between gap-2 p-3">
               <div class="min-w-0">
-                <p class="text-[10px] uppercase tracking-wider font-semibold ${c.custom ? 'text-violet-300' : 'text-orange-300'}">${c.custom ? `<i class="ti ti-pencil"></i> Propio · de ${esc(c.by || '')}` : `<i class="ti ti-sparkles"></i> Recomendado ${i + 1}`}${c.together ? ' <span class="ml-1 normal-case tracking-normal bg-cyan-400/15 text-cyan-200 px-1.5 py-0.5 rounded-full">👫 De a dos</span>' : ''}</p>
+                <p class="text-[10px] uppercase tracking-wider font-semibold ${c.custom ? 'text-violet-300' : 'text-orange-300'}">${c.custom ? `<i class="ti ti-pencil"></i> Propio · de ${esc(c.by || '')}${c.forWho ? ` <span class="normal-case tracking-normal">para ${esc(state[c.forWho].name)}</span>` : ''}` : `<i class="ti ti-sparkles"></i> Recomendado ${i + 1}`}${c.together ? ' <span class="ml-1 normal-case tracking-normal bg-cyan-400/15 text-cyan-200 px-1.5 py-0.5 rounded-full">👫 De a dos</span>' : ''}</p>
                 ${editingSlot === c.slot
                   ? `<div class="flex gap-1.5 mt-1"><input id="edit-ch-input" value="${esc(c.text)}" maxlength="140" class="flex-1 min-w-0 bg-midnight border border-orange-400/40 rounded-lg px-2 py-1 text-sm text-white" onkeydown="if(event.key==='Enter')saveChallengeEdit('${c.slot}');if(event.key==='Escape')cancelChallengeEdit()" />
                       <button onclick="saveChallengeEdit('${c.slot}')" class="text-xs bg-orange-500 text-white px-2 rounded-lg"><i class="ti ti-check"></i></button>
                       <button onclick="cancelChallengeEdit()" class="text-xs text-slate-400 px-1"><i class="ti ti-x"></i></button></div>`
                   : `<p class="text-sm text-slate-100 leading-snug ${doneBy ? 'opacity-70' : ''}">${esc(c.text)}</p>`}
               </div>
-              <button onclick="completeChallenge('${c.slot}')" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${doneBy ? 'bg-rose-500/25 text-rose-300' : c.together ? 'bg-gradient-to-r from-cyan-500 to-rose-500 text-white' : 'bg-rose-500 text-white'}">
-                ${doneBy ? `<i class="ti ti-check"></i> ${esc(doneBy.user)}` : c.together ? '<i class="ti ti-hearts"></i> ¡Lo hicimos!' : '<i class="ti ti-flame"></i> Cumplir'}
-              </button>
+              ${(() => {
+                if (doneBy) return `<span class="shrink-0 text-right px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-500/20 text-rose-200 leading-tight"><i class="ti ti-check"></i> Hecho por ${esc(doneBy.user)}${doneBy.t ? `<br><span class="font-normal text-rose-300/80">${new Date(doneBy.t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/Buenos_Aires' })}</span>` : ''}</span>`;
+                if (c.forWho && c.forWho !== me) return `<span class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white/5 text-slate-400 border border-white/10"><i class="ti ti-hourglass"></i> Le toca a ${esc(state[c.forWho].name)}</span>`;
+                return `<button onclick="completeChallenge('${c.slot}')" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${c.together ? 'bg-gradient-to-r from-cyan-500 to-rose-500 text-white' : 'bg-rose-500 text-white'}">
+                  ${c.together ? '<i class="ti ti-hearts"></i> ¡Lo hicimos!' : '<i class="ti ti-flame"></i> Cumplir'}</button>`;
+              })()}
             </div>
             <div class="flex items-center gap-3 px-3 pb-2 -mt-1">
               <button onclick="toggleChat('${c.slot}')" class="text-xs ${open ? 'text-cyan-200' : 'text-slate-400'} hover:text-cyan-200">
                 <i class="ti ti-message-circle"></i> Chat${msgs.length ? ` <span class="bg-cyan-400/20 text-cyan-200 rounded-full px-1.5">${msgs.length}</span>` : ''} <i class="ti ${open ? 'ti-chevron-up' : 'ti-chevron-down'}"></i>
               </button>
               <span class="ml-auto flex gap-3">
-                ${!doneBy && editingSlot !== c.slot ? `<button onclick="startChallengeEdit('${c.slot}')" class="text-xs text-slate-500 hover:text-orange-300"><i class="ti ti-pencil"></i> Editar</button>` : ''}
-                ${c.custom && !doneBy ? `<button onclick="removeCustomChallenge()" class="text-xs text-slate-500 hover:text-rose-300"><i class="ti ti-x"></i> Quitar</button>` : ''}
+                ${!doneBy && editingSlot !== c.slot && (!c.custom || !c.byKey || c.byKey === me) ? `<button onclick="startChallengeEdit('${c.slot}')" class="text-xs text-slate-500 hover:text-orange-300"><i class="ti ti-pencil"></i> Editar</button>` : ''}
+                ${c.custom && !doneBy && (!c.byKey || c.byKey === me) ? `<button onclick="removeCustomChallenge()" class="text-xs text-slate-500 hover:text-rose-300"><i class="ti ti-x"></i> Quitar</button>` : ''}
               </span>
             </div>
+            ${proofSlot === c.slot ? `<div class="border-t border-rose-400/20 bg-rose-500/10 p-3 space-y-2">
+              <p class="text-xs text-rose-100"><i class="ti ti-confetti"></i> ¡Cumplido! ¿Querés contar cómo fue o mandar una foto? <span class="text-rose-300/70">(opcional)</span></p>
+              <div class="flex gap-2">
+                <input id="proof-input" class="flex-1 min-w-0 bg-midnight/90 border border-rose-400/30 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" placeholder="Ej. ¡Acá está tu mate! 🧉" onkeydown="if(event.key==='Enter')sendProof('${c.slot}')" />
+                <label class="bg-navylight border border-rose-400/30 text-rose-200 px-3 rounded-xl cursor-pointer flex items-center"><i class="ti ti-camera"></i><input type="file" accept="image/*" class="hidden" onchange="sendChatPhoto(event,'${c.slot}',true)" /></label>
+                <button onclick="sendProof('${c.slot}')" class="bg-rose-500 text-white px-3 rounded-xl"><i class="ti ti-send"></i></button>
+              </div>
+              <button onclick="skipProof()" class="text-[11px] text-slate-400 underline">Ahora no</button>
+            </div>` : ''}
             ${open ? `<div class="border-t border-white/10 bg-black/25 p-3 space-y-2">
               <div class="chat-box space-y-1.5 max-h-56 overflow-y-auto pr-1">${bubbles || '<p class="text-xs text-slate-500 text-center py-1">Mandale una canción, un link o aclarale algo sobre este desafío.</p>'}</div>
               <div class="flex gap-2">
                 <input data-slot="${c.slot}" class="chat-input flex-1 bg-midnight/90 border border-cyan-400/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-300" placeholder="Escribí o pegá el link de una canción..." onkeydown="if(event.key==='Enter')sendChat('${c.slot}')" />
+                <label title="Mandar foto" class="bg-navylight border border-cyan-400/25 text-cyan-200 px-3 rounded-xl cursor-pointer flex items-center"><i class="ti ti-camera"></i><input type="file" accept="image/*" class="hidden" onchange="sendChatPhoto(event,'${c.slot}')" /></label>
                 <button onclick="sendChat('${c.slot}')" class="bg-cyan-500/80 text-midnight font-semibold px-3 rounded-xl"><i class="ti ti-send"></i></button>
               </div>
             </div>` : ''}
@@ -2198,7 +2292,11 @@
               <input id="custom-challenge-input" type="text" maxlength="140" placeholder="Ej. traer facturas para la merienda" class="flex-1 bg-midnight/90 border border-violet-400/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" onkeydown="if(event.key==='Enter')addCustomChallenge()" />
               <button onclick="addCustomChallenge()" class="bg-violet-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl"><i class="ti ti-plus"></i></button>
             </div>
-            <label class="flex items-center gap-2 text-xs text-slate-300"><input id="custom-together" type="checkbox" class="accent-cyan-400 w-4 h-4" /> 👫 Lo hacemos de a dos (suma a los dos)</label>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              ${[[me === 'p1' ? 'p2' : 'p1', `Para ${esc(state[me === 'p1' ? 'p2' : 'p1'].name)}`], [me, 'Para mí'], ['both', '👫 De a dos']].map(([v, l], k) =>
+                `<label class="cursor-pointer"><input type="radio" name="custom-for" value="${v}" class="peer hidden" ${k === 0 ? 'checked' : ''} /><span class="inline-block px-2.5 py-1 rounded-full border border-violet-400/30 text-violet-200 peer-checked:bg-violet-500 peer-checked:text-white">${l}</span></label>`).join('')}
+            </div>
+            <p class="text-[10px] text-slate-500">Solo la persona elegida puede marcarlo como cumplido y se lleva los puntos.</p>
           </div>`);
       }
       container.innerHTML = items.join('');
@@ -2210,6 +2308,8 @@
       container.querySelectorAll('.chat-box').forEach(b => { b.scrollTop = b.scrollHeight; });
       const ei = document.getElementById('edit-ch-input');
       if (ei && editDraft !== null) ei.value = editDraft;
+      const pi = document.getElementById('proof-input');
+      if (pi && proofDraft !== null) pi.value = proofDraft;
     }
 
     function toggleChat(slot) {
@@ -2227,11 +2327,7 @@
       const txt = inp ? inp.value.trim() : '';
       if (!txt) return;
       inp.value = '';
-      state.challengeChats = state.challengeChats || {};
-      state.challengeChats[slot] = state.challengeChats[slot] || {};
-      const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      state.challengeChats[slot][id] = { from: state.activeUser, text: txt.slice(0, 500), t: Date.now() };
-      saveState();
+      pushChat(slot, { text: txt.slice(0, 500) });
       renderChallenges();
       FX.sonar('click');
       FX.emoji(/https?:\/\//.test(txt) ? '🎵' : '💬');
@@ -2240,8 +2336,10 @@
     function completeChallenge(slot) {
       const c = todayChallenges().find(x => x.slot === slot);
       if (!c || doneOf(c)) return;
+      if (c.forWho && c.forWho !== state.activeUser) return;
+      proofSlot = slot;
       if (c.together) {
-        state.completedChallenges.push({ slot, text: c.text, user: 'Los dos', together: true });
+        state.completedChallenges.push({ slot, text: c.text, user: 'Los dos', together: true, t: Date.now() });
         state.p1.score = (state.p1.score || 0) + 30;
         state.p2.score = (state.p2.score || 0) + 30;
         saveState();
@@ -2254,12 +2352,51 @@
         FX.pop(document.getElementById('p1-score'));
         FX.pop(document.getElementById('p2-score'));
       } else {
-        state.completedChallenges.push({ slot, text: c.text, user: state[state.activeUser].name });
+        state.completedChallenges.push({ slot, text: c.text, user: state[state.activeUser].name, t: Date.now() });
         FX.llamas();
         FX.sonar('fuego');
         addPoints(30, '🔥');
       }
       renderChallenges();
+      const pi = document.getElementById('proof-input');
+      if (pi && matchMedia('(min-width: 1024px)').matches) pi.focus();
+    }
+
+    function pushChat(slot, msg) {
+      state.challengeChats = state.challengeChats || {};
+      state.challengeChats[slot] = state.challengeChats[slot] || {};
+      const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      state.challengeChats[slot][id] = { from: state.activeUser, t: Date.now(), ...msg };
+      saveState();
+    }
+
+    function sendProof(slot) {
+      const inp = document.getElementById('proof-input');
+      const txt = inp ? inp.value.trim() : '';
+      if (txt) pushChat(slot, { text: '✅ ' + txt.slice(0, 500) });
+      proofSlot = null;
+      if (txt) { openChats.add(slot); FX.emoji('💬'); FX.sonar('click'); }
+      renderChallenges();
+    }
+
+    function skipProof() {
+      proofSlot = null;
+      renderChallenges();
+    }
+
+    async function sendChatPhoto(e, slot, isProof) {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const img = await compressImage(file, 700, 0.65);
+      const pi = document.getElementById('proof-input');
+      const caption = isProof && pi && pi.value.trim() ? '✅ ' + pi.value.trim().slice(0, 500) : (isProof ? '✅ ¡Hecho!' : '📷');
+      pushChat(slot, { text: caption, img });
+      if (isProof) proofSlot = null;
+      openChats.add(slot);
+      renderChallenges();
+      FX.emoji('📸');
+      FX.sonar('ok');
     }
 
     function startChallengeEdit(slot) {
@@ -2310,8 +2447,8 @@
       const inp = document.getElementById('custom-challenge-input');
       const txt = inp ? inp.value.trim() : '';
       if (!txt) return;
-      const tg = document.getElementById('custom-together');
-      state.dayCustom = { text: txt, by: state[state.activeUser].name, together: !!(tg && tg.checked) };
+      const sel = document.querySelector('input[name="custom-for"]:checked');
+      state.dayCustom = { text: txt, by: state[state.activeUser].name, byKey: state.activeUser, for: sel ? sel.value : 'both' };
       saveState();
       renderChallenges();
       FX.brillos('✨');
