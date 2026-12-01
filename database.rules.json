@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "parejas": {
+      "$code": {
+        "members": {
+          ".read": "auth != null && data.child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid && (!data.exists() || !newData.exists())"
+          }
+        },
+        "data": {
+          ".read": "auth != null && root.child('parejas').child($code).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('parejas').child($code).child('members').child(auth.uid).exists()"
+        },
+        "media": {
+          ".read": "auth != null && root.child('parejas').child($code).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('parejas').child($code).child('members').child(auth.uid).exists()",
+          "$kind": {
+            "$person": {
+              ".validate": "newData.isString() && newData.val().length < 200000"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Astral Vínculo — Parejas &amp; Astrología</title>
+  <meta name="theme-color" content="#070B19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            midnight: '#070B19',
+            navycard: '#0E152B',
+            navylight: '#162040',
+            roseprimary: '#F43F5E',
+            rosesoft: '#FB7185',
+            pinkglow: '#F472B6'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #070B19;
+      color: #F8FAFC;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(244, 63, 94, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 25%, rgba(244, 114, 182, 0.11), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(30, 58, 138, 0.22), transparent 50%);
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(14, 21, 43, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(251, 113, 133, 0.16);
+    }
+    .glass-pink {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.16), rgba(14, 21, 43, 0.88));
+      border: 1px solid rgba(244, 63, 94, 0.34);
+    }
+    .polaroid {
+      background: #FFF5F7;
+      color: #0F172A;
+      padding: 10px 10px 26px 10px;
+      border-radius: 12px;
+      box-shadow: 0 18px 36px -10px rgba(244, 63, 94, 0.32);
+      transform: rotate(-1.2deg);
+      transition: transform 0.25s ease;
+    }
+    .polaroid:hover { transform: rotate(0deg) scale(1.01); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="pb-24 selection:bg-rose-500 selection:text-white">
+
+  <!-- TOP BAR -->
+  <header class="sticky top-0 z-40 glass border-b border-rose-500/15 px-4 py-3">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center shadow-lg shadow-rose-500/25">
+          <span class="text-white text-sm">✦</span>
+        </div>
+        <div>
+          <h1 class="font-serif text-xl font-bold tracking-wide text-white leading-none">Astral Vínculo</h1>
+          <p id="sync-status" class="text-[10px] text-rose-300/80 tracking-wider uppercase mt-0.5">Sin vincular · Modo local</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="openModal('astro-modal')" id="role-btn" class="px-2.5 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-xs font-semibold text-rose-200 hover:bg-rose-500/30 transition flex items-center gap-1">
+          <span>👤</span> <span id="active-user-label">Yo</span>
+        </button>
+        <button onclick="openModal('astro-modal')" title="Datos Natales" class="w-8 h-8 rounded-full bg-navylight/80 border border-rose-400/20 flex items-center justify-center text-rose-300 hover:text-white text-sm">✨</button>
+        <button onclick="openModal('cloud-modal')" title="Sincronización" class="w-8 h-8 rounded-full bg-navylight/80 border border-rose-400/20 flex items-center justify-center text-rose-300 hover:text-white text-sm">☁️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 pt-4 space-y-5">
+
+    <!-- MARCADOR DEL DÍA & PREMIO -->
+    <section class="glass-pink rounded-2xl p-4 shadow-xl">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-rose-300 flex items-center gap-1">🏆 Competencia del Día</span>
+        <button onclick="editReward()" class="text-[11px] text-rose-200/80 underline hover:text-white">Editar premio</button>
+      </div>
+      <div class="grid grid-cols-3 items-center gap-2 text-center my-2">
+        <div class="bg-midnight/60 rounded-xl p-2.5 border border-rose-500/20">
+          <label id="p1-avatar-wrap" class="block mx-auto w-12 h-12 mb-1 rounded-full overflow-hidden border-2 border-rose-400/60 bg-navylight relative">
+            <img id="p1-avatar" class="w-full h-full object-cover hidden" alt="" />
+            <span id="p1-avatar-initial" class="absolute inset-0 flex items-center justify-center text-lg font-bold text-rose-300"></span>
+            <span id="p1-avatar-edit" class="hidden absolute bottom-0 inset-x-0 bg-black/60 text-[8px] text-white leading-3">📷</span>
+            <input id="p1-avatar-input" type="file" accept="image/*" class="hidden" onchange="uploadAvatar(event)" disabled />
+          </label>
+          <p id="p1-name-score" class="text-xs text-slate-300 font-medium truncate">Persona 1</p>
+          <p id="p1-score" class="text-2xl font-bold text-rose-400 mt-0.5">0</p>
+          <span class="text-[10px] text-slate-400">pts hoy</span>
+        </div>
+        <div class="flex flex-col items-center">
+          <span class="text-xs font-bold text-pink-300 bg-rose-500/20 px-2.5 py-1 rounded-full border border-rose-400/30">VS</span>
+          <p id="leader-badge" class="text-[10px] text-rose-200 mt-1.5 font-medium">Empate astral</p>
+        </div>
+        <div class="bg-midnight/60 rounded-xl p-2.5 border border-rose-500/20">
+          <label id="p2-avatar-wrap" class="block mx-auto w-12 h-12 mb-1 rounded-full overflow-hidden border-2 border-pink-400/60 bg-navylight relative">
+            <img id="p2-avatar" class="w-full h-full object-cover hidden" alt="" />
+            <span id="p2-avatar-initial" class="absolute inset-0 flex items-center justify-center text-lg font-bold text-pink-300"></span>
+            <span id="p2-avatar-edit" class="hidden absolute bottom-0 inset-x-0 bg-black/60 text-[8px] text-white leading-3">📷</span>
+            <input id="p2-avatar-input" type="file" accept="image/*" class="hidden" onchange="uploadAvatar(event)" disabled />
+          </label>
+          <p id="p2-name-score" class="text-xs text-slate-300 font-medium truncate">Persona 2</p>
+          <p id="p2-score" class="text-2xl font-bold text-pink-400 mt-0.5">0</p>
+          <span class="text-[10px] text-slate-400">pts hoy</span>
+        </div>
+      </div>
+      <div class="mt-2.5 bg-midnight/70 rounded-xl px-3 py-2 border border-rose-400/20 flex items-center justify-between gap-2">
+        <div class="text-xs">
+          <span class="text-rose-400 font-semibold">Premio en juego: </span>
+          <span id="daily-reward-text" class="text-slate-200">Elegir la peli de hoy + 10 min de masajes</span>
+        </div>
+        <button onclick="resetDailyPoints()" title="Reiniciar puntos del día" class="text-xs text-slate-400 hover:text-rose-300">↺</button>
+      </div>
+    </section>
+
+    <!-- TAB 1: HOY (ORÁCULO, RECOMENDACIÓN, CÁPSULA, FOTO) -->
+    <div id="tab-hoy" class="space-y-5">
+
+      <!-- MENSAJE CIRCULAR ASTRAL PARA AMBOS -->
+      <section class="glass rounded-2xl p-4 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-pink-400">✦ Mensaje Astral para Ambos</span>
+          <button onclick="nextAstralMessage()" class="text-xs text-rose-300 hover:text-white bg-rose-500/15 px-2 py-0.5 rounded-full">Rotar ↻</button>
+        </div>
+        <p id="astral-couple-msg" class="font-serif text-lg leading-snug text-rose-50 italic">
+          "Sus Lunas dialogan hoy buscando calma: bajen un cambio juntos, escuchen sin apuro y celebren lo que ya construyeron."
+        </p>
+        <p id="astral-aspects-tag" class="text-[11px] text-rose-300/80 mt-2">Basado en su sinastría elemental y tránsitos activos</p>
+      </section>
+
+      <!-- RECOMENDACIÓN PARA HOY -->
+      <section class="glass rounded-2xl p-4 border-l-4 border-l-rose-500">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-rose-400">💡 Recomendación para Hoy</span>
+          <button onclick="nextRecommendation()" class="text-xs text-slate-400 hover:text-rose-300">Otra idea ↻</button>
+        </div>
+        <p id="daily-tip-text" class="text-sm text-slate-200 leading-relaxed">
+          No te enojes hoy si el otro está más colgado o cansado: pregunten "¿qué necesitás de mí en este rato?" antes de suponer.
+        </p>
+      </section>
+
+      <!-- CÁPSULA DIARIA (MENSAJE CON BLOQUEO DE RECIPROCIDAD) -->
+      <section class="glass rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-white">Cápsula del Día</h2>
+            <p class="text-xs text-slate-400">Dejá un mensaje (+15 pts) y, si querés, una foto para tu pareja (+10 pts). Se destapa cuando ambos escriben.</p>
+          </div>
+          <span class="text-lg">💌</span>
+        </div>
+
+        <div id="partner-capsule-box" class="rounded-xl bg-midnight/80 p-3 border border-rose-500/20">
+          <p class="text-[11px] uppercase tracking-wider text-rose-300 mb-1" id="partner-capsule-label">Mensaje de tu pareja:</p>
+          <p id="partner-capsule-content" class="text-sm text-slate-300 italic">Aún no escribió su mensaje de hoy.</p>
+          <div id="partner-capsule-photo" class="hidden mt-2"></div>
+        </div>
+        <div id="my-capsule-photo" class="hidden flex items-center gap-2 text-[11px] text-slate-400"></div>
+
+        <div class="flex gap-2">
+          <input id="capsule-input" type="text" placeholder="Escribí algo lindo o sincero para hoy..." class="flex-1 bg-midnight/90 border border-rose-500/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400" />
+          <label title="Adjuntar foto del día" class="bg-navylight border border-rose-400/30 text-rose-200 text-base px-3 py-1.5 rounded-xl cursor-pointer flex items-center">📷<input type="file" accept="image/*" class="hidden" onchange="uploadCapsulePhoto(event)" /></label>
+          <button onclick="saveCapsule()" class="bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold text-xs px-4 py-2 rounded-xl shadow-lg shadow-rose-500/25 hover:opacity-95">Enviar</button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- TAB 2: PREGUNTAS & LO INCÓMODO -->
+    <div id="tab-preguntas" class="hidden space-y-4">
+      <div class="glass rounded-2xl p-4">
+        <h2 class="font-serif text-2xl font-bold text-white">Cartas para Conocerse</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Respondan por separado (+20 pts). Cuando ambos contestan, se revelan las dos respuestas.</p>
+
+        <!-- Selector de Mazos -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-3">
+          <button onclick="selectDeck('recuerdos')" data-deck="recuerdos" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-500 text-white">🌱 Infancia y Recuerdos</button>
+          <button onclick="selectDeck('nivel1')" data-deck="nivel1" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-navylight text-slate-300">🏠 Nivel 1: Convivencia</button>
+          <button onclick="selectDeck('nivel2')" data-deck="nivel2" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-navylight text-slate-300">💗 Nivel 2: Profundas</button>
+          <button onclick="selectDeck('nivel3')" data-deck="nivel3" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-navylight text-slate-300">🔥 Nivel 3: Sin Filtro</button>
+        </div>
+
+        <!-- Carta Activa -->
+        <div class="glass-pink rounded-2xl p-5 mt-1 space-y-4">
+          <div class="flex items-center justify-between">
+            <span id="deck-badge" class="text-[10px] uppercase tracking-widest font-bold text-rose-300 bg-midnight/60 px-2.5 py-1 rounded-full">Infancia y Recuerdos</span>
+            <button onclick="nextQuestion()" class="text-xs text-rose-200 hover:text-white">Siguiente carta →</button>
+          </div>
+          <p id="question-text" class="font-serif text-xl font-bold text-white leading-snug">
+            ¿Cuál es tu recuerdo más lindo o vívido de cuando eras chico/a?
+          </p>
+
+          <div class="space-y-2">
+            <textarea id="my-answer-input" rows="2" placeholder="Tu respuesta sincera..." class="w-full bg-midnight/90 border border-rose-500/30 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"></textarea>
+            <button onclick="submitAnswer()" class="w-full bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold text-sm py-2.5 rounded-xl shadow-lg shadow-rose-500/25">Guardar mi respuesta (+20 pts)</button>
+          </div>
+
+          <!-- Respuestas Reveladas -->
+          <div class="grid grid-cols-1 gap-2.5 pt-2 border-t border-rose-500/20">
+            <div class="bg-midnight/75 rounded-xl p-3">
+              <p id="ans-p1-label" class="text-[11px] font-bold text-rose-400">Persona 1:</p>
+              <p id="ans-p1-text" class="text-xs text-slate-300 mt-1 italic">Sin responder aún</p>
+            </div>
+            <div class="bg-midnight/75 rounded-xl p-3">
+              <p id="ans-p2-label" class="text-[11px] font-bold text-pink-400">Persona 2:</p>
+              <p id="ans-p2-text" class="text-xs text-slate-300 mt-1 italic">Sin responder aún</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: DESAFÍOS, TAREAS Y FECHAS -->
+    <div id="tab-desafios" class="hidden space-y-5">
+
+      <!-- DESAFÍOS DE PAREJA -->
+      <section class="glass rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-white">Desafíos de Hoy (+30 pts)</h2>
+            <p class="text-xs text-slate-400">Cumplí un gesto para sumar puntos y ganar el premio del día</p>
+          </div>
+          <button onclick="shuffleChallenges()" class="text-xs bg-rose-500/20 text-rose-200 px-2.5 py-1 rounded-lg border border-rose-400/30">🎲 Mezclar</button>
+        </div>
+
+        <div id="challenges-list" class="space-y-2"></div>
+
+        <div class="flex gap-2 pt-1">
+          <input id="custom-challenge-input" type="text" placeholder="Agregar desafío propio (ej. traer facturas)..." class="flex-1 bg-midnight/90 border border-rose-500/20 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500" />
+          <button onclick="addCustomChallenge()" class="bg-rose-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">+</button>
+        </div>
+      </section>
+
+      <!-- TAREAS PENDIENTES DE CONVIVENCIA -->
+      <section class="glass rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-white">Tareas Pendientes (+15 pts)</h2>
+            <p class="text-xs text-slate-400">Lo que quedó colgado en casa (sacar basura, platos, etc.)</p>
+          </div>
+          <span>🧹</span>
+        </div>
+
+        <div id="tasks-list" class="space-y-2"></div>
+
+        <div class="flex gap-2">
+          <input id="new-task-input" type="text" placeholder="Ej. Sacar la basura hoy a la noche..." class="flex-1 bg-midnight/90 border border-rose-500/20 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500" />
+          <button onclick="addTask()" class="bg-pink-600 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">Anotar</button>
+        </div>
+      </section>
+
+      <!-- FECHAS IMPORTANTES & SUGERENCIAS DE FESTEJO -->
+      <section class="glass rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-white">Fechas y Aniversarios</h2>
+            <p class="text-xs text-slate-400">Recordatorios con ideas para celebrar</p>
+          </div>
+          <span>📅</span>
+        </div>
+
+        <div id="dates-list" class="space-y-2.5"></div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <input id="new-date-title" type="text" placeholder="Ej. Aniversario, Cumple..." class="bg-midnight/90 border border-rose-500/20 rounded-xl px-3 py-2 text-xs text-white" />
+          <input id="new-date-val" type="date" class="bg-midnight/90 border border-rose-500/20 rounded-xl px-3 py-2 text-xs text-white" />
+        </div>
+        <button onclick="addImportantDate()" class="w-full bg-navylight border border-rose-400/30 text-rose-200 text-xs font-semibold py-2 rounded-xl hover:bg-rose-500/20">+ Guardar fecha y sugerencia</button>
+      </section>
+    </div>
+
+    <!-- TAB 4: SINASTRÍA & CARTA NATAL -->
+    <div id="tab-astral" class="hidden space-y-4">
+      <section class="glass rounded-2xl p-4 text-center space-y-3">
+        <div class="flex items-center justify-between text-left">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-white">Rueda de Sinastría</h2>
+            <p class="text-xs text-slate-400">Aspectos planetarios entre ambos</p>
+          </div>
+          <button onclick="openModal('astro-modal')" class="text-xs bg-rose-500/20 text-rose-200 px-3 py-1.5 rounded-xl border border-rose-400/30">Editar datos</button>
+        </div>
+
+        <div class="flex justify-center py-2">
+          <svg id="synastry-wheel" viewBox="0 0 300 300" class="w-64 h-64"></svg>
+        </div>
+
+        <div id="astro-summary-cards" class="grid grid-cols-2 gap-2.5 text-left"></div>
+        <div id="synastry-aspects-list" class="space-y-2 text-left pt-2"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 glass border-t border-rose-500/20 px-2 py-2">
+    <div class="max-w-md mx-auto grid grid-cols-4 gap-1">
+      <button onclick="switchTab('hoy')" data-tab="hoy" class="nav-btn flex flex-col items-center py-1 text-rose-400">
+        <span class="text-lg">🏠</span>
+        <span class="text-[10px] font-semibold">Hoy</span>
+      </button>
+      <button onclick="switchTab('preguntas')" data-tab="preguntas" class="nav-btn flex flex-col items-center py-1 text-slate-400">
+        <span class="text-lg">🃏</span>
+        <span class="text-[10px] font-semibold">Preguntas</span>
+      </button>
+      <button onclick="switchTab('desafios')" data-tab="desafios" class="nav-btn flex flex-col items-center py-1 text-slate-400">
+        <span class="text-lg">🔥</span>
+        <span class="text-[10px] font-semibold">Retos &amp; Casa</span>
+      </button>
+      <button onclick="switchTab('astral')" data-tab="astral" class="nav-btn flex flex-col items-center py-1 text-slate-400">
+        <span class="text-lg">🔮</span>
+        <span class="text-[10px] font-semibold">Sinastría</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL DATOS NATALES -->
+  <div id="astro-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="astro-modal-title" class="font-serif text-xl font-bold text-white">Datos de la Pareja</h3>
+        <button id="astro-modal-close" onclick="closeModal('astro-modal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p id="welcome-text" class="hidden text-xs text-slate-300">¡Bienvenidos! Carguen sus nombres y datos de nacimiento para calcular su carta. La hora y la ciudad se pueden completar después. <button onclick="closeModal('astro-modal'); openModal('cloud-modal')" class="text-rose-300 underline">¿Tu pareja ya creó un código? Unite acá.</button></p>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 rounded-xl bg-midnight/70 border border-rose-500/20 space-y-2">
+          <p class="font-bold text-rose-400">Integrante 1</p>
+          <p class="text-[10px] text-slate-400">Fecha y hora de nacimiento:</p>
+          <input id="in-p1-name" type="text" placeholder="Nombre" class="w-full bg-navycard border border-rose-500/20 rounded-lg px-3 py-2 text-white" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="in-p1-date" type="date" class="bg-navycard border border-rose-500/20 rounded-lg px-3 py-2 text-white" />
+            <input id="in-p1-time" type="time" class="bg-navycard border border-rose-500/20 rounded-lg px-3 py-2 text-white" />
+          </div>
+          <input id="in-p1-city" list="ciudades-ar" type="text" placeholder="Ciudad de nacimiento (ej. Rosario)" class="w-full bg-navycard border border-rose-500/20 rounded-lg px-3 py-2 text-white" />
+        </div>
+        <div class="p-3 rounded-xl bg-midnight/70 border border-pink-500/20 space-y-2">
+          <p class="font-bold text-pink-400">Integrante 2</p>
+          <p class="text-[10px] text-slate-400">Fecha y hora de nacimiento:</p>
+          <input id="in-p2-name" type="text" placeholder="Nombre" class="w-full bg-navycard border border-pink-500/20 rounded-lg px-3 py-2 text-white" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="in-p2-date" type="date" class="bg-navycard border border-pink-500/20 rounded-lg px-3 py-2 text-white" />
+            <input id="in-p2-time" type="time" class="bg-navycard border border-pink-500/20 rounded-lg px-3 py-2 text-white" />
+          </div>
+          <input id="in-p2-city" list="ciudades-ar" type="text" placeholder="Ciudad de nacimiento (ej. Rosario)" class="w-full bg-navycard border border-pink-500/20 rounded-lg px-3 py-2 text-white" />
+        </div>
+      </div>
+      <div class="p-3 rounded-xl bg-midnight/70 border border-rose-500/20 space-y-2 text-xs">
+        <p class="font-bold text-white">¿Quién usa este celular?</p>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 bg-navycard rounded-lg px-3 py-2 border border-rose-500/20"><input type="radio" name="who-phone" value="p1" /> <span id="who-p1-label">Integrante 1</span></label>
+          <label class="flex items-center gap-2 bg-navycard rounded-lg px-3 py-2 border border-pink-500/20"><input type="radio" name="who-phone" value="p2" /> <span id="who-p2-label">Integrante 2</span></label>
+        </div>
+      </div>
+      <p id="astro-modal-error" class="hidden text-[11px] text-amber-300"></p>
+      <datalist id="ciudades-ar"></datalist>
+      <p class="text-[10px] text-slate-400">Elegí la ciudad de la lista para que el Ascendente salga exacto. La hora va como figura en la partida de nacimiento.</p>
+      <button onclick="saveAstroProfiles()" id="astro-save-btn" class="w-full bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold py-2.5 rounded-xl">Guardar datos</button>
+    </div>
+  </div>
+
+  <!-- MODAL CLOUD (FIREBASE + GOOGLE PHOTOS PICKER) -->
+  <div id="cloud-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold text-white">Vincular con tu pareja</h3>
+        <button onclick="closeModal('cloud-modal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="link-off" class="space-y-3 text-xs text-slate-300">
+        <p>Conecten sus dos celulares para jugar juntos. Uno crea el código y el otro lo escribe en su celular.</p>
+        <button onclick="createLink()" class="w-full bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold py-2.5 rounded-xl">Crear código de vínculo</button>
+        <div class="flex items-center gap-2 text-slate-500"><hr class="flex-1 border-rose-500/15" />o<hr class="flex-1 border-rose-500/15" /></div>
+        <input id="join-code-input" type="text" maxlength="9" placeholder="Código que te pasó tu pareja" class="w-full bg-midnight border border-rose-500/25 rounded-lg px-3 py-2 text-white uppercase tracking-widest text-center" />
+        <button onclick="joinLink()" class="w-full bg-navylight border border-rose-400/30 text-rose-200 font-semibold py-2.5 rounded-xl">Unirme con este código</button>
+      </div>
+      <div id="link-on" class="hidden space-y-3 text-xs text-slate-300 text-center">
+        <p>Código de vínculo de ustedes:</p>
+        <p id="link-code-show" class="font-serif text-3xl font-bold tracking-[0.3em] text-rose-300"></p>
+        <button onclick="copyLinkCode()" class="text-rose-200 underline">Copiar código</button>
+        <p id="link-members" class="text-slate-400"></p>
+        <button onclick="unlinkPhone()" class="w-full bg-navylight border border-rose-400/20 text-slate-300 py-2 rounded-xl">Desvincular este celular</button>
+      </div>
+      <p id="link-msg" class="hidden text-[11px] text-amber-300 text-center"></p>
+    </div>
+  </div>
+
+  <script>
+    const ZODIAC = [
+      { name: 'Aries', sym: '♈', el: 'Fuego' },
+      { name: 'Tauro', sym: '♉', el: 'Tierra' },
+      { name: 'Géminis', sym: '♊', el: 'Aire' },
+      { name: 'Cáncer', sym: '♋', el: 'Agua' },
+      { name: 'Leo', sym: '♌', el: 'Fuego' },
+      { name: 'Virgo', sym: '♍', el: 'Tierra' },
+      { name: 'Libra', sym: '♎', el: 'Aire' },
+      { name: 'Escorpio', sym: '♏', el: 'Agua' },
+      { name: 'Sagitario', sym: '♐', el: 'Fuego' },
+      { name: 'Capricornio', sym: '♑', el: 'Tierra' },
+      { name: 'Acuario', sym: '♒', el: 'Aire' },
+      { name: 'Piscis', sym: '♓', el: 'Agua' }
+    ];
+
+    const QUESTIONS = {
+      recuerdos: [
+        "¿Cuál es tu recuerdo más lindo o vívido de cuando eras chico/a?",
+        "¿Cuál fue la primera vez que sentiste que realmente encajabas en un lugar o con alguien?",
+        "¿Qué olor, canción o comida te transporta automáticamente a tu infancia?",
+        "¿Qué sueño tenías a los 10 años y qué le diría ese chico/a a tu versión de hoy?",
+        "¿Cuál fue la primera vez que pensaste 'con esta persona quiero construir algo en serio'?"
+      ],
+      nivel1: [
+        "¿Cuál es esa pequeña manía mía en casa que al principio te daba risa y hoy te saca un poco de quicio?",
+        "Si pudieras delegarme para siempre una sola tarea doméstica sin que yo me queje, ¿cuál elegirías?",
+        "¿Qué momento de nuestra rutina diaria es tu favorito y cuál sentís que se volvió muy automático?",
+        "Si hoy tuviéramos que mudarnos juntos desde cero a otro lugar, ¿qué cosa de nuestra casa actual te llevarías sí o sí y qué dejarías atrás?",
+        "¿Qué comida o gesto mío te hace sentir automáticamente 'en casa'?"
+      ],
+      nivel2: [
+        "¿En qué aspecto sentís que más cambiaste desde que empezamos a vivir juntos?",
+        "¿Hay algún tema, miedo o preocupación que últimamente te dé vueltas en la cabeza y no me hayas contado del todo?",
+        "¿Cuándo fue la última vez que te sentiste muy orgulloso/a de mí o que me miraste con mucha admiración?",
+        "¿Qué es algo que necesitás más de mí en esta etapa (más escucha, más espacio, más contacto físico, más planes) y te cuesta pedir?",
+        "Si pudieras volver atrás a nuestra primera cita y darle un consejo a tu yo de ese día sobre nosotros, ¿qué le dirías?"
+      ],
+      nivel3: [
+        "¿Cuál es el recuerdo más hot o intenso que tenés de nosotros dos?",
+        "¿Hay alguna fantasía, juego o algo nuevo en la intimidad que te dé curiosidad probar conmigo y todavía no me dijiste?",
+        "¿Qué cosa hago yo —sin darme cuenta— que te atrae o te calienta al instante?",
+        "Si tuviéramos la casa sola todo un fin de semana sin celulares ni compromisos, ¿qué te gustaría que hiciéramos exactamente?",
+        "¿En qué momento del día o situación cotidiana te dan más ganas de estar conmigo y te tenés que contener?"
+      ]
+    };
+
+    const DEFAULT_CHALLENGES = [
+      "Prepararle una merienda rica sin que la pida",
+      "Hacerle el desayuno y llevárselo con un beso",
+      "Comprarle su chocolate favorito de sorpresa",
+      "Mandarle una canción sorpresa pensando en nosotros",
+      "Mandarle una canción especial para el próximo viaje juntos",
+      "Elegir la película de hoy y armar el plan completo",
+      "Elegir una serie nueva para empezar juntos esta noche",
+      "Vale por un rescate: hacerme cargo por completo de esa tarea doméstica que el otro odia",
+      "10 minutos de masajes en los hombros o los pies al final del día, con música tranquila de fondo",
+      "Foto robada con dedicatoria: sacarle una foto desprevenida en un momento lindo y mandársela por WhatsApp explicando qué te gusta de ese instante",
+      "Ducha compartida sin prisas ni celulares",
+      "Beso de 2 minutos en la cocina frenando todo lo que estén haciendo",
+      "Mandar una selfie espontánea en medio de la rutina",
+      "Mandar una selfie subida de tono para encender el día",
+      "Juego de los sentidos: vendarle los ojos 5 minutos y sorprender con aromas, texturas o sabores",
+      "Salir a correr o caminar rápido juntos 10 minutos para descargar energía"
+    ];
+
+    const ASTRAL_MESSAGES = [
+      "Sus Lunas dialogan hoy buscando calma: bajen un cambio juntos, escuchen sin apuro y celebren lo que ya construyeron.",
+      "Venus activa la casa del encuentro entre ustedes: es un gran día para gestos simples, contacto físico y complicidad.",
+      "La combinación de sus elementos pide equilibrar acción y ternura: hoy un detalle cotidiano vale más que mil palabras.",
+      "Mercurio favorece las charlas pendientes: animense a poner en palabras eso que sienten con honestidad y sin juicio.",
+      "Sus cartas muestran un vínculo que crece cuando salen del piloto automático: hoy regálense 15 minutos sin pantallas."
+    ];
+
+    const DAILY_TIPS = [
+      "No te enojes hoy si el otro está más colgado o cansado: pregunten '¿qué necesitás de mí en este rato?' antes de suponer.",
+      "Si aparece un roce por una pavada doméstica, frená 5 segundos y elegí cuidar el vínculo antes que tener razón.",
+      "Hoy agradecé en voz alta una cosa chiquita que el otro hace siempre y suele pasar desapercibida.",
+      "Antes de dormir, apoyen los celulares lejos de la cama y cuéntense lo mejor y lo más pesado de su día.",
+      "No des por sentado que el otro ya sabe cuánto lo querés: decíselo hoy de forma directa y concreta."
+    ];
+
+    let state = JSON.parse(localStorage.getItem('astral_vinculo_v2')) || {
+      activeUser: 'p1',
+      setupDone: false,
+      p1: { name: '', date: '', time: '', city: '', score: 0 },
+      p2: { name: '', date: '', time: '', city: '', score: 0 },
+      reward: 'Elegir la peli de hoy + 10 min de masajes',
+      astralIdx: 0,
+      tipIdx: 0,
+      capsules: { p1: '', p2: '' },
+      deck: 'recuerdos',
+      qIdx: 0,
+      answers: {},
+      completedChallenges: [],
+      customChallenges: [],
+      tasks: [
+        { id: 1, text: 'Sacar la basura antes de dormir', done: false },
+        { id: 2, text: 'Lavar lo que quedó de la cena', done: false }
+      ],
+      dates: [],
+      avatars: { p1: '', p2: '' },
+      capsulePhotos: { p1: '', p2: '' },
+      cloud: { room: '' }
+    };
+
+    // limpieza de versiones anteriores (baúl de fotos eliminado)
+    delete state.photos; delete state.photoIdx;
+    state.cloud = { room: (state.cloud && state.cloud.room && state.cloud.linked) ? state.cloud.room : '', linked: !!(state.cloud && state.cloud.linked) };
+    state.avatars = state.avatars || { p1: '', p2: '' };
+    state.capsulePhotos = state.capsulePhotos || { p1: '', p2: '' };
+
+    // ===== SINCRONIZACIÓN (Firebase Realtime Database + login anónimo) =====
+    // Completar con los datos del proyecto de Firebase (Configuración del proyecto > Tus apps > Web).
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyCsvEjMlNcZFS9uAtoHzQ-vyWYwSt2QFbA',
+      authDomain: 'astral-vinculo.firebaseapp.com',
+      databaseURL: 'https://astral-vinculo-default-rtdb.firebaseio.com',
+      projectId: 'astral-vinculo',
+      appId: '1:376659001948:web:cf9015cc30e45819645c99'
+    };
+    // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
+    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'capsules', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates'];
+    const MEDIA_KEYS = ['avatars', 'capsulePhotos'];
+    const ARRAY_KEYS = ['completedChallenges', 'customChallenges', 'tasks', 'dates'];
+    let fbDb = null, fbUser = null, lastSynced = {}, listeners = [];
+
+    const cloudReady = () => typeof firebase !== 'undefined' && !FIREBASE_CONFIG.apiKey.startsWith('PEGAR');
+    const clone = o => JSON.parse(JSON.stringify(o === undefined ? null : o));
+    const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
+
+    function pickSynced() {
+      const out = {};
+      SHARED_KEYS.forEach(k => out['data/' + k] = state[k]);
+      MEDIA_KEYS.forEach(k => out['media/' + k] = state[k]);
+      return clone(out);
+    }
+
+    // Arma la lista de cambios campo por campo (equivale a PATCH): así no se pisan los datos del otro.
+    function diffInto(path, a, b, out) {
+      if (isObj(a) && isObj(b)) {
+        new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => diffInto(`${path}/${k}`, a[k], b[k], out));
+      } else if (JSON.stringify(a) !== JSON.stringify(b)) {
+        out[path] = b === undefined ? null : b;
+      }
+    }
+
+    function setSyncStatus(txt) { document.getElementById('sync-status').textContent = txt; }
+
+    function saveState() {
+      localStorage.setItem('astral_vinculo_v2', JSON.stringify(state));
+      if (!fbDb || !state.cloud.linked) return;
+      const now = pickSynced();
+      const changes = {};
+      Object.keys(now).forEach(k => diffInto(k, lastSynced[k], now[k], changes));
+      lastSynced = now;
+      if (Object.keys(changes).length) {
+        fbDb.ref(`parejas/${state.cloud.room}`).update(changes).catch(() => setSyncStatus('Sin conexión · se guarda en el celular'));
+      }
+    }
+
+    async function initCloud() {
+      if (!cloudReady()) return false;
+      if (!fbDb) {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        fbDb = firebase.database();
+      }
+      if (!fbUser) {
+        const cred = await firebase.auth().signInAnonymously();
+        fbUser = cred.user;
+      }
+      return true;
+    }
+
+    function applyRemote(prefix, key, val) {
+      if (val === null || val === undefined) {
+        if (ARRAY_KEYS.includes(key)) val = [];
+        else if (['answers'].includes(key)) val = {};
+        else return;
+      }
+      if (ARRAY_KEYS.includes(key) && isObj(val)) val = Object.values(val);
+      state[key] = val;
+      lastSynced[prefix + key] = clone(val);
+    }
+
+    function listenCouple() {
+      listeners.forEach(off => off());
+      listeners = [];
+      const base = fbDb.ref(`parejas/${state.cloud.room}`);
+      // Solo baja datos cuando el otro cambia algo (no consulta cada X segundos).
+      [['data/', SHARED_KEYS], ['media/', MEDIA_KEYS]].forEach(([prefix, keys]) => {
+        keys.forEach(key => {
+          const ref = base.child(prefix + key);
+          const cb = snap => {
+            applyRemote(prefix, key, snap.val());
+            localStorage.setItem('astral_vinculo_v2', JSON.stringify(state));
+            renderAll();
+          };
+          ref.on('value', cb);
+          listeners.push(() => ref.off('value', cb));
+        });
+      });
+      const membersRef = base.child('members');
+      const mcb = snap => {
+        const n = snap.numChildren();
+        document.getElementById('link-members').textContent = n >= 2 ? '💞 Los dos celulares están conectados.' : 'Esperando que tu pareja se una con el código…';
+        setSyncStatus(n >= 2 ? `Vinculados · ${state.cloud.room}` : `Esperando pareja · ${state.cloud.room}`);
+      };
+      membersRef.on('value', mcb);
+      listeners.push(() => membersRef.off('value', mcb));
+    }
+
+    function newCode() {
+      const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+      const rnd = crypto.getRandomValues(new Uint32Array(8));
+      const c = Array.from(rnd, n => abc[n % abc.length]).join('');
+      return c.slice(0, 4) + '-' + c.slice(4);
+    }
+
+    function linkMsg(txt) {
+      const el = document.getElementById('link-msg');
+      el.textContent = txt;
+      el.classList.toggle('hidden', !txt);
+    }
+
+    async function createLink() {
+      linkMsg('');
+      if (!cloudReady()) return linkMsg('La sincronización todavía no está configurada en esta app.');
+      try {
+        await initCloud();
+        const code = newCode();
+        const base = fbDb.ref(`parejas/${code}`);
+        await base.child(`members/${fbUser.uid}`).set(state.activeUser);
+        lastSynced = {};
+        state.cloud = { room: code, linked: true };
+        const all = {};
+        Object.entries(pickSynced()).forEach(([k, v]) => { if (v !== null) all[k] = v; });
+        await base.update(all);
+        lastSynced = pickSynced();
+        localStorage.setItem('astral_vinculo_v2', JSON.stringify(state));
+        listenCouple();
+        renderLinkModal();
+      } catch (e) {
+        linkMsg('No se pudo crear el código. Revisá la conexión e intentá de nuevo.');
+      }
+    }
+
+    async function joinLink() {
+      linkMsg('');
+      const raw = document.getElementById('join-code-input').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (raw.length !== 8) return linkMsg('El código tiene 8 caracteres (ej. ABCD-1234).');
+      if (!cloudReady()) return linkMsg('La sincronización todavía no está configurada en esta app.');
+      const code = raw.slice(0, 4) + '-' + raw.slice(4);
+      try {
+        await initCloud();
+        const base = fbDb.ref(`parejas/${code}`);
+        await base.child(`members/${fbUser.uid}`).set('joined');
+        const snap = await base.child('data').once('value');
+        if (!snap.exists()) {
+          await base.child(`members/${fbUser.uid}`).remove();
+          throw new Error('no existe');
+        }
+        // primero traigo todo lo de la pareja, así no piso sus datos con los míos
+        lastSynced = {};
+        const remote = snap.val();
+        SHARED_KEYS.forEach(k => applyRemote('data/', k, remote[k]));
+        const media = (await base.child('media').once('value')).val() || {};
+        MEDIA_KEYS.forEach(k => applyRemote('media/', k, media[k]));
+        state.cloud = { room: code, linked: true };
+        localStorage.setItem('astral_vinculo_v2', JSON.stringify(state));
+        renderAll();
+        listenCouple();
+        closeModal('cloud-modal');
+        state.whoPending = true;  // que elija quién es con los datos de la pareja
+        setTimeout(() => openModal('astro-modal'), 600);
+      } catch (e) {
+        linkMsg('Ese código no existe o ya tiene a los dos integrantes conectados.');
+      }
+    }
+
+    function copyLinkCode() {
+      navigator.clipboard && navigator.clipboard.writeText(state.cloud.room);
+      linkMsg('Código copiado. Pasáselo a tu pareja.');
+    }
+
+    function unlinkPhone() {
+      if (!confirm('¿Desvincular este celular? Los datos quedan guardados acá, pero dejan de sincronizarse.')) return;
+      listeners.forEach(off => off());
+      listeners = [];
+      if (fbDb && fbUser) fbDb.ref(`parejas/${state.cloud.room}/members/${fbUser.uid}`).remove().catch(() => {});
+      state.cloud = { room: '', linked: false };
+      localStorage.setItem('astral_vinculo_v2', JSON.stringify(state));
+      setSyncStatus('Sin vincular · Modo local');
+      renderLinkModal();
+    }
+
+    function renderLinkModal() {
+      const on = state.cloud.linked;
+      document.getElementById('link-off').classList.toggle('hidden', on);
+      document.getElementById('link-on').classList.toggle('hidden', !on);
+      document.getElementById('link-code-show').textContent = state.cloud.room;
+    }
+
+    async function startCloud() {
+      if (!state.cloud.linked) return;
+      setSyncStatus('Conectando…');
+      try {
+        await initCloud();
+        lastSynced = {};
+        listenCouple();
+      } catch (e) {
+        setSyncStatus('Sin conexión · se guarda en el celular');
+      }
+    }
+
+    // ===== MOTOR ASTROLÓGICO REAL (fórmulas de "Astronomical Algorithms", J. Meeus) =====
+    const ARG_CITIES = {
+      'buenos aires': [-34.61, -58.38], 'caba': [-34.61, -58.38], 'la plata': [-34.92, -57.95],
+      'mar del plata': [-38.00, -57.56], 'bahia blanca': [-38.72, -62.27], 'general villegas': [-35.03, -63.01],
+      'tandil': [-37.32, -59.13], 'olavarria': [-36.89, -60.32], 'junin': [-34.59, -60.95],
+      'pergamino': [-33.89, -60.57], 'lujan': [-34.57, -59.11], 'quilmes': [-34.72, -58.25],
+      'lomas de zamora': [-34.76, -58.40], 'moron': [-34.65, -58.62], 'san isidro': [-34.47, -58.53],
+      'tigre': [-34.43, -58.58], 'pilar': [-34.46, -58.91], 'zarate': [-34.10, -59.03],
+      'san nicolas': [-33.33, -60.22], 'necochea': [-38.56, -58.74], 'azul': [-36.78, -59.86],
+      'trenque lauquen': [-35.97, -62.73], 'cordoba': [-31.42, -64.18], 'rio cuarto': [-33.13, -64.35],
+      'villa maria': [-32.41, -63.24], 'rosario': [-32.95, -60.65], 'santa fe': [-31.63, -60.70],
+      'rafaela': [-31.25, -61.49], 'venado tuerto': [-33.75, -61.97], 'parana': [-31.73, -60.53],
+      'concordia': [-31.39, -58.02], 'gualeguaychu': [-33.01, -58.52], 'mendoza': [-32.89, -68.83],
+      'san rafael': [-34.62, -68.33], 'san juan': [-31.54, -68.54], 'san luis': [-33.30, -66.34],
+      'tucuman': [-26.82, -65.22], 'san miguel de tucuman': [-26.82, -65.22], 'salta': [-24.79, -65.41],
+      'jujuy': [-24.19, -65.30], 'san salvador de jujuy': [-24.19, -65.30], 'santiago del estero': [-27.80, -64.26],
+      'catamarca': [-28.47, -65.78], 'la rioja': [-29.41, -66.86], 'corrientes': [-27.47, -58.83],
+      'resistencia': [-27.45, -58.99], 'posadas': [-27.37, -55.90], 'formosa': [-26.18, -58.17],
+      'santa rosa': [-36.62, -64.29], 'neuquen': [-38.95, -68.06], 'bariloche': [-41.13, -71.31],
+      'viedma': [-40.81, -62.99], 'general roca': [-39.03, -67.58], 'rawson': [-43.30, -65.10],
+      'trelew': [-43.25, -65.31], 'comodoro rivadavia': [-45.86, -67.48], 'puerto madryn': [-42.77, -65.04],
+      'rio gallegos': [-51.62, -69.22], 'ushuaia': [-54.80, -68.30], 'montevideo': [-34.90, -56.16]
+    };
+
+    function normCity(s) {
+      return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function findCity(city) {
+      const key = normCity(city);
+      if (ARG_CITIES[key]) return { lat: ARG_CITIES[key][0], lon: ARG_CITIES[key][1], found: true };
+      const partial = Object.keys(ARG_CITIES).find(k => key && (key.includes(k) || k.includes(key)));
+      if (partial) return { lat: ARG_CITIES[partial][0], lon: ARG_CITIES[partial][1], found: true };
+      return { lat: -34.61, lon: -58.38, found: false };
+    }
+
+    // Huso horario histórico de Argentina (horas respecto de UTC). Base UTC-3 desde 1969;
+    // períodos con horario de verano (UTC-2). Para nacimientos anteriores a 1969 se usa UTC-4.
+    function argentinaOffset(dateStr) {
+      const d = dateStr;
+      const dst = [
+        ['1974-01-23', '1974-05-01'], ['1988-12-01', '1989-03-05'], ['1989-10-15', '1990-03-04'],
+        ['1990-10-21', '1991-03-03'], ['1991-10-20', '1992-03-01'], ['1992-10-18', '1993-03-07'],
+        ['2007-12-30', '2008-03-16'], ['2008-10-19', '2009-03-15']
+      ];
+      if (d < '1969-10-05') return -4;
+      if (dst.some(([a, b]) => d >= a && d < b)) return -2;
+      return -3;
+    }
+
+    const rad = Math.PI / 180;
+    const norm360 = x => ((x % 360) + 360) % 360;
+
+    function julianDay(y, m, dayFrac) {
+      if (m <= 2) { y -= 1; m += 12; }
+      const A = Math.floor(y / 100);
+      const B = 2 - A + Math.floor(A / 4);
+      return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + dayFrac + B - 1524.5;
+    }
+
+    function sunLongitude(T) {
+      const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+      const M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+      const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M * rad)
+        + (0.019993 - 0.000101 * T) * Math.sin(2 * M * rad) + 0.000289 * Math.sin(3 * M * rad);
+      const omega = 125.04 - 1934.136 * T;
+      return norm360(L0 + C - 0.00569 - 0.00478 * Math.sin(omega * rad));
+    }
+
+    function moonLongitude(T) {
+      const Lp = 218.3164477 + 481267.88123421 * T;
+      const D = 297.8501921 + 445267.1114034 * T;
+      const M = 357.5291092 + 35999.0502909 * T;
+      const Mp = 134.9633964 + 477198.8675055 * T;
+      const F = 93.2720950 + 483202.0175233 * T;
+      const E = 1 - 0.002516 * T;
+      const terms = [
+        [0, 0, 1, 0, 6288774], [2, 0, -1, 0, 1274027], [2, 0, 0, 0, 658314], [0, 0, 2, 0, 213618],
+        [0, 1, 0, 0, -185116], [0, 0, 0, 2, -114332], [2, 0, -2, 0, 58793], [2, -1, -1, 0, 57066],
+        [2, 0, 1, 0, 53322], [2, -1, 0, 0, 45758], [0, 1, -1, 0, -40923], [1, 0, 0, 0, -34720],
+        [0, 1, 1, 0, -30383], [2, 0, 0, -2, 15327], [0, 0, 1, 2, -12528], [0, 0, 1, -2, 10980],
+        [4, 0, -1, 0, 10675], [0, 0, 3, 0, 10034], [4, 0, -2, 0, 8548], [2, 1, -1, 0, -7888],
+        [2, 1, 0, 0, -6766], [1, 0, -1, 0, -5163], [1, 1, 0, 0, 4987], [2, -1, 1, 0, 4036],
+        [2, 0, 2, 0, 3994], [4, 0, 0, 0, 3861], [2, 0, -3, 0, 3665], [0, 1, -2, 0, -2689],
+        [2, 0, -1, 2, -2602], [2, -1, -2, 0, 2390], [1, 0, 1, 0, -2348], [2, -2, 0, 0, 2236]
+      ];
+      let sum = 0;
+      for (const [d, m, mp, f, coef] of terms) {
+        const eFactor = Math.abs(m) === 1 ? E : Math.abs(m) === 2 ? E * E : 1;
+        sum += coef * eFactor * Math.sin((d * D + m * M + mp * Mp + f * F) * rad);
+      }
+      const A1 = 119.75 + 131.849 * T, A2 = 53.09 + 479264.290 * T;
+      sum += 3958 * Math.sin(A1 * rad) + 1962 * Math.sin((Lp - F) * rad) + 318 * Math.sin(A2 * rad);
+      const omega = 125.04 - 1934.136 * T;
+      return norm360(Lp + sum / 1e6 - 0.00478 * Math.sin(omega * rad));
+    }
+
+    function helioPosition(el, T) {
+      const a = el[0] + el[1] * T, e = el[2] + el[3] * T, I = el[4] + el[5] * T;
+      const L = el[6] + el[7] * T, w = el[8] + el[9] * T, O = el[10] + el[11] * T;
+      const M = norm360(L - w) * rad;
+      let E = M + e * Math.sin(M);
+      for (let i = 0; i < 8; i++) E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+      const xp = a * (Math.cos(E) - e), yp = a * Math.sqrt(1 - e * e) * Math.sin(E);
+      const argP = (w - O) * rad, Or = O * rad, Ir = I * rad;
+      const x = (Math.cos(argP) * Math.cos(Or) - Math.sin(argP) * Math.sin(Or) * Math.cos(Ir)) * xp
+        + (-Math.sin(argP) * Math.cos(Or) - Math.cos(argP) * Math.sin(Or) * Math.cos(Ir)) * yp;
+      const y = (Math.cos(argP) * Math.sin(Or) + Math.sin(argP) * Math.cos(Or) * Math.cos(Ir)) * xp
+        + (-Math.sin(argP) * Math.sin(Or) + Math.cos(argP) * Math.cos(Or) * Math.cos(Ir)) * yp;
+      return [x, y];
+    }
+
+    function venusLongitude(T) {
+      const VENUS = [0.72333566, 0.00000390, 0.00677672, -0.00004107, 3.39467605, -0.00078890,
+        181.97909950, 58517.81538729, 131.60246718, 0.00268329, 76.67984255, -0.27769418];
+      const EARTH = [1.00000261, 0.00000562, 0.01671123, -0.00004392, -0.00001531, -0.01294668,
+        100.46457166, 35999.37244981, 102.93768193, 0.32327364, 0, 0];
+      const [vx, vy] = helioPosition(VENUS, T);
+      const [ex, ey] = helioPosition(EARTH, T);
+      const lonJ2000 = Math.atan2(vy - ey, vx - ex) / rad;
+      return norm360(lonJ2000 + 1.3970 * T); // precesión al equinoccio de la fecha
+    }
+
+    function ascendant(jd, T, lat, lon) {
+      const gmst = 280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T;
+      const lst = norm360(gmst + lon) * rad;
+      const eps = (23.439291 - 0.0130042 * T) * rad;
+      const asc = Math.atan2(Math.cos(lst), -(Math.sin(lst) * Math.cos(eps) + Math.tan(lat * rad) * Math.sin(eps)));
+      return norm360(asc / rad);
+    }
+
+    function calcChart(person) {
+      const [y, m, d] = (person.date || '2000-01-01').split('-').map(Number);
+      const hasTime = !!person.time;
+      const [hh, mm] = (person.time || '12:00').split(':').map(Number);
+      const place = findCity(person.city);
+      const offset = (person.utcOffset !== undefined && person.utcOffset !== '') ? Number(person.utcOffset) : argentinaOffset(person.date);
+      const utHours = hh + mm / 60 - offset;
+      const jd = julianDay(y, m, d + utHours / 24);
+      const T = (jd - 2451545.0) / 36525;
+      const sunDeg = sunLongitude(T);
+      const moonDeg = moonLongitude(T);
+      const venusDeg = venusLongitude(T);
+      const ascDeg = ascendant(jd, T, place.lat, place.lon);
+      const sign = deg => ZODIAC[Math.floor(norm360(deg) / 30)];
+      return {
+        sun: sign(sunDeg), moon: sign(moonDeg), asc: sign(ascDeg), venus: sign(venusDeg),
+        sunDeg, moonDeg, ascDeg, venusDeg, offset, cityFound: place.found, hasTime
+      };
+    }
+
+    function renderSynastry() {
+      if (!state.p1.date || !state.p2.date) {
+        document.getElementById('synastry-wheel').innerHTML = `
+          <circle cx="150" cy="150" r="140" fill="#070B19" stroke="#F43F5E" stroke-width="1.5" stroke-opacity="0.5" stroke-dasharray="4 6"/>
+          <text x="150" y="140" fill="#FDA4AF" font-size="13" text-anchor="middle">Completen sus datos</text>
+          <text x="150" y="160" fill="#FDA4AF" font-size="13" text-anchor="middle">para ver la carta ✨</text>`;
+        document.getElementById('astro-summary-cards').innerHTML = `
+          <button onclick="openModal('astro-modal')" class="col-span-2 bg-rose-500/20 text-rose-200 text-xs py-2.5 rounded-xl border border-rose-400/30">Cargar fechas de nacimiento</button>`;
+        document.getElementById('synastry-aspects-list').innerHTML = '';
+        return;
+      }
+      const c1 = calcChart(state.p1);
+      const c2 = calcChart(state.p2);
+      const svg = document.getElementById('synastry-wheel');
+      let html = `
+        <circle cx="150" cy="150" r="140" fill="#070B19" stroke="#F43F5E" stroke-width="1.5" stroke-opacity="0.5"/>
+        <circle cx="150" cy="150" r="112" fill="none" stroke="#FB7185" stroke-width="1" stroke-opacity="0.3"/>
+        <circle cx="150" cy="150" r="78" fill="none" stroke="#F472B6" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.4"/>
+      `;
+      for (let i = 0; i < 12; i++) {
+        const rad = (i * 30 - 90) * Math.PI / 180;
+        const x1 = 150 + 112 * Math.cos(rad);
+        const y1 = 150 + 112 * Math.sin(rad);
+        const x2 = 150 + 140 * Math.cos(rad);
+        const y2 = 150 + 140 * Math.sin(rad);
+        const tx = 150 + 126 * Math.cos(rad + 0.26);
+        const ty = 150 + 126 * Math.sin(rad + 0.26);
+        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#F43F5E" stroke-opacity="0.25"/>`;
+        html += `<text x="${tx}" y="${ty}" fill="#FDA4AF" font-size="11" text-anchor="middle" dominant-baseline="middle">${ZODIAC[i].sym}</text>`;
+      }
+      const pt = (deg, r) => {
+        const rad = (deg - 90) * Math.PI / 180;
+        return [150 + r * Math.cos(rad), 150 + r * Math.sin(rad)];
+      };
+      const [s1x, s1y] = pt(c1.sunDeg, 95);
+      const [m1x, m1y] = pt(c1.moonDeg, 95);
+      const [s2x, s2y] = pt(c2.sunDeg, 62);
+      const [m2x, m2y] = pt(c2.moonDeg, 62);
+      html += `
+        <line x1="${s1x}" y1="${s1y}" x2="${m2x}" y2="${m2y}" stroke="#F43F5E" stroke-width="1.5" stroke-opacity="0.8"/>
+        <line x1="${m1x}" y1="${m1y}" x2="${s2x}" y2="${s2y}" stroke="#F472B6" stroke-width="1.5" stroke-opacity="0.8"/>
+        <circle cx="${s1x}" cy="${s1y}" r="5" fill="#F43F5E"/><text x="${s1x}" y="${s1y-9}" fill="#FFF" font-size="9" text-anchor="middle">☉${state.p1.name[0]}</text>
+        <circle cx="${m1x}" cy="${m1y}" r="5" fill="#FB7185"/><text x="${m1x}" y="${m1y-9}" fill="#FFF" font-size="9" text-anchor="middle">☽${state.p1.name[0]}</text>
+        <circle cx="${s2x}" cy="${s2y}" r="5" fill="#F472B6"/><text x="${s2x}" y="${s2y+13}" fill="#FBCFE8" font-size="9" text-anchor="middle">☉${state.p2.name[0]}</text>
+        <circle cx="${m2x}" cy="${m2y}" r="5" fill="#E879F9"/><text x="${m2x}" y="${m2y+13}" fill="#FBCFE8" font-size="9" text-anchor="middle">☽${state.p2.name[0]}</text>
+      `;
+      svg.innerHTML = html;
+
+      const fmtPos = deg => { const z = ZODIAC[Math.floor(deg / 30)]; return `${z.sym} ${z.name} ${Math.floor(deg % 30)}°`; };
+      document.getElementById('astro-summary-cards').innerHTML = `
+        <div class="bg-midnight/75 p-3 rounded-xl border border-rose-500/20">
+          <p class="font-bold text-rose-400 text-xs">${state.p1.name}</p>
+          <p class="text-[11px] text-slate-300 mt-1">☉ Sol: ${fmtPos(c1.sunDeg)}</p>
+          <p class="text-[11px] text-slate-300">☽ Luna: ${fmtPos(c1.moonDeg)}</p>
+          <p class="text-[11px] text-slate-300">↑ Asc: ${c1.hasTime ? fmtPos(c1.ascDeg) : '<span class="text-slate-500">falta la hora</span>'}</p>
+          <p class="text-[11px] text-slate-300">♀ Venus: ${fmtPos(c1.venusDeg)}</p>
+          ${!c1.hasTime ? '<p class="text-[10px] text-amber-300 mt-1">Sin hora: la Luna puede variar unos grados.</p>' : c1.cityFound ? '' : '<p class="text-[10px] text-amber-300 mt-1">Ciudad no encontrada: Ascendente calculado con Buenos Aires.</p>'}
+        </div>
+        <div class="bg-midnight/75 p-3 rounded-xl border border-pink-500/20">
+          <p class="font-bold text-pink-400 text-xs">${state.p2.name}</p>
+          <p class="text-[11px] text-slate-300 mt-1">☉ Sol: ${fmtPos(c2.sunDeg)}</p>
+          <p class="text-[11px] text-slate-300">☽ Luna: ${fmtPos(c2.moonDeg)}</p>
+          <p class="text-[11px] text-slate-300">↑ Asc: ${c2.hasTime ? fmtPos(c2.ascDeg) : '<span class="text-slate-500">falta la hora</span>'}</p>
+          <p class="text-[11px] text-slate-300">♀ Venus: ${fmtPos(c2.venusDeg)}</p>
+          ${!c2.hasTime ? '<p class="text-[10px] text-amber-300 mt-1">Sin hora: la Luna puede variar unos grados.</p>' : c2.cityFound ? '' : '<p class="text-[10px] text-amber-300 mt-1">Ciudad no encontrada: Ascendente calculado con Buenos Aires.</p>'}
+        </div>
+      `;
+
+      document.getElementById('synastry-aspects-list').innerHTML = `
+        <div class="bg-midnight/70 p-3 rounded-xl border border-rose-500/15 text-xs">
+          <span class="text-rose-400 font-bold">Sol en ${c1.sun.name} + Sol en ${c2.sun.name}:</span>
+          <span class="text-slate-300"> Complemento entre energía de ${c1.sun.el} y ${c2.sun.el}. Se potencian cuando combinan iniciativa con escucha.</span>
+        </div>
+        <div class="bg-midnight/70 p-3 rounded-xl border border-pink-500/15 text-xs">
+          <span class="text-pink-400 font-bold">Luna en ${c1.moon.name} + Luna en ${c2.moon.name}:</span>
+          <span class="text-slate-300"> Clave emocional del hogar: validar cómo cada uno procesa el estrés diario fortalece la confianza.</span>
+        </div>
+      `;
+    }
+
+    function addPoints(pts) {
+      state[state.activeUser].score = (state[state.activeUser].score || 0) + pts;
+      saveState();
+      renderScoreboard();
+    }
+
+    function renderScoreboard() {
+      document.getElementById('p1-name-score').textContent = state.p1.name;
+      document.getElementById('p2-name-score').textContent = state.p2.name;
+      ['p1', 'p2'].forEach(p => {
+        const img = document.getElementById(`${p}-avatar`);
+        const src = state.avatars[p];
+        img.classList.toggle('hidden', !src);
+        if (src) img.src = src;
+        document.getElementById(`${p}-avatar-initial`).textContent = src ? '' : (state[p].name || '?')[0].toUpperCase();
+        const mine = p === state.activeUser && state.setupDone;
+        document.getElementById(`${p}-avatar-input`).disabled = !mine;
+        document.getElementById(`${p}-avatar-edit`).classList.toggle('hidden', !mine);
+        document.getElementById(`${p}-avatar-wrap`).classList.toggle('cursor-pointer', mine);
+      });
+      document.getElementById('p1-score').textContent = state.p1.score || 0;
+      document.getElementById('p2-score').textContent = state.p2.score || 0;
+      document.getElementById('daily-reward-text').textContent = state.reward;
+
+      const s1 = state.p1.score || 0;
+      const s2 = state.p2.score || 0;
+      const badge = document.getElementById('leader-badge');
+      if (s1 > s2) badge.textContent = `Gana ${state.p1.name}`;
+      else if (s2 > s1) badge.textContent = `Gana ${state.p2.name}`;
+      else badge.textContent = 'Empate astral';
+    }
+
+    function editReward() {
+      const val = prompt('¿Cuál es el premio para quien sume más puntos hoy?', state.reward);
+      if (val && val.trim()) {
+        state.reward = val.trim();
+        saveState();
+        renderScoreboard();
+      }
+    }
+
+    function resetDailyPoints() {
+      if (confirm('¿Reiniciar los puntos del día a 0 para ambos?')) {
+        state.p1.score = 0;
+        state.p2.score = 0;
+        saveState();
+        renderScoreboard();
+      }
+    }
+
+
+    function nextAstralMessage() {
+      state.astralIdx = (state.astralIdx + 1) % ASTRAL_MESSAGES.length;
+      saveState();
+      document.getElementById('astral-couple-msg').textContent = `"${ASTRAL_MESSAGES[state.astralIdx]}"`;
+    }
+
+    function nextRecommendation() {
+      state.tipIdx = (state.tipIdx + 1) % DAILY_TIPS.length;
+      saveState();
+      document.getElementById('daily-tip-text').textContent = DAILY_TIPS[state.tipIdx];
+    }
+
+    function compressImage(file, maxSide, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadAvatar(e) {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      state.avatars[state.activeUser] = await compressImage(file, 200, 0.8);
+      saveState();
+      renderScoreboard();
+    }
+
+    async function uploadCapsulePhoto(e) {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const hadPhoto = !!state.capsulePhotos[state.activeUser];
+      state.capsulePhotos[state.activeUser] = await compressImage(file, 800, 0.7);
+      if (!hadPhoto) addPoints(10); else saveState();
+      renderCapsule();
+    }
+
+    function removeCapsulePhoto() {
+      state.capsulePhotos[state.activeUser] = '';
+      saveState();
+      renderCapsule();
+    }
+
+    function saveCapsule() {
+      const inp = document.getElementById('capsule-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const wasEmpty = !state.capsules[state.activeUser];
+      state.capsules[state.activeUser] = txt;
+      inp.value = '';
+      if (wasEmpty) addPoints(15);
+      else saveState();
+      renderCapsule();
+    }
+
+    function renderCapsule() {
+      const me = state.activeUser;
+      const other = me === 'p1' ? 'p2' : 'p1';
+      document.getElementById('partner-capsule-label').textContent = `Mensaje de ${state[other].name}:`;
+      const otherMsg = state.capsules[other];
+      const myMsg = state.capsules[me];
+      const box = document.getElementById('partner-capsule-content');
+
+      if (!otherMsg) {
+        box.textContent = `${state[other].name} aún no dejó su mensaje de hoy.`;
+        box.className = 'text-xs text-slate-400 italic';
+      } else if (!myMsg) {
+        box.textContent = `🔒 ${state[other].name} ya escribió su mensaje. Enviá el tuyo para desbloquearlo.`;
+        box.className = 'text-xs text-rose-300 font-medium';
+      } else {
+        box.textContent = `"${otherMsg}"`;
+        box.className = 'text-sm text-rose-100 font-medium';
+      }
+
+      const otherPhoto = state.capsulePhotos[other];
+      const photoBox = document.getElementById('partner-capsule-photo');
+      if (otherPhoto && otherMsg && myMsg) {
+        photoBox.innerHTML = `<div class="polaroid mx-auto max-w-[260px]"><img src="${otherPhoto}" alt="Foto del día" class="w-full rounded-lg" />
+          <a href="${otherPhoto}" download="foto-del-dia.jpg" class="block text-center text-[10px] text-slate-500 mt-1.5 uppercase tracking-widest">Guardar en el celular</a></div>`;
+        photoBox.classList.remove('hidden');
+      } else if (otherPhoto && otherMsg) {
+        photoBox.innerHTML = `<p class="text-[11px] text-rose-300">📷 Además te dejó una foto.</p>`;
+        photoBox.classList.remove('hidden');
+      } else {
+        photoBox.innerHTML = '';
+        photoBox.classList.add('hidden');
+      }
+
+      const myPhoto = state.capsulePhotos[me];
+      const mine = document.getElementById('my-capsule-photo');
+      if (myPhoto) {
+        mine.innerHTML = `<img src="${myPhoto}" class="w-10 h-10 rounded-lg object-cover border border-rose-400/40" alt="" />
+          <span>Tu foto del día ${myMsg ? 'ya está enviada' : 'se envía junto con tu mensaje'}.</span>
+          <button onclick="removeCapsulePhoto()" class="ml-auto text-rose-300 underline">Quitar</button>`;
+        mine.classList.remove('hidden');
+      } else {
+        mine.innerHTML = '';
+        mine.classList.add('hidden');
+      }
+    }
+
+    function selectDeck(deck) {
+      state.deck = deck;
+      state.qIdx = 0;
+      saveState();
+      renderQuestion();
+    }
+
+    function nextQuestion() {
+      const list = QUESTIONS[state.deck];
+      state.qIdx = (state.qIdx + 1) % list.length;
+      saveState();
+      renderQuestion();
+    }
+
+    function submitAnswer() {
+      const val = document.getElementById('my-answer-input').value.trim();
+      if (!val) return;
+      const key = `${state.deck}_${state.qIdx}`;
+      if (!state.answers[key]) state.answers[key] = {};
+      const firstTime = !state.answers[key][state.activeUser];
+      state.answers[key][state.activeUser] = val;
+      document.getElementById('my-answer-input').value = '';
+      if (firstTime) addPoints(20);
+      else saveState();
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      document.querySelectorAll('.deck-pill').forEach(btn => {
+        const active = btn.dataset.deck === state.deck;
+        btn.className = `deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold ${active ? 'bg-rose-500 text-white' : 'bg-navylight text-slate-300'}`;
+      });
+      const titles = {
+        recuerdos: 'Infancia y Recuerdos',
+        nivel1: 'Nivel 1: Convivencia y Rutina',
+        nivel2: 'Nivel 2: Profundas y Emocionales',
+        nivel3: 'Nivel 3: Íntimas y Sin Filtro'
+      };
+      document.getElementById('deck-badge').textContent = titles[state.deck];
+      document.getElementById('question-text').textContent = QUESTIONS[state.deck][state.qIdx];
+
+      const key = `${state.deck}_${state.qIdx}`;
+      const ans = state.answers[key] || {};
+      const bothAnswered = ans.p1 && ans.p2;
+
+      document.getElementById('ans-p1-label').textContent = `${state.p1.name}:`;
+      document.getElementById('ans-p2-label').textContent = `${state.p2.name}:`;
+
+      document.getElementById('ans-p1-text').textContent = !ans.p1
+        ? 'Sin responder aún'
+        : (bothAnswered || state.activeUser === 'p1' ? ans.p1 : '🔒 Respondido (contestá vos para revelar)');
+
+      document.getElementById('ans-p2-text').textContent = !ans.p2
+        ? 'Sin responder aún'
+        : (bothAnswered || state.activeUser === 'p2' ? ans.p2 : '🔒 Respondido (contestá vos para revelar)');
+    }
+
+    function renderChallenges() {
+      const all = [...state.customChallenges, ...DEFAULT_CHALLENGES];
+      const container = document.getElementById('challenges-list');
+      container.innerHTML = all.slice(0, 8).map((c, idx) => {
+        const doneBy = state.completedChallenges.find(x => x.text === c);
+        return `
+          <div class="flex items-center justify-between gap-2 bg-midnight/75 p-3 rounded-xl border ${doneBy ? 'border-rose-500/40 opacity-75' : 'border-rose-500/15'}">
+            <p class="text-xs text-slate-200 leading-snug">${c}</p>
+            <button onclick="completeChallenge(${idx})" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${doneBy ? 'bg-rose-500/25 text-rose-300' : 'bg-rose-500 text-white'}">
+              ${doneBy ? `✓ ${doneBy.user}` : 'Cumplir'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function completeChallenge(idx) {
+      const all = [...state.customChallenges, ...DEFAULT_CHALLENGES];
+      const text = all[idx];
+      if (state.completedChallenges.some(x => x.text === text)) return;
+      state.completedChallenges.push({ text, user: state[state.activeUser].name });
+      addPoints(30);
+      renderChallenges();
+    }
+
+    function shuffleChallenges() {
+      DEFAULT_CHALLENGES.sort(() => Math.random() - 0.5);
+      renderChallenges();
+    }
+
+    function addCustomChallenge() {
+      const inp = document.getElementById('custom-challenge-input');
+      if (!inp.value.trim()) return;
+      state.customChallenges.unshift(inp.value.trim());
+      inp.value = '';
+      saveState();
+      renderChallenges();
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('tasks-list');
+      container.innerHTML = state.tasks.map(t => `
+        <div class="flex items-center justify-between bg-midnight/75 px-3 py-2.5 rounded-xl border border-rose-500/15">
+          <span class="text-xs ${t.done ? 'line-through text-slate-500' : 'text-slate-200'}">${t.text}</span>
+          <button onclick="toggleTask(${t.id})" class="text-[11px] px-2.5 py-1 rounded-lg ${t.done ? 'bg-slate-800 text-slate-400' : 'bg-pink-600 text-white font-semibold'}">
+            ${t.done ? 'Hecho ✓' : 'Lo hice'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function addTask() {
+      const inp = document.getElementById('new-task-input');
+      if (!inp.value.trim()) return;
+      state.tasks.unshift({ id: Date.now(), text: inp.value.trim(), done: false });
+      inp.value = '';
+      saveState();
+      renderTasks();
+    }
+
+    function toggleTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task || task.done) return;
+      task.done = true;
+      addPoints(15);
+      renderTasks();
+    }
+
+    function renderDates() {
+      const now = new Date();
+      const container = document.getElementById('dates-list');
+      container.innerHTML = state.dates.map(d => {
+        const target = new Date(d.date + 'T00:00:00');
+        const diff = Math.ceil((target - now) / 86400000);
+        const daysLabel = diff >= 0 ? `Faltan ${diff} días` : `Pasó hace ${Math.abs(diff)} días`;
+        return `
+          <div class="bg-midnight/75 p-3 rounded-xl border border-rose-500/20 space-y-1">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-bold text-rose-300">${d.title}</p>
+              <span class="text-[10px] bg-rose-500/20 text-rose-200 px-2 py-0.5 rounded-full font-semibold">${daysLabel}</span>
+            </div>
+            <p class="text-[11px] text-slate-400">📅 ${d.date}</p>
+            <p class="text-xs text-pink-200/90 pt-0.5">✨ Sugerencia: ${d.idea}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addImportantDate() {
+      const title = document.getElementById('new-date-title').value.trim();
+      const date = document.getElementById('new-date-val').value;
+      if (!title || !date) return;
+      const ideas = [
+        'Noche sin celulares, comida favorita y playlist dedicada',
+        'Escapada de tarde con merienda especial y carta escrita',
+        'Masajes, película elegida por el homenajeado/a y brindis'
+      ];
+      state.dates.unshift({
+        id: Date.now(),
+        title,
+        date,
+        idea: ideas[Math.floor(Math.random() * ideas.length)]
+      });
+      document.getElementById('new-date-title').value = '';
+      saveState();
+      renderDates();
+    }
+
+    function switchTab(tab) {
+      ['hoy', 'preguntas', 'desafios', 'astral'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn flex flex-col items-center py-1 ${active ? 'text-rose-400' : 'text-slate-400'}`;
+      });
+    }
+
+    function openModal(id) {
+      if (id === 'astro-modal') {
+        const dl = document.getElementById('ciudades-ar');
+        if (!dl.children.length) dl.innerHTML = Object.keys(ARG_CITIES).filter(k => k !== 'caba').map(k => `<option value="${k.replace(/\b\w/g, c => c.toUpperCase())}">`).join('');
+        document.getElementById('in-p1-name').value = state.p1.name;
+        document.getElementById('in-p1-date').value = state.p1.date;
+        document.getElementById('in-p1-time').value = state.p1.time;
+        document.getElementById('in-p1-city').value = state.p1.city;
+        document.getElementById('in-p2-name').value = state.p2.name;
+        document.getElementById('in-p2-date').value = state.p2.date;
+        document.getElementById('in-p2-time').value = state.p2.time;
+        document.getElementById('in-p2-city').value = state.p2.city;
+        document.querySelectorAll('input[name="who-phone"]').forEach(r => { r.checked = state.setupDone && !state.whoPending && r.value === state.activeUser; });
+        document.getElementById('who-p1-label').textContent = state.p1.name || 'Integrante 1';
+        document.getElementById('who-p2-label').textContent = state.p2.name || 'Integrante 2';
+        const first = !state.setupDone || state.whoPending;
+        document.getElementById('welcome-text').classList.toggle('hidden', !first);
+        document.getElementById('astro-modal-close').classList.toggle('hidden', first);
+        document.getElementById('astro-modal-title').textContent = first ? (state.whoPending ? '¡Vinculados! ¿Quién sos?' : 'Bienvenidos a Astral Vínculo') : 'Datos de la Pareja';
+        document.getElementById('astro-save-btn').textContent = first ? 'Empezar' : 'Guardar datos';
+        document.getElementById('astro-modal-error').classList.add('hidden');
+      }
+      if (id === 'cloud-modal') {
+        renderLinkModal();
+        linkMsg('');
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function saveAstroProfiles() {
+      const val = id => document.getElementById(id).value.trim();
+      const who = document.querySelector('input[name="who-phone"]:checked');
+      const err = document.getElementById('astro-modal-error');
+      let msg = '';
+      if (!val('in-p1-name') || !val('in-p2-name')) msg = 'Falta el nombre de alguno de los dos.';
+      else if (!who) msg = 'Elegí quién usa este celular.';
+      if (msg) { err.textContent = msg; err.classList.remove('hidden'); return; }
+
+      ['p1', 'p2'].forEach(p => {
+        state[p].name = val(`in-${p}-name`);
+        state[p].date = val(`in-${p}-date`);
+        state[p].time = val(`in-${p}-time`);
+        state[p].city = val(`in-${p}-city`);
+      });
+      state.activeUser = who.value;
+      delete state.whoPending;
+      state.setupDone = true;
+
+      saveState();
+      closeModal('astro-modal');
+      renderAll();
+    }
+
+
+    function renderAll() {
+      document.getElementById('active-user-label').textContent = state.setupDone ? `Soy ${state[state.activeUser].name}` : 'Configurar';
+      document.getElementById('astral-couple-msg').textContent = `"${ASTRAL_MESSAGES[state.astralIdx]}"`;
+      document.getElementById('daily-tip-text').textContent = DAILY_TIPS[state.tipIdx];
+      renderScoreboard();
+      renderCapsule();
+      renderQuestion();
+      renderChallenges();
+      renderTasks();
+      renderDates();
+      renderSynastry();
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    renderAll();
+    if (!state.setupDone) openModal('astro-modal');
+    startCloud();
+  </script>
+</body>
+</html>
