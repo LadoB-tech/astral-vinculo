@@ -17,15 +17,16 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['Outfit', 'system-ui', 'sans-serif'],
+            sans: ['Outfit', 'system-ui', 'sans-serif'],
           },
           colors: {
             midnight: '#070B19',
@@ -43,7 +44,7 @@
     body {
       background-color: #070B19;
       color: #F8FAFC;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Outfit', system-ui, sans-serif;
       -webkit-tap-highlight-color: transparent;
       background-image:
         radial-gradient(circle at 15% 10%, rgba(244, 63, 94, 0.14), transparent 38%),
@@ -73,6 +74,66 @@
     .polaroid:hover { transform: rotate(0deg) scale(1.01); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ===== Estética nueva ===== */
+    .title-av { font-family: 'Outfit', sans-serif; font-weight: 500 !important; letter-spacing: .01em; background: linear-gradient(90deg, #7DF3F0, #3B9BFF 70%, #8B9CFF); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+    .card-label { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; }
+    .card-label .ti { font-size: 16px; letter-spacing: 0; }
+    .ti { line-height: 1; vertical-align: -0.12em; }
+    [class*="card-"] { position: relative; overflow: hidden; transition: transform .2s ease; }
+    .card-label, .card-label * { overflow: visible; }
+    .card-cielo { background: radial-gradient(circle at 85% 10%, rgba(226,232,240,.16), transparent 40%), linear-gradient(160deg, #1B2438, #0A1020 70%); border: 1px solid rgba(203,213,225,.22); }
+    .stars::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background-image: radial-gradient(1px 1px at 20% 30%, #ffffffaa, transparent), radial-gradient(1px 1px at 70% 62%, #ffffff88, transparent), radial-gradient(1.5px 1.5px at 42% 84%, #ffffff77, transparent), radial-gradient(1px 1px at 88% 40%, #ffffff99, transparent), radial-gradient(1px 1px at 8% 72%, #ffffff77, transparent), radial-gradient(1.5px 1.5px at 58% 12%, #ffffff66, transparent), radial-gradient(1px 1px at 30% 55%, #ffffff55, transparent);
+      animation: twinkle 3.5s ease-in-out infinite alternate; }
+    .card-aurora { background: linear-gradient(135deg, rgba(45,212,191,.16), rgba(59,130,246,.12) 45%, rgba(14,21,43,.92)); border: 1px solid rgba(110,231,240,.28); }
+    .card-aurora::after { content: ''; position: absolute; width: 180px; height: 180px; right: -60px; top: -70px; border-radius: 50%; background: radial-gradient(circle, rgba(110,231,240,.22), transparent 65%); animation: breathe 6s ease-in-out infinite; pointer-events: none; }
+    .card-tip { background: linear-gradient(135deg, rgba(251,191,36,.14), rgba(14,21,43,.92) 55%); border: 1px solid rgba(251,191,36,.28); }
+    .card-sobre { background: linear-gradient(180deg, rgba(244,63,94,.10), rgba(14,21,43,.94) 60%); border: 1px solid rgba(244,63,94,.32); }
+    .card-sobre::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 54px; background: rgba(244,63,94,.10); clip-path: polygon(0 0, 100% 0, 50% 100%); pointer-events: none; }
+    .card-fuego { background: linear-gradient(0deg, rgba(249,115,22,.18), rgba(14,21,43,.94) 55%); border: 1px solid rgba(249,115,22,.35); }
+    .card-fuego::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -40px; height: 80px; background: radial-gradient(ellipse at center, rgba(251,146,60,.35), transparent 70%); animation: flicker 2.2s ease-in-out infinite alternate; pointer-events: none; }
+    .card-casa { background: linear-gradient(135deg, rgba(52,211,153,.12), rgba(14,21,43,.94) 55%); border: 1px solid rgba(52,211,153,.28); }
+    .card-fechas { background: linear-gradient(135deg, rgba(167,139,250,.16), rgba(14,21,43,.94) 55%); border: 1px solid rgba(167,139,250,.3); }
+    .card-quimica { background: linear-gradient(135deg, rgba(244,114,182,.18), rgba(110,231,240,.10) 60%, rgba(14,21,43,.94)); border: 1px solid rgba(244,114,182,.3); }
+    .card-cartas { background: linear-gradient(160deg, rgba(59,130,246,.10), rgba(14,21,43,.94) 50%); border: 1px solid rgba(110,231,240,.2); }
+    .card-cartas, .card-casa, .card-fechas, .card-fuego, .card-quimica, .card-tip, .card-aurora, .card-sobre, .card-cielo { border-radius: 1rem; }
+    .card-cartas > *, .card-casa > *, .card-fechas > *, .card-fuego > *, .card-quimica > *, .card-tip > *, .card-aurora > *, .card-sobre > *, .card-cielo > * { position: relative; z-index: 1; }
+    .sky-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; font-size: 11px; color: #E2E8F0; background: rgba(255,255,255,.05); border: 1px solid color-mix(in srgb, var(--pc) 40%, transparent); transition: transform .15s; }
+    .sky-chip:active, .sky-chip:hover { transform: scale(.95); background: color-mix(in srgb, var(--pc) 18%, transparent); }
+    .moon-float { animation: floaty 5s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(226,232,240,.35)); }
+    .flip { perspective: 900px; height: 208px; cursor: pointer; }
+    .flip-in { position: relative; width: 100%; height: 100%; transition: transform .6s cubic-bezier(.3,.8,.3,1); transform-style: preserve-3d; }
+    .flip.on .flip-in { transform: rotateY(180deg); }
+    .flip-face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 16px; padding: 12px; text-align: center;
+      border: 1px solid color-mix(in srgb, var(--pc) 45%, transparent);
+      background: radial-gradient(circle at 80% 8%, color-mix(in srgb, var(--pc) 26%, transparent), transparent 55%), #0B1226; overflow: hidden; }
+    .flip-face.back { transform: rotateY(180deg); text-align: left; overflow-y: auto; }
+    .pnum { position: absolute; top: 8px; left: 8px; width: 20px; height: 20px; border-radius: 50%; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; color: #0B1226; background: var(--pc); }
+    .picon { position: absolute; top: 9px; right: 10px; color: var(--pc); font-size: 16px; opacity: .8; }
+    .psym { font-size: 38px; line-height: 1; margin-top: 14px; color: var(--pc); text-shadow: 0 0 18px color-mix(in srgb, var(--pc) 60%, transparent); }
+    .pname { font-size: 15px; font-weight: 500; color: #fff; margin-top: 6px; }
+    .psign { font-size: 13px; color: #E2E8F0; }
+    .plabel { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--pc); margin-top: 6px; }
+    .ptap { position: absolute; bottom: 7px; left: 0; right: 0; font-size: 9px; color: #64748B; letter-spacing: .1em; text-transform: uppercase; }
+    .ptitle { font-size: 12px; font-weight: 600; color: var(--pc); margin-bottom: 4px; }
+    .ptext { font-size: 12px; line-height: 1.45; color: #E2E8F0; }
+    .meter { height: 10px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; }
+    .meter > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #6EE7F0, #F472B6, #F43F5E); transition: width 1.4s cubic-bezier(.2,.8,.3,1); box-shadow: 0 0 14px rgba(244,114,182,.6); }
+    .combo { border-radius: 14px; padding: 10px 12px; background: linear-gradient(135deg, color-mix(in srgb, var(--pc) 12%, transparent), rgba(7,11,25,.7)); border: 1px solid color-mix(in srgb, var(--pc) 30%, transparent); }
+    .combo-ic { width: 24px; height: 24px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--pc); background: color-mix(in srgb, var(--pc) 18%, transparent); }
+    .wheel-pl { cursor: pointer; transition: transform .2s; transform-box: fill-box; transform-origin: center; }
+    .wheel-pl:hover, .wheel-pl:active { transform: scale(1.3); }
+    .av-fx { position: fixed; pointer-events: none; z-index: 9999; }
+    .av-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 9999; pointer-events: none; background: linear-gradient(90deg, #F43F5E, #EC4899); color: #fff; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.15rem; padding: .6rem 1.3rem; border-radius: 999px; box-shadow: 0 10px 30px rgba(244,63,94,.45); white-space: nowrap; }
+    .nav-btn .ti { font-size: 22px; }
+    .nav-btn.text-rose-400 .ti { filter: drop-shadow(0 0 8px rgba(244,63,94,.7)); }
+    button:active { transform: scale(.97); }
+    @keyframes twinkle { from { opacity: .45; } to { opacity: 1; } }
+    @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes breathe { 0%,100% { transform: scale(1); opacity: .8; } 50% { transform: scale(1.2); opacity: 1; } }
+    @keyframes flicker { 0% { opacity: .55; transform: scaleX(1); } 100% { opacity: 1; transform: scaleX(1.15); } }
+    @media (prefers-reduced-motion: reduce) { .stars::before, .card-aurora::after, .card-fuego::after, .moon-float { animation: none; } }
   </style>
 </head>
 <body class="pb-24 selection:bg-rose-500 selection:text-white">
@@ -81,21 +142,20 @@
   <header class="sticky top-0 z-40 glass border-b border-rose-500/15 px-4 py-3">
     <div class="max-w-md mx-auto flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center shadow-lg shadow-rose-500/25">
-          <span class="text-white text-sm">✦</span>
-        </div>
+        <img src="./icon-192.png" alt="" class="w-9 h-9 rounded-xl shadow-lg shadow-cyan-400/20" />
         <div>
-          <h1 class="font-serif text-xl font-bold tracking-wide text-white leading-none">Astral Vínculo</h1>
+          <h1 class="title-av text-xl tracking-wide leading-none">Astral Vínculo</h1>
           <p id="sync-status" class="text-[10px] text-rose-300/80 tracking-wider uppercase mt-0.5">Sin vincular · Modo local</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5">
         <button onclick="openModal('astro-modal')" id="role-btn" class="px-2.5 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-xs font-semibold text-rose-200 hover:bg-rose-500/30 transition flex items-center gap-1">
-          <span>👤</span> <span id="active-user-label">Yo</span>
+          <i class="ti ti-user-heart"></i> <span id="active-user-label">Yo</span>
         </button>
-        <button onclick="openModal('astro-modal')" title="Datos Natales" class="w-8 h-8 rounded-full bg-navylight/80 border border-rose-400/20 flex items-center justify-center text-rose-300 hover:text-white text-sm">✨</button>
-        <button onclick="openModal('cloud-modal')" title="Sincronización" class="w-8 h-8 rounded-full bg-navylight/80 border border-rose-400/20 flex items-center justify-center text-rose-300 hover:text-white text-sm">☁️</button>
+        <button onclick="openModal('astro-modal')" title="Datos Natales" class="w-8 h-8 rounded-full bg-navylight/80 border border-rose-400/20 flex items-center justify-center text-rose-300 hover:text-white text-base"><i class="ti ti-sparkles"></i></button>
+        <button onclick="openModal('cloud-modal')" title="Sincronización" class="w-8 h-8 rounded-full bg-navylight/80 border border-rose-400/20 flex items-center justify-center text-rose-300 hover:text-white text-base"><i class="ti ti-cloud-heart"></i></button>
+        <button onclick="FX.toggle()" id="mute-btn" title="Sonido" class="w-8 h-8 rounded-full bg-navylight/80 border border-rose-400/20 flex items-center justify-center text-rose-300 hover:text-white text-base"><i class="ti ti-volume"></i></button>
       </div>
     </div>
   </header>
@@ -105,7 +165,7 @@
     <!-- MARCADOR DEL DÍA & PREMIO -->
     <section class="glass-pink rounded-2xl p-4 shadow-xl">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-[11px] font-bold uppercase tracking-widest text-rose-300 flex items-center gap-1">🏆 Competencia del Día</span>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-rose-300 card-label !text-rose-300"><i class="ti ti-trophy"></i> Competencia del día</span>
         <button onclick="editReward()" class="text-[11px] text-rose-200/80 underline hover:text-white">Editar premio</button>
       </div>
       <div class="grid grid-cols-3 items-center gap-2 text-center my-2">
@@ -142,46 +202,38 @@
           <span id="daily-reward-text" class="text-slate-200">Elegir la peli de hoy + 10 min de masajes</span>
         </div>
         <div class="flex items-center gap-3 shrink-0">
-          <button onclick="openModal('history-modal')" title="Historial de días" class="text-xs text-slate-300 hover:text-rose-300">📜 Historial</button>
-          <button onclick="resetDailyPoints()" title="Reiniciar puntos del día" class="text-xs text-slate-400 hover:text-rose-300">↺</button>
+          <button onclick="openModal('history-modal')" title="Historial de días" class="text-xs text-slate-300 hover:text-rose-300"><i class="ti ti-history"></i> Historial</button>
+          <button onclick="resetDailyPoints()" title="Reiniciar puntos del día" class="text-xs text-slate-400 hover:text-rose-300"><i class="ti ti-refresh"></i></button>
         </div>
       </div>
     </section>
 
-    <!-- TAB 1: HOY (ORÁCULO, RECOMENDACIÓN, CÁPSULA, FOTO) -->
+    <!-- TAB 1: HOY (ordenado de más a menos importante) -->
     <div id="tab-hoy" class="space-y-5">
 
-      <!-- MENSAJE CIRCULAR ASTRAL PARA AMBOS -->
-      <section class="glass rounded-2xl p-4 relative overflow-hidden">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-pink-400">✦ Mensaje Astral para Ambos</span>
-          <button onclick="nextAstralMessage()" class="text-xs text-rose-300 hover:text-white bg-rose-500/15 px-2 py-0.5 rounded-full">Rotar ↻</button>
+      <!-- 1. EL CIELO DE HOY -->
+      <section class="card-cielo stars rounded-2xl p-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="card-label text-slate-200"><i class="ti ti-moon-stars"></i> El cielo de hoy</span>
+            <p id="sky-headline" class="text-sm text-white mt-1.5 font-medium"></p>
+            <p id="sky-phase-msg" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+          <svg id="moon-phase" viewBox="0 0 60 60" class="w-14 h-14 shrink-0 moon-float"></svg>
         </div>
-        <p id="astral-couple-msg" class="font-serif text-lg leading-snug text-rose-50 italic">
-          "Sus Lunas dialogan hoy buscando calma: bajen un cambio juntos, escuchen sin apuro y celebren lo que ya construyeron."
-        </p>
-        <p id="astral-aspects-tag" class="text-[11px] text-rose-300/80 mt-2">Basado en su sinastría elemental y tránsitos activos</p>
+        <div id="sky-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar mt-3 pb-0.5"></div>
+        <p id="sky-chip-info" class="text-[11px] text-slate-300 mt-2 leading-relaxed">Tocá un planeta para ver qué trae hoy.</p>
+        <div id="sky-personal" class="space-y-2 mt-3"></div>
       </section>
 
-      <!-- RECOMENDACIÓN PARA HOY -->
-      <section class="glass rounded-2xl p-4 border-l-4 border-l-rose-500">
-        <div class="flex items-center justify-between mb-1">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-rose-400">💡 Recomendación para Hoy</span>
-          <button onclick="nextRecommendation()" class="text-xs text-slate-400 hover:text-rose-300">Otra idea ↻</button>
-        </div>
-        <p id="daily-tip-text" class="text-sm text-slate-200 leading-relaxed">
-          No te enojes hoy si el otro está más colgado o cansado: pregunten "¿qué necesitás de mí en este rato?" antes de suponer.
-        </p>
-      </section>
-
-      <!-- CÁPSULA DIARIA (MENSAJE CON BLOQUEO DE RECIPROCIDAD) -->
-      <section class="glass rounded-2xl p-4 space-y-3">
+      <!-- 2. CÁPSULA DIARIA -->
+      <section class="card-sobre rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="font-serif text-xl font-bold text-white">Cápsula del Día</h2>
+            <h2 class="title-av text-xl">Cápsula del día</h2>
             <p class="text-xs text-slate-400">Dejá un mensaje (+15 pts) y, si querés, una foto para tu pareja (+10 pts). Se destapa cuando ambos escriben.</p>
           </div>
-          <span class="text-lg">💌</span>
+          <i class="ti ti-mail-heart text-2xl text-rose-300"></i>
         </div>
 
         <div id="partner-capsule-box" class="rounded-xl bg-midnight/80 p-3 border border-rose-500/20">
@@ -193,9 +245,23 @@
 
         <div class="flex gap-2">
           <input id="capsule-input" type="text" placeholder="Escribí algo lindo o sincero para hoy..." class="flex-1 bg-midnight/90 border border-rose-500/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400" />
-          <label title="Adjuntar foto del día" class="bg-navylight border border-rose-400/30 text-rose-200 text-base px-3 py-1.5 rounded-xl cursor-pointer flex items-center">📷<input type="file" accept="image/*" class="hidden" onchange="uploadCapsulePhoto(event)" /></label>
-          <button onclick="saveCapsule()" class="bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold text-xs px-4 py-2 rounded-xl shadow-lg shadow-rose-500/25 hover:opacity-95">Enviar</button>
+          <label title="Adjuntar foto del día" class="bg-navylight border border-rose-400/30 text-rose-200 text-base px-3 py-1.5 rounded-xl cursor-pointer flex items-center"><i class="ti ti-camera-heart"></i><input type="file" accept="image/*" class="hidden" onchange="uploadCapsulePhoto(event)" /></label>
+          <button onclick="saveCapsule()" class="bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold text-xs px-4 py-2 rounded-xl shadow-lg shadow-rose-500/25 hover:opacity-95"><i class="ti ti-send"></i> Enviar</button>
         </div>
+      </section>
+
+      <!-- 3. CONSEJO PARA TU PAREJA (opcional) -->
+      <section class="card-tip rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="card-label text-amber-300"><i class="ti ti-message-heart"></i> Consejo para tu pareja</span>
+          <span class="text-[10px] text-amber-200/80 bg-amber-400/10 border border-amber-300/20 px-2 py-0.5 rounded-full">Opcional</span>
+        </div>
+        <div id="advice-from-other"></div>
+        <div class="flex gap-2">
+          <input id="advice-input" type="text" maxlength="160" placeholder="Un consejo o pedido para hoy..." class="flex-1 bg-midnight/90 border border-amber-300/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-300" />
+          <button onclick="saveAdvice()" class="bg-gradient-to-r from-amber-400 to-orange-500 text-midnight font-semibold text-xs px-3.5 py-2 rounded-xl"><i class="ti ti-send"></i></button>
+        </div>
+        <div id="advice-mine" class="text-[11px] text-slate-400"></div>
       </section>
 
     </div>
@@ -203,7 +269,7 @@
     <!-- TAB 2: PREGUNTAS & LO INCÓMODO -->
     <div id="tab-preguntas" class="hidden space-y-4">
       <div class="glass rounded-2xl p-4">
-        <h2 class="font-serif text-2xl font-bold text-white">Cartas para Conocerse</h2>
+        <h2 class="title-av text-2xl"><i class="ti ti-cards"></i> Cartas para conocerse</h2>
         <p class="text-xs text-slate-400 mt-0.5">Respondan por separado (+20 pts). Cuando ambos contestan, se revelan las dos respuestas.</p>
 
         <!-- Selector de Mazos -->
@@ -220,13 +286,13 @@
             <span id="deck-badge" class="text-[10px] uppercase tracking-widest font-bold text-rose-300 bg-midnight/60 px-2.5 py-1 rounded-full">Infancia y Recuerdos</span>
             <button onclick="nextQuestion()" class="text-xs text-rose-200 hover:text-white">Siguiente carta →</button>
           </div>
-          <p id="question-text" class="font-serif text-xl font-bold text-white leading-snug">
+          <p id="question-text" class="text-xl font-light text-white leading-snug">
             ¿Cuál es tu recuerdo más lindo o vívido de cuando eras chico/a?
           </p>
 
           <div class="space-y-2">
             <textarea id="my-answer-input" rows="2" placeholder="Tu respuesta sincera..." class="w-full bg-midnight/90 border border-rose-500/30 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"></textarea>
-            <button onclick="submitAnswer()" class="w-full bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold text-sm py-2.5 rounded-xl shadow-lg shadow-rose-500/25">Guardar mi respuesta (+20 pts)</button>
+            <button onclick="submitAnswer()" class="w-full bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold text-sm py-2.5 rounded-xl shadow-lg shadow-rose-500/25"><i class="ti ti-heart-handshake"></i> Guardar mi respuesta (+20 pts)</button>
           </div>
 
           <!-- Respuestas Reveladas -->
@@ -248,13 +314,13 @@
     <div id="tab-desafios" class="hidden space-y-5">
 
       <!-- DESAFÍOS DE PAREJA -->
-      <section class="glass rounded-2xl p-4 space-y-3">
+      <section class="card-fuego rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="font-serif text-xl font-bold text-white">Desafíos de Hoy (+30 pts)</h2>
+            <h2 class="title-av text-xl"><i class="ti ti-flame text-orange-400"></i> Desafíos de hoy (+30 pts)</h2>
             <p class="text-xs text-slate-400">Cumplí un gesto para sumar puntos y ganar el premio del día</p>
           </div>
-          <button onclick="shuffleChallenges()" class="text-xs bg-rose-500/20 text-rose-200 px-2.5 py-1 rounded-lg border border-rose-400/30">🎲 Mezclar</button>
+          <button onclick="shuffleChallenges()" class="text-xs bg-rose-500/20 text-rose-200 px-2.5 py-1 rounded-lg border border-rose-400/30"><i class="ti ti-dice-5"></i> Mezclar</button>
         </div>
 
         <div id="challenges-list" class="space-y-2"></div>
@@ -266,13 +332,13 @@
       </section>
 
       <!-- TAREAS PENDIENTES DE CONVIVENCIA -->
-      <section class="glass rounded-2xl p-4 space-y-3">
+      <section class="card-casa rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="font-serif text-xl font-bold text-white">Tareas Pendientes (+15 pts)</h2>
+            <h2 class="title-av text-xl">Tareas pendientes (+15 pts)</h2>
             <p class="text-xs text-slate-400">Lo que quedó colgado en casa (sacar basura, platos, etc.)</p>
           </div>
-          <span>🧹</span>
+          <i class="ti ti-home-heart text-2xl text-emerald-300"></i>
         </div>
 
         <div id="tasks-list" class="space-y-2"></div>
@@ -284,13 +350,13 @@
       </section>
 
       <!-- FECHAS IMPORTANTES & SUGERENCIAS DE FESTEJO -->
-      <section class="glass rounded-2xl p-4 space-y-3">
+      <section class="card-fechas rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="font-serif text-xl font-bold text-white">Fechas y Aniversarios</h2>
+            <h2 class="title-av text-xl">Fechas y aniversarios</h2>
             <p class="text-xs text-slate-400">Recordatorios con ideas para celebrar</p>
           </div>
-          <span>📅</span>
+          <i class="ti ti-calendar-heart text-2xl text-violet-300"></i>
         </div>
 
         <div id="dates-list" class="space-y-2.5"></div>
@@ -303,23 +369,54 @@
       </section>
     </div>
 
-    <!-- TAB 4: SINASTRÍA & CARTA NATAL -->
-    <div id="tab-astral" class="hidden space-y-4">
+    <!-- TAB 4: SINASTRÍA & CARTA NATAL (ordenado de más a menos importante) -->
+    <div id="tab-astral" class="hidden space-y-5">
+      <!-- 1. MENSAJE ASTRAL DEL DÍA -->
+      <section class="card-aurora rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="card-label text-cyan-300"><i class="ti ti-sparkles"></i> Mensaje astral del día</span>
+          <span id="astral-date" class="text-[10px] text-cyan-200/70 capitalize"></span>
+        </div>
+        <p id="astral-couple-msg" class="text-lg font-light leading-snug text-white"></p>
+        <p id="astral-basis" class="text-[11px] text-cyan-200/75 mt-2 leading-relaxed"></p>
+      </section>
+
+      <!-- 2. QUÍMICA -->
+      <section class="card-quimica rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="card-label text-pink-300"><i class="ti ti-hearts"></i> Química del vínculo</span>
+          <button onclick="openModal('astro-modal')" class="text-xs bg-white/10 text-rose-100 px-3 py-1.5 rounded-xl border border-white/15"><i class="ti ti-edit"></i> Editar datos</button>
+        </div>
+        <div id="chem-box"></div>
+      </section>
+
+      <!-- 3. CARTAS PERSONALES -->
+      <section class="card-cartas rounded-2xl p-4 space-y-3">
+        <div>
+          <h2 class="title-av text-xl"><i class="ti ti-stars"></i> Cartas personales</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Ordenadas de más a menos importante. Tocá cada planeta para darlo vuelta.</p>
+        </div>
+        <div id="chart-toggle" class="grid grid-cols-2 gap-2"></div>
+        <div id="planet-cards" class="grid grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <!-- 4. RUEDA DE SINASTRÍA -->
       <section class="glass rounded-2xl p-4 text-center space-y-3">
-        <div class="flex items-center justify-between text-left">
-          <div>
-            <h2 class="font-serif text-xl font-bold text-white">Rueda de Sinastría</h2>
-            <p class="text-xs text-slate-400">Aspectos planetarios entre ambos</p>
-          </div>
-          <button onclick="openModal('astro-modal')" class="text-xs bg-rose-500/20 text-rose-200 px-3 py-1.5 rounded-xl border border-rose-400/30">Editar datos</button>
+        <div class="text-left">
+          <h2 class="title-av text-xl"><i class="ti ti-planet"></i> Rueda de sinastría</h2>
+          <p class="text-xs text-slate-400">Tocá un planeta de la rueda para ver qué significa</p>
         </div>
-
-        <div class="flex justify-center py-2">
-          <svg id="synastry-wheel" viewBox="0 0 300 300" class="w-64 h-64"></svg>
+        <div class="flex justify-center py-1">
+          <svg id="synastry-wheel" viewBox="0 0 300 300" class="w-72 h-72"></svg>
         </div>
+        <div id="wheel-legend" class="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10px] text-slate-400"></div>
+        <div id="wheel-info" class="text-left"></div>
+      </section>
 
-        <div id="astro-summary-cards" class="grid grid-cols-2 gap-2.5 text-left"></div>
-        <div id="synastry-aspects-list" class="space-y-2 text-left pt-2"></div>
+      <!-- 5. CÓMO SE COMBINAN -->
+      <section class="glass rounded-2xl p-4 space-y-2.5">
+        <h2 class="title-av text-xl"><i class="ti ti-link"></i> Cómo se combinan</h2>
+        <div id="synastry-aspects-list" class="space-y-2"></div>
       </section>
     </div>
 
@@ -329,19 +426,19 @@
   <nav class="fixed bottom-0 inset-x-0 z-40 glass border-t border-rose-500/20 px-2 py-2">
     <div class="max-w-md mx-auto grid grid-cols-4 gap-1">
       <button onclick="switchTab('hoy')" data-tab="hoy" class="nav-btn flex flex-col items-center py-1 text-rose-400">
-        <span class="text-lg">🏠</span>
+        <i class="ti ti-home-heart"></i>
         <span class="text-[10px] font-semibold">Hoy</span>
       </button>
       <button onclick="switchTab('preguntas')" data-tab="preguntas" class="nav-btn flex flex-col items-center py-1 text-slate-400">
-        <span class="text-lg">🃏</span>
+        <i class="ti ti-cards"></i>
         <span class="text-[10px] font-semibold">Preguntas</span>
       </button>
       <button onclick="switchTab('desafios')" data-tab="desafios" class="nav-btn flex flex-col items-center py-1 text-slate-400">
-        <span class="text-lg">🔥</span>
+        <i class="ti ti-flame"></i>
         <span class="text-[10px] font-semibold">Retos &amp; Casa</span>
       </button>
       <button onclick="switchTab('astral')" data-tab="astral" class="nav-btn flex flex-col items-center py-1 text-slate-400">
-        <span class="text-lg">🔮</span>
+        <i class="ti ti-planet"></i>
         <span class="text-[10px] font-semibold">Sinastría</span>
       </button>
     </div>
@@ -351,7 +448,7 @@
   <div id="astro-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 id="astro-modal-title" class="font-serif text-xl font-bold text-white">Datos de la Pareja</h3>
+        <h3 id="astro-modal-title" class="title-av text-xl">Datos de la Pareja</h3>
         <button id="astro-modal-close" onclick="closeModal('astro-modal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
       <p id="welcome-text" class="hidden text-xs text-slate-300">¡Bienvenidos! Carguen sus nombres y datos de nacimiento para calcular su carta. La hora y la ciudad se pueden completar después. <button onclick="closeModal('astro-modal'); openModal('cloud-modal')" class="text-rose-300 underline">¿Tu pareja ya creó un código? Unite acá.</button></p>
@@ -395,7 +492,7 @@
   <div id="history-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-serif text-xl font-bold text-white">Historial de días</h3>
+        <h3 class="title-av text-xl">Historial de días</h3>
         <button onclick="closeModal('history-modal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
       <p class="text-[11px] text-slate-400">Cada día a las 00:00 los puntos y las cápsulas vuelven a cero, y el resumen del día queda guardado acá.</p>
@@ -407,7 +504,7 @@
   <div id="cloud-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-serif text-xl font-bold text-white">Vincular con tu pareja</h3>
+        <h3 class="title-av text-xl">Vincular con tu pareja</h3>
         <button onclick="closeModal('cloud-modal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
       <div id="link-off" class="space-y-3 text-xs text-slate-300">
@@ -419,7 +516,7 @@
       </div>
       <div id="link-on" class="hidden space-y-3 text-xs text-slate-300 text-center">
         <p>Código de vínculo de ustedes:</p>
-        <p id="link-code-show" class="font-serif text-3xl font-bold tracking-[0.3em] text-rose-300"></p>
+        <p id="link-code-show" class="text-3xl font-semibold tracking-[0.3em] text-cyan-200"></p>
         <button onclick="copyLinkCode()" class="text-rose-200 underline">Copiar código</button>
         <p id="link-members" class="text-slate-400"></p>
         <button onclick="unlinkPhone()" class="w-full bg-navylight border border-rose-400/20 text-slate-300 py-2 rounded-xl">Desvincular este celular</button>
@@ -540,6 +637,7 @@
     state.avatars = state.avatars || { p1: '', p2: '' };
     state.capsulePhotos = state.capsulePhotos || { p1: '', p2: '' };
     state.history = state.history || {};
+    state.advice = state.advice || { p1: '', p2: '' };
 
     // ===== SINCRONIZACIÓN (Firebase Realtime Database + login anónimo) =====
     // Completar con los datos del proyecto de Firebase (Configuración del proyecto > Tus apps > Web).
@@ -551,7 +649,7 @@
       appId: '1:376659001948:web:cf9015cc30e45819645c99'
     };
     // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
-    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'capsules', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
+    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'capsules', 'advice', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
     const MEDIA_KEYS = ['avatars', 'capsulePhotos'];
     const ARRAY_KEYS = ['completedChallenges', 'customChallenges', 'tasks', 'dates'];
     let fbDb = null, fbUser = null, lastSynced = {}, listeners = [];
@@ -856,16 +954,23 @@
       return [x, y];
     }
 
-    function venusLongitude(T) {
-      const VENUS = [0.72333566, 0.00000390, 0.00677672, -0.00004107, 3.39467605, -0.00078890,
-        181.97909950, 58517.81538729, 131.60246718, 0.00268329, 76.67984255, -0.27769418];
-      const EARTH = [1.00000261, 0.00000562, 0.01671123, -0.00004392, -0.00001531, -0.01294668,
-        100.46457166, 35999.37244981, 102.93768193, 0.32327364, 0, 0];
-      const [vx, vy] = helioPosition(VENUS, T);
-      const [ex, ey] = helioPosition(EARTH, T);
-      const lonJ2000 = Math.atan2(vy - ey, vx - ex) / rad;
+    // Elementos orbitales aproximados (JPL, válidos 1800-2050)
+    const VENUS_EL = [0.72333566, 0.00000390, 0.00677672, -0.00004107, 3.39467605, -0.00078890,
+      181.97909950, 58517.81538729, 131.60246718, 0.00268329, 76.67984255, -0.27769418];
+    const EARTH_EL = [1.00000261, 0.00000562, 0.01671123, -0.00004392, -0.00001531, -0.01294668,
+      100.46457166, 35999.37244981, 102.93768193, 0.32327364, 0, 0];
+    const MERCURY_EL = [0.38709927, 0.00000037, 0.20563593, 0.00001906, 7.00497902, -0.00594749,
+      252.25032350, 149472.67411175, 77.45779628, 0.16047689, 48.33076593, -0.12534081];
+    const MARS_EL = [1.52371034, 0.00001847, 0.09339410, 0.00007882, 1.84969142, -0.00813131,
+      -4.55343205, 19140.30268499, -23.94362959, 0.44441088, 49.55953891, -0.29257343];
+
+    function planetLongitude(EL, T) {
+      const [px, py] = helioPosition(EL, T);
+      const [ex, ey] = helioPosition(EARTH_EL, T);
+      const lonJ2000 = Math.atan2(py - ey, px - ex) / rad;
       return norm360(lonJ2000 + 1.3970 * T); // precesión al equinoccio de la fecha
     }
+    const venusLongitude = T => planetLongitude(VENUS_EL, T);
 
     function ascendant(jd, T, lat, lon) {
       const gmst = 280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T;
@@ -887,98 +992,653 @@
       const sunDeg = sunLongitude(T);
       const moonDeg = moonLongitude(T);
       const venusDeg = venusLongitude(T);
+      const mercuryDeg = planetLongitude(MERCURY_EL, T);
+      const marsDeg = planetLongitude(MARS_EL, T);
       const ascDeg = ascendant(jd, T, place.lat, place.lon);
       const sign = deg => ZODIAC[Math.floor(norm360(deg) / 30)];
       return {
         sun: sign(sunDeg), moon: sign(moonDeg), asc: sign(ascDeg), venus: sign(venusDeg),
-        sunDeg, moonDeg, ascDeg, venusDeg, offset, cityFound: place.found, hasTime
+        sunDeg, moonDeg, ascDeg, venusDeg, offset, cityFound: place.found, hasTime,
+        deg: { sun: sunDeg, moon: moonDeg, mercury: mercuryDeg, venus: venusDeg, mars: marsDeg, asc: ascDeg }
       };
+    }
+
+    // ===== LECTURAS ASTRALES (planeta × signo) =====
+    const PLANETS = [
+      { k: 'sun', sym: '☉', name: 'Sol', art: 'el Sol', label: 'Su esencia', color: '#FBBF24', icon: 'ti-sun' },
+      { k: 'moon', sym: '☽', name: 'Luna', art: 'la Luna', label: 'Lo que siente', color: '#CBD5E1', icon: 'ti-moon' },
+      { k: 'asc', sym: 'AC', name: 'Ascendente', art: 'el Ascendente', label: 'Cómo se muestra', color: '#6EE7F0', icon: 'ti-eye' },
+      { k: 'venus', sym: '♀', name: 'Venus', art: 'Venus', label: 'Cómo ama', color: '#F472B6', icon: 'ti-heart' },
+      { k: 'mars', sym: '♂', name: 'Marte', art: 'Marte', label: 'Su deseo', color: '#F87171', icon: 'ti-flame' },
+      { k: 'mercury', sym: '☿', name: 'Mercurio', art: 'Mercurio', label: 'Cómo se comunica', color: '#FDE047', icon: 'ti-message-circle' }
+    ];
+    const PL = Object.fromEntries(PLANETS.map(p => [p.k, p]));
+    const PL_THE = { sun: 'el Sol', moon: 'la Luna', mercury: 'el Mercurio', venus: 'la Venus', mars: 'el Marte', asc: 'el Ascendente' };
+
+    const READINGS = {
+      sun: [
+        'arranca todo con fuego: es impulso puro, odia esperar y se enciende con los desafíos. Necesita a alguien que le siga el ritmo.',
+        'busca calma, placer y estabilidad. Disfruta de lo simple: buena comida, abrazos largos y planes sin apuro.',
+        'es pura mente inquieta y charla infinita. Se enamora de quien le hace reír y le sorprende con ideas nuevas.',
+        'es de corazón protector: cuida, recuerda los detalles y necesita sentir que el hogar es un refugio.',
+        'brilla y quiere que se note. Tiene una generosidad enorme y orgullo también: un elogio sincero le cambia el día.',
+        'demuestra amor haciendo: ordena, resuelve, ayuda. Ojo con la autoexigencia: necesita escuchar "está bien así".',
+        'vive buscando armonía y belleza. Odia el conflicto y se derrite con los gestos románticos.',
+        'es intensidad total: todo o nada. Detecta lo que no se dice y necesita lealtad absoluta para abrirse.',
+        'es espíritu libre: viajes, aventuras y risas. Se enamora de quien le propone planes nuevos y no le corta las alas.',
+        'construye a largo plazo. Por fuera puede parecer distante, pero con confianza aparece un humor ácido y un amor muy leal.',
+        'es original, independiente y un poco impredecible. Necesita espacio propio y una pareja que también sea su amistad.',
+        'vive con la sensibilidad a flor de piel, mucha intuición e imaginación. Ama de forma romántica y se conmueve con facilidad.'
+      ],
+      moon: [
+        'siente rápido y explota rápido, pero se le pasa enseguida. Necesita acción: quedarse con un enojo adentro le hace mal.',
+        'es de emociones estables y mucha necesidad de contacto físico. Se calma con mimos, comida rica y una rutina tranquila.',
+        'procesa lo que siente hablando. Si algo le pasa necesita charlarlo; el silencio le genera ansiedad.',
+        'es de una sensibilidad enorme y memoria emocional. Necesita sentirse a salvo: ama cuidar y que le cuiden.',
+        'necesita sentir que es especial para el otro. Con atención y cariño a la vista, florece.',
+        'se preocupa de más y lo muestra ordenando todo. Le llega el amor práctico: que le resuelvan algo o le preparen un té.',
+        'necesita paz para sentirse bien: las peleas le desarman. Busca equilibrio y gestos delicados.',
+        'siente todo con muchísima intensidad, no le gustan las medias tintas y en la intimidad busca una conexión profunda, casi magnética. Le cuesta perdonar una traición.',
+        'necesita libertad emocional y buen humor. Si siente encierro se escapa; con risas y aventuras, se queda.',
+        'le cuesta mostrar lo que siente, pero siente mucho. Se abre de a poco y con hechos, no con palabras.',
+        'toma distancia para entender lo que siente. Necesita espacio y valora una pareja que no le invada.',
+        'es una esponja emocional: absorbe el clima de todo. Necesita ternura, música y momentos de fantasía compartida.'
+      ],
+      mercury: [
+        'dice las cosas de frente y rápido, a veces sin filtro. Las discusiones se le encienden, pero no guarda rencor.',
+        'habla despacio y piensa bien antes. Cuando se le mete una idea, es difícil hacerle cambiar de opinión.',
+        'charla, memes, audios eternos: la comunicación es su idioma del amor. Se aburre con conversaciones planas.',
+        'habla desde la emoción y recuerda cada palabra. Un tono duro le lastima más que lo que se dice.',
+        'se expresa con pasión y humor. Le encanta contar historias y que le escuchen con atención.',
+        'busca precisión ante todo: detecta errores y da buenos consejos. Ojo con que la crítica no suene a reto.',
+        'es diplomacia pura: busca las palabras justas para no herir. A veces le cuesta decir que no.',
+        'pregunta, investiga y lee entre líneas. Le cuesta contar lo suyo, pero cuando lo hace, es para siempre.',
+        'es sincericidio: dice lo que piensa con humor y sin vueltas. Le encantan las charlas filosóficas a la noche.',
+        'habla poco pero en serio. Prefiere hechos a promesas y planes concretos a ideas sueltas.',
+        'aporta ideas originales y charlas fuera de lo común. Conecta mejor con la cabeza que con el drama.',
+        'se comunica con la intuición: entiende sin palabras, pero a veces se pierde en lo que no se dijo.'
+      ],
+      venus: [
+        'ama con impulso y conquista con audacia. Le encanta la persecución y la pasión espontánea.',
+        'ama con los cinco sentidos: caricias, perfumes, buena comida. Es sensual, leal y muy de piel.',
+        'se seduce con una buena charla. Coquetea con ingenio y mensajes divertidos; la rutina le apaga.',
+        'ama dando refugio: cocina, abrazos y recuerdos compartidos. Necesita sentir que el vínculo es su casa.',
+        'ama a lo grande, con gestos de película. Necesita admiración y sentirse la estrella del show.',
+        'demuestra amor con detalles útiles y atención fina. Se enamora de lo auténtico, no de lo exagerado.',
+        'vive un romanticismo clásico: citas lindas, belleza, armonía. Seduce con encanto y elegancia.',
+        'ama a fondo y con lealtad total. La seducción es su idioma, el deseo es intenso y los celos pueden aparecer.',
+        'ama en libertad: viajes, risas y aventuras juntos. Le atrae quien le abre la cabeza.',
+        'al principio cuida mucho lo que muestra, pero cuando elige, se compromete de verdad y para largo.',
+        'necesita amor con amistad y libertad. Le atrae lo distinto y no soporta los celos ni el control.',
+        'vive un romanticismo de novela: entrega total, ternura y fantasía. Le enamoran los gestos poéticos.'
+      ],
+      mars: [
+        'vive un deseo directo y fogoso. Va al frente, se enciende rápido y le encanta tomar la iniciativa.',
+        'vive un deseo sensual y sin apuro: disfruta del contacto lento y prolongado. Tarda en enojarse, pero es terco.',
+        'se excita primero por la cabeza: palabras, mensajes picantes, juego. Necesita variedad.',
+        'deja crecer el deseo con confianza y ternura. En las peleas se defiende con indirectas más que de frente.',
+        'vive una pasión teatral y generosa. Le encanta que le admiren y en la intimidad le gusta ser protagonista.',
+        'está atento a cada detalle, perfeccionista también en la intimidad. Se suelta cuando hay confianza.',
+        'seduce con elegancia: el ambiente, la música y la estética cuentan. Prefiere el juego de la conquista al choque.',
+        'vive un deseo intenso, magnético y profundo. La intimidad es fusión total; en las peleas, no olvida.',
+        'despliega una energía aventurera y espontánea: le encanta probar cosas nuevas y lugares distintos.',
+        'combina resistencia y control: un deseo constante y muy físico detrás de una fachada seria.',
+        'es experimental y fuera de lo común: le atraen las ideas nuevas también en la cama. Necesita libertad.',
+        'vive un deseo romántico y fantasioso: la intimidad es entrega emocional. Le encienden la ternura y la imaginación.'
+      ],
+      asc: [
+        'transmite energía, decisión y algo de impaciencia. Se nota apenas entra.',
+        'transmite calma, presencia y buen gusto. Se le ve con los pies en la tierra.',
+        'transmite curiosidad, juventud y charla fácil: se adapta a cualquier grupo.',
+        'da una impresión tierna y protectora. La gente entra en confianza a su lado.',
+        'es imposible de ignorar: carisma, presencia y una sonrisa que llena el lugar.',
+        'transmite prolijidad, discreción y atención a los detalles.',
+        'da una primera impresión encantadora y diplomática. Sabe caer bien.',
+        'muestra una mirada intensa y aire misterioso: atrae sin decir mucho.',
+        'transmite optimismo, humor y ganas de aventura. Contagia buena onda.',
+        'da una imagen seria, madura y confiable. Con el tiempo muestra su lado divertido.',
+        'se le ve original, con un estilo propio que no sigue modas.',
+        'transmite dulzura, sensibilidad y un aire soñador.'
+      ]
+    };
+
+    function readingFor(name, k, deg) {
+      const z = ZODIAC[Math.floor(norm360(deg) / 30)];
+      const i = Math.floor(norm360(deg) / 30);
+      return { sign: z, text: `${name} tiene ${PL[k].art} en ${z.name}: ${READINGS[k][i]}` };
+    }
+
+    // ===== TRÁNSITOS DEL DÍA (cómo pegan los astros de hoy en la carta de cada uno) =====
+    const MOON_T = {
+      sun: ['La Luna pasa por el Sol de {n}: energía alta y ganas de protagonismo. Denle su momento.', 'La Luna acompaña el Sol de {n}: día de buena sintonía, ideal para que proponga un plan.', 'La Luna tensiona el Sol de {n}: lo que siente y lo que quiere chocan un poco. Paciencia.'],
+      moon: ['La Luna vuelve a la Luna de {n}: día muy emotivo. Necesita contención y su comida favorita.', 'La Luna mima la Luna de {n}: anda con el corazón tranquilo y receptivo.', 'La Luna choca con la Luna de {n}: sensibilidad a flor de piel. Nada de chistes pesados hoy.'],
+      mercury: ['La Luna activa el Mercurio de {n}: tiene ganas de charlar de todo. Escuchá sin mirar el celu.', 'La Luna favorece el Mercurio de {n}: buen día para esa charla pendiente.', 'La Luna tensa el Mercurio de {n}: las palabras pueden salir torcidas. Mejor hablar en persona que por audio.'],
+      venus: ['La Luna toca la Venus de {n}: día ideal para mimos, piropos y algo rico.', 'La Luna endulza la Venus de {n}: anda con ganas de romance. Aprovechen.', 'La Luna incomoda la Venus de {n}: puede sentir que le falta cariño. Un gesto chiquito suma mucho.'],
+      mars: ['La Luna enciende el Marte de {n}: deseo y energía al máximo. Ojo, que también anda con la mecha corta.', 'La Luna activa el Marte de {n}: ganas de acción y de pasión. Día para un plan intenso.', 'La Luna pica el Marte de {n}: irritabilidad en el aire. Mejor descargar con ejercicio que discutir.'],
+      asc: ['La Luna pasa por el Ascendente de {n}: hoy todo se le nota en la cara.', 'La Luna favorece el Ascendente de {n}: se le ve con buena onda y fácil de abordar.', 'La Luna tensa el Ascendente de {n}: puede tener ganas de quedarse en su mundo.']
+    };
+    const SLOW_T = {
+      venus: ['Venus está sobre {p} de {n}: magnetismo y ganas de amor estos días.', 'Venus favorece {p} de {n}: días dulces, ideales para una cita.', 'Venus tensa {p} de {n}: puede pedir más atención que de costumbre.'],
+      mars: ['Marte está sobre {p} de {n}: energía y deseo a full, pero también impaciencia.', 'Marte impulsa {p} de {n}: días de iniciativa, ideales para proponer algo nuevo.', 'Marte choca con {p} de {n}: cuidado con las discusiones por pavadas.'],
+      mercury: ['Mercurio está sobre {p} de {n}: la cabeza no para, días de muchas ideas.', 'Mercurio ayuda {p} de {n}: buen momento para charlas importantes.', 'Mercurio enreda {p} de {n}: chequeen bien lo que se dicen.'],
+      sun: ['El Sol ilumina {p} de {n}: momento de brillar y recibir atención.', 'El Sol acompaña {p} de {n}: días de confianza y buen humor.', 'El Sol desafía {p} de {n}: puede andar con menos paciencia.']
+    };
+    const DAY_MOON = [
+      ['Luna en Aries: el día viene con chispa. Propongan algo distinto y rápido, sin pensarlo tanto.', 'Si aparece un roce, no lo dejen escalar: cinco minutos de pausa y después hablan.'],
+      ['Luna en Tauro: día para el placer simple. Comida rica, sillón y piel.', 'Cocinen juntos algo que les guste a los dos, sin apuro.'],
+      ['Luna en Géminis: las palabras están a flor de piel. Charlen, mándense mensajes, jueguen.', 'Mandale un mensaje inesperado en medio del día con algo que te guste de tu pareja.'],
+      ['Luna en Cáncer: el corazón pide hogar. Día de abrazos largos y recuerdos.', 'Miren fotos viejas juntos y cuenten qué sentían en ese momento.'],
+      ['Luna en Leo: día para mimarse el ego mutuamente. Halagos sinceros y algo de show.', 'Decile a tu pareja tres cosas que admirás de su forma de ser.'],
+      ['Luna en Virgo: hoy lo práctico es romántico. Resolver algo juntos los une.', 'Elijan una tarea de la casa y háganla en equipo con música.'],
+      ['Luna en Libra: día de armonía y estética. Una cita linda, aunque sea en casa.', 'Pongan linda la mesa, prendan una vela y coman como si fuera una salida.'],
+      ['Luna en Escorpio: intensidad en el aire. Las charlas profundas y la intimidad se potencian.', 'Pregúntense algo que nunca se animaron a preguntar. Escuchen sin juzgar.'],
+      ['Luna en Sagitario: ganas de aventura. Salgan de la rutina aunque sea un rato.', 'Planeen juntos la próxima escapada, aunque sea soñando.'],
+      ['Luna en Capricornio: día de construir. Hablen de metas y proyectos en común.', 'Anoten una meta de pareja para este mes y el primer paso para lograrla.'],
+      ['Luna en Acuario: día de libertad y de cosas distintas. Respeten el espacio de cada uno.', 'Regalale a tu pareja un rato a solas sin preguntas; después cuéntense qué hicieron.'],
+      ['Luna en Piscis: sensibilidad y magia. Música, películas y ternura.', 'Armen juntos una playlist con canciones que les recuerden a ustedes.']
+    ];
+    const SIGN_KEY = ['impulso', 'placer', 'charla', 'hogar', 'brillo', 'detalle', 'armonía', 'intensidad', 'aventura', 'compromiso', 'libertad', 'ternura'];
+    const SKY_AREA = { sun: 'el foco del día', moon: 'el ánimo', mercury: 'las charlas', venus: 'el amor', mars: 'el deseo' };
+
+    const signIdx = deg => Math.floor(norm360(deg) / 30);
+    function aspectOf(a, b, orb) {
+      let d = Math.abs(norm360(a - b));
+      if (d > 180) d = 360 - d;
+      const list = [[0, 0, 1], [60, 1, 0.7], [90, 2, 1], [120, 1, 1], [180, 2, 1]];
+      for (const [ang, tone, f] of list) {
+        const off = Math.abs(d - ang);
+        if (off <= orb * f) return { tone, off };
+      }
+      return null;
+    }
+
+    function skyAt(date) {
+      const jd = date.getTime() / 86400000 + 2440587.5;
+      const T = (jd - 2451545.0) / 36525;
+      return { sun: sunLongitude(T), moon: moonLongitude(T), mercury: planetLongitude(MERCURY_EL, T), venus: venusLongitude(T), mars: planetLongitude(MARS_EL, T) };
+    }
+    function skyToday() {
+      const now = new Date();
+      const s = skyAt(now);
+      const prev = skyAt(new Date(now.getTime() - 86400000));
+      let dm = s.mercury - prev.mercury;
+      if (dm > 180) dm -= 360; if (dm < -180) dm += 360;
+      s.mercuryRetro = dm < 0;
+      s.phase = norm360(s.moon - s.sun);
+      return s;
+    }
+
+    function phaseInfo(ph) {
+      const names = [
+        ['Luna nueva', 'Momento para empezar algo juntos.'],
+        ['Luna creciente', 'Lo que siembren hoy, crece.'],
+        ['Cuarto creciente', 'Día para tomar decisiones en pareja.'],
+        ['Luna gibosa', 'Falta poco: ajusten detalles y no aflojen.'],
+        ['Luna llena', 'Emociones al máximo: todo se siente más.'],
+        ['Luna gibosa menguante', 'Momento de agradecer lo que tienen.'],
+        ['Cuarto menguante', 'Ideal para soltar enojos viejos.'],
+        ['Luna menguante', 'Bajen un cambio y descansen juntos.']
+      ];
+      return names[Math.floor(norm360(ph + 22.5) / 45) % 8];
+    }
+
+    function moonPhaseSVG(ph) {
+      const r = 24, cx = 30, cy = 30;
+      const k = (1 - Math.cos(ph * rad)) / 2;
+      const rx = Math.abs(Math.cos(ph * rad)) * r;
+      const waxing = ph < 180;
+      // hemisferio sur: la Luna creciente se ilumina del lado izquierdo
+      const litRight = !waxing;
+      const s1 = litRight ? 1 : 0;
+      const s2 = litRight ? (k > 0.5 ? 1 : 0) : (k > 0.5 ? 0 : 1);
+      const path = `M ${cx} ${cy - r} A ${r} ${r} 0 0 ${s1} ${cx} ${cy + r} A ${rx} ${r} 0 0 ${s2} ${cx} ${cy - r} Z`;
+      return `<defs><radialGradient id="mg" cx="40%" cy="35%"><stop offset="0" stop-color="#F8FAFC"/><stop offset="1" stop-color="#94A3B8"/></radialGradient></defs>
+        <circle cx="${cx}" cy="${cy}" r="${r + 4}" fill="rgba(226,232,240,.08)"/>
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#1E293B"/>
+        ${k > 0.02 ? `<path d="${path}" fill="url(#mg)"/>` : ''}
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(226,232,240,.35)" stroke-width="1"/>`;
+    }
+
+    function personalTransits(name, chart, sky) {
+      const out = [];
+      const natal = ['sun', 'moon', 'mercury', 'venus', 'mars'].concat(chart.hasTime ? ['asc'] : []);
+      natal.forEach(nk => {
+        const a = aspectOf(sky.moon, chart.deg[nk], 6);
+        if (a) out.push({ moon: true, off: a.off, icon: 'ti-moon', color: PL[nk].color, text: MOON_T[nk][a.tone] });
+      });
+      ['venus', 'mars', 'mercury', 'sun'].forEach(tk => {
+        ['sun', 'moon', 'venus', 'mars'].forEach(nk => {
+          const a = aspectOf(sky[tk], chart.deg[nk], 3);
+          if (a) out.push({ moon: false, off: a.off, icon: PL[tk].icon, color: PL[tk].color, text: SLOW_T[tk][a.tone].replace('{p}', PL_THE[nk]) });
+        });
+      });
+      const moonOnes = out.filter(x => x.moon).sort((a, b) => a.off - b.off);
+      const slowOnes = out.filter(x => !x.moon).sort((a, b) => a.off - b.off);
+      const pick = [moonOnes[0], slowOnes[0]].filter(Boolean);
+      if (!pick.length) pick.push({ icon: 'ti-leaf', color: '#6EE7F0', text: 'Día tranquilo para {n}: sin aspectos fuertes, ideal para ir a su ritmo.' });
+      return pick.map(x => ({ ...x, text: x.text.replace(/\{n\}/g, name) }));
+    }
+
+    // ===== COMBINACIONES ENTRE LOS DOS (sinastría) =====
+    const COMBO_T = {
+      venusMars: ['Química explosiva: la Venus de {a} y el Marte de {b} se tocan. Atracción magnética.', 'La Venus de {a} y el Marte de {b} fluyen: el deseo y la ternura se entienden solos.', 'La Venus de {a} y el Marte de {b} se tensan: mucha atracción y también roces. La reconciliación es la mejor parte.'],
+      sunMoon: ['El Sol de {a} está sobre la Luna de {b}: combinación clásica de pareja duradera.', 'El Sol de {a} ilumina la Luna de {b}: se apoyan y se dan seguridad.', 'El Sol de {a} tensa la Luna de {b}: lo que uno necesita a veces no es lo que el otro da. Hablarlo ayuda.'],
+      moonMoon: ['Sus Lunas están juntas: sienten parecido y se entienden sin hablar.', 'Sus Lunas se llevan bien: saben cómo calmarse el uno al otro.', 'Sus Lunas chocan: procesan las emociones distinto. Pregunten antes de suponer.'],
+      mercMerc: ['Sus Mercurios están juntos: piensan parecido y terminan las frases del otro.', 'Sus Mercurios se entienden: charlas largas y fáciles.', 'Sus Mercurios chocan: discuten más por cómo se dicen las cosas que por lo que dicen.'],
+      marsMars: ['Marte con Marte: misma energía, mismo ritmo. Ideal en la cama, peligroso en las peleas.', 'Sus Martes se acompañan: buen equipo para la acción y la pasión.', 'Sus Martes compiten: energía fuerte que conviene usar en el deporte o en la intimidad, no en discusiones.']
+    };
+    const COMBO_META = {
+      venusMars: { icon: 'ti-flame', color: '#F87171', title: 'Deseo' },
+      sunMoon: { icon: 'ti-sun-moon', color: '#FBBF24', title: 'Complemento' },
+      moonMoon: { icon: 'ti-moon', color: '#CBD5E1', title: 'Emociones' },
+      mercMerc: { icon: 'ti-message-circle', color: '#FDE047', title: 'Comunicación' },
+      marsMars: { icon: 'ti-bolt', color: '#FB923C', title: 'Energía' }
+    };
+    const EL_OK = (a, b) => a === b || [a, b].sort().join() === 'Aire,Fuego' || [a, b].sort().join() === 'Agua,Tierra';
+
+    function synCombos(c1, c2, n1, n2) {
+      const pairs = [
+        ['venusMars', 'venus', 'mars', c1, c2, n1, n2], ['venusMars', 'venus', 'mars', c2, c1, n2, n1],
+        ['sunMoon', 'sun', 'moon', c1, c2, n1, n2], ['sunMoon', 'sun', 'moon', c2, c1, n2, n1],
+        ['moonMoon', 'moon', 'moon', c1, c2, n1, n2], ['mercMerc', 'mercury', 'mercury', c1, c2, n1, n2],
+        ['marsMars', 'mars', 'mars', c1, c2, n1, n2]
+      ];
+      let score = 55;
+      const list = pairs.map(([type, ka, kb, ca, cb, a, b]) => {
+        const asp = aspectOf(ca.deg[ka], cb.deg[kb], 8);
+        let tone = asp ? asp.tone : (EL_OK(ZODIAC[signIdx(ca.deg[ka])].el, ZODIAC[signIdx(cb.deg[kb])].el) ? 1 : 2);
+        score += tone === 0 ? 9 : tone === 1 ? 7 : (type === 'venusMars' ? 5 : -2);
+        return { type, tone, strong: !!asp, ka, kb, from: ca === c1 ? 'p1' : 'p2', text: COMBO_T[type][tone].replace(/\{a\}/g, a).replace(/\{b\}/g, b), ...COMBO_META[type] };
+      });
+      // las combinaciones con aspecto exacto van primero
+      list.sort((x, y) => (y.strong - x.strong) || (x.tone === 2) - (y.tone === 2));
+      return { list, score: Math.max(35, Math.min(99, score)) };
+    }
+
+    // ===== CONTENIDO DINÁMICO DEL DÍA (mensaje astral + recomendación) =====
+    function dayContent() {
+      const sky = skyToday();
+      const mi = signIdx(sky.moon);
+      const ph = phaseInfo(sky.phase);
+      const msgs = [DAY_MOON[mi][0], `${ph[0]}: ${ph[1]}`];
+      const tips = [DAY_MOON[mi][1]];
+      if (sky.mercuryRetro) {
+        msgs.push('Mercurio está retrógrado: los malentendidos andan sueltos. Relean antes de mandar y no saquen conclusiones por un audio.');
+        tips.unshift('Mercurio retrógrado: si algo te molestó de un mensaje, preguntá antes de enojarte. Seguro no era lo que parecía.');
+      }
+      msgs.push(`Venus en ${ZODIAC[signIdx(sky.venus)].name}: el amor viene en modo ${SIGN_KEY[signIdx(sky.venus)]}.`);
+      msgs.push(`Marte en ${ZODIAC[signIdx(sky.mars)].name}: el deseo viene en modo ${SIGN_KEY[signIdx(sky.mars)]}.`);
+      if (state.p1.date && state.p2.date) {
+        const best = synCombos(calcChart(state.p1), calcChart(state.p2), state.p1.name, state.p2.name).list[0];
+        if (best) msgs.push(best.text);
+      }
+      return { sky, msgs, tips, phase: ph, moonIdx: mi };
+    }
+
+    // ===== EFECTOS: sonidos, confeti, brillos, emojis y carteles (estilo Test Político) =====
+    const FX = (() => {
+      const quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let muted = false, ctx = null, pt = { x: innerWidth / 2, y: innerHeight / 2 };
+      try { muted = localStorage.getItem('av_mudo') === '1'; } catch (e) {}
+      document.addEventListener('pointerdown', e => { pt = { x: e.clientX, y: e.clientY }; }, true);
+      function audio() {
+        try {
+          if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); }
+          if (ctx.state === 'suspended') ctx.resume();
+        } catch (e) { return null; }
+        return ctx;
+      }
+      function tono(f, t0, dur, tipo, vol, fFin) {
+        const c = audio(); if (!c) return;
+        const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+        o.type = tipo || 'sine';
+        o.frequency.setValueAtTime(f, t);
+        if (fFin) o.frequency.exponentialRampToValueAtTime(fFin, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(t); o.stop(t + dur + 0.05);
+      }
+      const SFX = {
+        click: () => tono(620, 0, 0.07, 'sine', 0.06, 820),
+        flip: () => { tono(880, 0, 0.12, 'sine', 0.06, 1320); tono(1760, 0.08, 0.2, 'sine', 0.03); },
+        ok: () => { tono(784, 0, 0.12, 'triangle', 0.16); tono(1047, 0.09, 0.12, 'triangle', 0.16); tono(1568, 0.18, 0.3, 'triangle', 0.12); },
+        fuego: () => { tono(220, 0, 0.35, 'sawtooth', 0.04, 660); [523, 784, 1047, 1568].forEach((f, i) => tono(f, 0.15 + i * 0.06, 0.16, 'triangle', 0.08)); },
+        tada: () => {
+          [523, 659, 784].forEach(f => tono(f, 0, 0.18, 'triangle', 0.1));
+          [659, 784, 1047, 1319].forEach(f => tono(f, 0.2, 0.9, 'triangle', 0.08));
+          [2093, 2637, 3136, 2637, 3520].forEach((f, i) => tono(f, 0.25 + i * 0.07, 0.12, 'sine', 0.03));
+        }
+      };
+      const sonar = n => { if (muted) return; try { SFX[n] && SFX[n](); } catch (e) {} };
+      function bit(css, txt) {
+        const d = document.createElement('div');
+        d.className = 'av-fx';
+        if (txt) d.textContent = txt;
+        d.style.cssText += css;
+        document.body.appendChild(d);
+        return d;
+      }
+      function confeti(cols, n) {
+        if (quieto) return;
+        const { x, y } = pt;
+        cols = cols || ['#F43F5E', '#F472B6', '#6EE7F0', '#3B82F6', '#FBBF24', '#FFFFFF'];
+        for (let i = 0; i < (n || 40); i++) {
+          const a = Math.random() * Math.PI * 2, dist = 80 + Math.random() * 190;
+          const dx = Math.cos(a) * dist, dy = Math.sin(a) * dist * 0.7 - 90;
+          const d = bit(`left:${x}px;top:${y}px;width:${6 + Math.random() * 6}px;height:${4 + Math.random() * 5}px;background:${cols[i % cols.length]};border-radius:2px`);
+          d.animate([
+            { transform: 'translate(-50%,-50%)', opacity: 1 },
+            { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) rotate(${Math.random() * 540}deg)`, opacity: 1, offset: 0.55 },
+            { transform: `translate(calc(-50% + ${dx * 1.1}px),calc(-50% + ${dy + 260}px)) rotate(${Math.random() * 900}deg)`, opacity: 0 }
+          ], { duration: 1200, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => d.remove();
+        }
+      }
+      function brillos(ch) {
+        if (quieto) return;
+        const { x, y } = pt;
+        for (let i = 0; i < 7; i++) {
+          const a = i / 7 * Math.PI * 2;
+          const d = bit(`left:${x}px;top:${y}px;font-size:18px`, ch || '✨');
+          d.animate([
+            { transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 },
+            { transform: `translate(calc(-50% + ${Math.cos(a) * 50}px),calc(-50% + ${Math.sin(a) * 50}px)) scale(1)`, opacity: 1, offset: 0.5 },
+            { transform: `translate(calc(-50% + ${Math.cos(a) * 72}px),calc(-50% + ${Math.sin(a) * 72}px)) scale(.5)`, opacity: 0 }
+          ], { duration: 800 }).onfinish = () => d.remove();
+        }
+      }
+      function emoji(e) {
+        const { x, y } = pt;
+        const d = bit(`left:${x}px;top:${y}px;font-size:36px`, e);
+        d.animate([
+          { transform: 'translate(-50%,-30%) scale(0)', opacity: 0 },
+          { transform: 'translate(-50%,-90%) scale(1.3)', opacity: 1, offset: 0.3 },
+          { transform: 'translate(-50%,-100%) scale(1)', opacity: 1, offset: 0.8 },
+          { transform: 'translate(-50%,-140%) scale(.9)', opacity: 0 }
+        ], { duration: 1300, easing: 'ease-out' }).onfinish = () => d.remove();
+      }
+      function llamas() {
+        if (quieto) return;
+        const { x, y } = pt;
+        for (let i = 0; i < 12; i++) {
+          const dx = (Math.random() - 0.5) * 140;
+          const d = bit(`left:${x + dx * 0.3}px;top:${y}px;font-size:${18 + Math.random() * 16}px`, '🔥');
+          d.animate([
+            { transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 },
+            { transform: `translate(calc(-50% + ${dx * 0.6}px),calc(-50% - 60px)) scale(1)`, opacity: 1, offset: 0.4 },
+            { transform: `translate(calc(-50% + ${dx}px),calc(-50% - ${120 + Math.random() * 80}px)) scale(.4)`, opacity: 0 }
+          ], { duration: 900 + Math.random() * 500, delay: i * 30, easing: 'ease-out' }).onfinish = () => d.remove();
+        }
+      }
+      function lluviaCorazones() {
+        if (quieto) return;
+        for (let i = 0; i < 18; i++) {
+          const x = Math.random() * innerWidth;
+          const d = bit(`left:${x}px;top:-30px;font-size:${16 + Math.random() * 18}px`, ['💗', '💞', '✨', '💫'][i % 4]);
+          d.animate([
+            { transform: 'translateY(0) rotate(0)', opacity: 0 },
+            { opacity: 1, offset: 0.15 },
+            { transform: `translateY(${innerHeight * 0.75}px) rotate(${(Math.random() - 0.5) * 120}deg)`, opacity: 0 }
+          ], { duration: 2200 + Math.random() * 1200, delay: Math.random() * 500, easing: 'ease-in' }).onfinish = () => d.remove();
+        }
+      }
+      function cartel(txt) {
+        const d = document.createElement('div');
+        d.className = 'av-toast';
+        d.textContent = txt;
+        document.body.appendChild(d);
+        d.animate([
+          { transform: 'translateX(-50%) translateY(40px) scale(.4)', opacity: 0 },
+          { transform: 'translateX(-50%) scale(1.1)', opacity: 1, offset: 0.15 },
+          { transform: 'translateX(-50%) scale(1)', opacity: 1, offset: 0.25 },
+          { transform: 'translateX(-50%) scale(1)', opacity: 1, offset: 0.85 },
+          { transform: 'translateX(-50%) translateY(-20px)', opacity: 0 }
+        ], { duration: 1900, easing: 'ease-out' }).onfinish = () => d.remove();
+      }
+      function pop(el) {
+        if (!el || quieto) return;
+        el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.45)', color: '#FFFFFF' }, { transform: 'scale(1)' }], { duration: 600, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+      }
+      function entrar(container) {
+        if (quieto || !container) return;
+        [...container.children].forEach((el, i) => el.animate(
+          [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 450, delay: i * 70, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }));
+      }
+      function toggle() {
+        muted = !muted;
+        try { localStorage.setItem('av_mudo', muted ? '1' : '0'); } catch (e) {}
+        renderMute();
+        if (!muted) sonar('click');
+      }
+      function renderMute() {
+        const b = document.getElementById('mute-btn');
+        if (b) b.innerHTML = `<i class="ti ${muted ? 'ti-volume-off' : 'ti-volume'}"></i>`;
+      }
+      return { sonar, confeti, brillos, emoji, llamas, lluviaCorazones, cartel, pop, entrar, toggle, renderMute };
+    })();
+
+    // ===== PESTAÑA HOY: EL CIELO DE HOY =====
+    let dayCache = null;
+    function getDay() {
+      if (!dayCache || Date.now() - dayCache.t > 10 * 60000) dayCache = { t: Date.now(), d: dayContent() };
+      return dayCache.d;
+    }
+
+    function renderSky() {
+      const day = getDay(), sky = day.sky;
+      document.getElementById('moon-phase').innerHTML = moonPhaseSVG(sky.phase);
+      document.getElementById('sky-headline').innerHTML =
+        `${day.phase[0]} en ${ZODIAC[day.moonIdx].sym} ${ZODIAC[day.moonIdx].name}` +
+        (sky.mercuryRetro ? ' · <span class="text-amber-300">☿ Mercurio retrógrado</span>' : '');
+      document.getElementById('sky-phase-msg').textContent = day.phase[1];
+      document.getElementById('sky-chips').innerHTML = ['sun', 'moon', 'mercury', 'venus', 'mars'].map(k => {
+        const z = ZODIAC[signIdx(sky[k])];
+        const retro = k === 'mercury' && sky.mercuryRetro ? ' ℞' : '';
+        return `<button onclick="skyChip('${k}')" class="sky-chip shrink-0" style="--pc:${PL[k].color}">
+          <span class="text-base leading-none" style="color:${PL[k].color}">${PL[k].sym}</span>
+          <span>${z.sym} ${z.name}${retro}</span></button>`;
+      }).join('');
+      const box = document.getElementById('sky-personal');
+      if (!state.p1.date || !state.p2.date) {
+        box.innerHTML = `<button onclick="openModal('astro-modal')" class="w-full text-xs text-slate-200 bg-white/5 border border-white/10 rounded-xl py-2.5"><i class="ti ti-sparkles"></i> Carguen sus fechas de nacimiento para ver cómo les pega el cielo</button>`;
+        return;
+      }
+      box.innerHTML = ['p1', 'p2'].map(p => {
+        const tr = personalTransits(esc(state[p].name), calcChart(state[p]), sky);
+        const col = p === 'p1' ? '#FB7185' : '#F472B6';
+        return `<div class="rounded-xl bg-black/25 border border-white/10 p-2.5">
+          <p class="text-[11px] font-semibold tracking-wider uppercase mb-1" style="color:${col}"><i class="ti ti-user-heart"></i> Para ${esc(state[p].name)}</p>
+          ${tr.map(t => `<p class="text-xs text-slate-200 leading-relaxed flex gap-1.5"><i class="ti ${t.icon} mt-0.5" style="color:${t.color}"></i><span>${t.text}</span></p>`).join('')}
+        </div>`;
+      }).join('');
+    }
+
+    function skyChip(k) {
+      const sky = getDay().sky;
+      const i = signIdx(sky[k]);
+      const extra = k === 'mercury' && sky.mercuryRetro ? ' Está retrógrado: paciencia con los malentendidos.' : '';
+      document.getElementById('sky-chip-info').innerHTML = `<i class="ti ${PL[k].icon}" style="color:${PL[k].color}"></i> ${PL[k].name} hoy en ${ZODIAC[i].name} (${Math.floor(norm360(sky[k]) % 30)}°): ${SKY_AREA[k]} viene en modo <b>${SIGN_KEY[i]}</b>.${extra}`;
+      FX.sonar('click');
+      FX.brillos('✦');
+    }
+
+    // ===== PESTAÑA ASTRAL: QUÍMICA, CARTAS, RUEDA Y COMBINACIONES =====
+    let chartView = 'p1';
+    function setChartView(p) {
+      chartView = p;
+      FX.sonar('click');
+      renderPlanetCards();
+      FX.entrar(document.getElementById('planet-cards'));
+    }
+
+    function renderPlanetCards() {
+      const p = chartView;
+      document.getElementById('chart-toggle').innerHTML = ['p1', 'p2'].map(q => `
+        <button onclick="setChartView('${q}')" class="py-2 rounded-xl text-xs font-semibold border transition ${q === p ? 'bg-rose-500 text-white border-rose-400' : 'bg-navylight/70 text-slate-300 border-white/10'}">
+          <i class="ti ti-user"></i> Carta de ${esc(state[q].name || (q === 'p1' ? 'Integrante 1' : 'Integrante 2'))}</button>`).join('');
+      const box = document.getElementById('planet-cards');
+      if (!state[p].date) {
+        box.innerHTML = `<button onclick="openModal('astro-modal')" class="col-span-2 bg-rose-500/20 text-rose-200 text-xs py-3 rounded-xl border border-rose-400/30">Falta la fecha de nacimiento</button>`;
+        return;
+      }
+      const c = calcChart(state[p]);
+      const name = esc(state[p].name);
+      box.innerHTML = PLANETS.map((pl, i) => {
+        const noTime = pl.k === 'asc' && !c.hasTime;
+        const r = noTime ? null : readingFor(name, pl.k, c.deg[pl.k]);
+        const front = noTime
+          ? `<p class="psign mt-2 text-slate-400">Falta la hora</p>`
+          : `<p class="psign">${r.sign.sym} ${r.sign.name}</p><p class="text-[10px] text-slate-400">${Math.floor(norm360(c.deg[pl.k]) % 30)}°</p>`;
+        const back = noTime
+          ? `<p class="ptext">Para calcular el Ascendente hace falta la hora exacta de nacimiento. Cargala en <b>Editar datos</b>.</p>`
+          : `<p class="ptext">${r.text}</p>`;
+        const note = pl.k === 'moon' && !c.hasTime ? '<p class="text-[10px] text-amber-300 mt-1">Sin hora: la Luna puede variar.</p>' : '';
+        return `<div class="flip" onclick="flipCard(this)" style="--pc:${pl.color}">
+          <div class="flip-in">
+            <div class="flip-face">
+              <span class="pnum">${i + 1}</span><i class="ti ${pl.icon} picon"></i>
+              <div class="psym">${pl.sym}</div>
+              <p class="pname">${pl.name}</p>
+              ${front}
+              <p class="plabel">${pl.label}</p>
+              <span class="ptap"><i class="ti ti-hand-finger"></i> tocá</span>
+            </div>
+            <div class="flip-face back">
+              <p class="ptitle">${pl.sym} ${pl.name}${r ? ' en ' + r.sign.name : ''}</p>
+              ${back}${note}
+            </div>
+          </div></div>`;
+      }).join('');
+    }
+
+    function flipCard(el) {
+      el.classList.toggle('on');
+      FX.sonar('flip');
+      if (el.classList.contains('on')) FX.brillos(['✨', '⭐', '💫'][Math.floor(Math.random() * 3)]);
     }
 
     function renderSynastry() {
+      renderPlanetCards();
+      const svg = document.getElementById('synastry-wheel');
       if (!state.p1.date || !state.p2.date) {
-        document.getElementById('synastry-wheel').innerHTML = `
-          <circle cx="150" cy="150" r="140" fill="#070B19" stroke="#F43F5E" stroke-width="1.5" stroke-opacity="0.5" stroke-dasharray="4 6"/>
-          <text x="150" y="140" fill="#FDA4AF" font-size="13" text-anchor="middle">Completen sus datos</text>
-          <text x="150" y="160" fill="#FDA4AF" font-size="13" text-anchor="middle">para ver la carta ✨</text>`;
-        document.getElementById('astro-summary-cards').innerHTML = `
-          <button onclick="openModal('astro-modal')" class="col-span-2 bg-rose-500/20 text-rose-200 text-xs py-2.5 rounded-xl border border-rose-400/30">Cargar fechas de nacimiento</button>`;
+        svg.innerHTML = `
+          <circle cx="150" cy="150" r="140" fill="#070B19" stroke="#6EE7F0" stroke-width="1.5" stroke-opacity="0.5" stroke-dasharray="4 6"/>
+          <text x="150" y="140" fill="#A5F3FC" font-size="13" text-anchor="middle">Completen sus datos</text>
+          <text x="150" y="160" fill="#A5F3FC" font-size="13" text-anchor="middle">para ver la carta ✨</text>`;
+        document.getElementById('chem-box').innerHTML = `<button onclick="openModal('astro-modal')" class="w-full bg-rose-500/20 text-rose-200 text-xs py-2.5 rounded-xl border border-rose-400/30">Cargar fechas de nacimiento</button>`;
         document.getElementById('synastry-aspects-list').innerHTML = '';
+        document.getElementById('wheel-info').innerHTML = '';
         return;
       }
-      const c1 = calcChart(state.p1);
-      const c2 = calcChart(state.p2);
-      const svg = document.getElementById('synastry-wheel');
+      const c1 = calcChart(state.p1), c2 = calcChart(state.p2);
+      const n1 = esc(state.p1.name), n2 = esc(state.p2.name);
+      const syn = synCombos(c1, c2, n1, n2);
+
+      // Química
+      const sc = syn.score;
+      const verdict = sc >= 85 ? 'Química de película 🔥' : sc >= 72 ? 'Muy buena conexión 💞' : sc >= 60 ? 'Se complementan ✨' : 'Vínculo con desafíos 🌙';
+      const good = syn.list.filter(x => x.tone < 2).length;
+      document.getElementById('chem-box').innerHTML = `
+        <div class="flex items-end justify-between">
+          <div><p class="text-4xl font-light text-white leading-none"><span id="chem-num">0</span><span class="text-xl text-rose-300">%</span></p>
+          <p class="text-xs text-rose-200 mt-1">${verdict}</p></div>
+          <div class="text-right text-[11px] text-slate-400">${n1} <i class="ti ti-heart text-rose-400"></i> ${n2}<br>${good} de ${syn.list.length} combinaciones que fluyen</div>
+        </div>
+        <div class="meter mt-3"><div id="chem-bar" style="width:0%"></div></div>`;
+      requestAnimationFrame(() => {
+        const bar = document.getElementById('chem-bar');
+        if (bar) bar.style.width = sc + '%';
+        let n = 0; const num = document.getElementById('chem-num');
+        const t = setInterval(() => { n = Math.min(sc, n + 3); if (num) num.textContent = n; if (n >= sc) clearInterval(t); }, 22);
+      });
+
+      // Rueda
       let html = `
-        <circle cx="150" cy="150" r="140" fill="#070B19" stroke="#F43F5E" stroke-width="1.5" stroke-opacity="0.5"/>
-        <circle cx="150" cy="150" r="112" fill="none" stroke="#FB7185" stroke-width="1" stroke-opacity="0.3"/>
-        <circle cx="150" cy="150" r="78" fill="none" stroke="#F472B6" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.4"/>
-      `;
+        <circle cx="150" cy="150" r="140" fill="#070B19" stroke="#6EE7F0" stroke-width="1.2" stroke-opacity="0.45"/>
+        <circle cx="150" cy="150" r="118" fill="none" stroke="#F472B6" stroke-width="1" stroke-opacity="0.3"/>
+        <circle cx="150" cy="150" r="58" fill="none" stroke="#6EE7F0" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.3"/>`;
       for (let i = 0; i < 12; i++) {
-        const rad = (i * 30 - 90) * Math.PI / 180;
-        const x1 = 150 + 112 * Math.cos(rad);
-        const y1 = 150 + 112 * Math.sin(rad);
-        const x2 = 150 + 140 * Math.cos(rad);
-        const y2 = 150 + 140 * Math.sin(rad);
-        const tx = 150 + 126 * Math.cos(rad + 0.26);
-        const ty = 150 + 126 * Math.sin(rad + 0.26);
-        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#F43F5E" stroke-opacity="0.25"/>`;
-        html += `<text x="${tx}" y="${ty}" fill="#FDA4AF" font-size="11" text-anchor="middle" dominant-baseline="middle">${ZODIAC[i].sym}</text>`;
+        const a = (i * 30 - 90) * rad;
+        const tx = 150 + 129 * Math.cos(a + 0.26), ty = 150 + 129 * Math.sin(a + 0.26);
+        html += `<line x1="${150 + 118 * Math.cos(a)}" y1="${150 + 118 * Math.sin(a)}" x2="${150 + 140 * Math.cos(a)}" y2="${150 + 140 * Math.sin(a)}" stroke="#6EE7F0" stroke-opacity="0.25"/>`;
+        html += `<text x="${tx}" y="${ty}" fill="#A5F3FC" font-size="11" text-anchor="middle" dominant-baseline="middle">${ZODIAC[i].sym}</text>`;
       }
-      const pt = (deg, r) => {
-        const rad = (deg - 90) * Math.PI / 180;
-        return [150 + r * Math.cos(rad), 150 + r * Math.sin(rad)];
-      };
-      const [s1x, s1y] = pt(c1.sunDeg, 95);
-      const [m1x, m1y] = pt(c1.moonDeg, 95);
-      const [s2x, s2y] = pt(c2.sunDeg, 62);
-      const [m2x, m2y] = pt(c2.moonDeg, 62);
-      html += `
-        <line x1="${s1x}" y1="${s1y}" x2="${m2x}" y2="${m2y}" stroke="#F43F5E" stroke-width="1.5" stroke-opacity="0.8"/>
-        <line x1="${m1x}" y1="${m1y}" x2="${s2x}" y2="${s2y}" stroke="#F472B6" stroke-width="1.5" stroke-opacity="0.8"/>
-        <circle cx="${s1x}" cy="${s1y}" r="5" fill="#F43F5E"/><text x="${s1x}" y="${s1y-9}" fill="#FFF" font-size="9" text-anchor="middle">☉${state.p1.name[0]}</text>
-        <circle cx="${m1x}" cy="${m1y}" r="5" fill="#FB7185"/><text x="${m1x}" y="${m1y-9}" fill="#FFF" font-size="9" text-anchor="middle">☽${state.p1.name[0]}</text>
-        <circle cx="${s2x}" cy="${s2y}" r="5" fill="#F472B6"/><text x="${s2x}" y="${s2y+13}" fill="#FBCFE8" font-size="9" text-anchor="middle">☉${state.p2.name[0]}</text>
-        <circle cx="${m2x}" cy="${m2y}" r="5" fill="#E879F9"/><text x="${m2x}" y="${m2y+13}" fill="#FBCFE8" font-size="9" text-anchor="middle">☽${state.p2.name[0]}</text>
-      `;
+      const pt = (deg, r) => { const a = (deg - 90) * rad; return [150 + r * Math.cos(a), 150 + r * Math.sin(a)]; };
+      const pos = {};
+      [['p1', c1, 100], ['p2', c2, 74]].forEach(([p, c, R]) => {
+        const placed = [];
+        PLANETS.forEach(pl => {
+          if (pl.k === 'asc' && !c.hasTime) return;
+          const d = c.deg[pl.k];
+          let r = R;
+          placed.forEach(o => { let dd = Math.abs(norm360(d - o)); if (dd > 180) dd = 360 - dd; if (dd < 9) r -= 13; });
+          placed.push(d);
+          pos[p + pl.k] = pt(d, r);
+        });
+      });
+      syn.list.filter(x => x.strong).forEach(x => {
+        const other = x.from === 'p1' ? 'p2' : 'p1';
+        const a = pos[x.from + x.ka], b = pos[other + x.kb];
+        if (a && b) html += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${x.tone === 2 ? '#F87171' : '#6EE7F0'}" stroke-width="1.4" stroke-opacity="0.75" stroke-dasharray="${x.tone === 2 ? '4 3' : ''}"/>`;
+      });
+      [['p1', '#FB7185'], ['p2', '#E879F9']].forEach(([p, ring]) => {
+        PLANETS.forEach(pl => {
+          const q = pos[p + pl.k]; if (!q) return;
+          html += `<g class="wheel-pl" onclick="showPlanetInfo('${p}','${pl.k}')">
+            <circle cx="${q[0]}" cy="${q[1]}" r="11" fill="#0B1226" stroke="${ring}" stroke-width="1.5"/>
+            <text x="${q[0]}" y="${q[1] + 0.5}" fill="${pl.color}" font-size="${pl.k === 'asc' ? 8 : 12}" text-anchor="middle" dominant-baseline="middle">${pl.sym}</text></g>`;
+        });
+      });
       svg.innerHTML = html;
+      document.getElementById('wheel-legend').innerHTML =
+        `<span><b style="color:#FB7185">●</b> afuera: ${n1}</span><span><b style="color:#E879F9">●</b> adentro: ${n2}</span><span><b style="color:#6EE7F0">—</b> fluye</span><span><b style="color:#F87171">- -</b> tensión</span>`;
 
-      const fmtPos = deg => { const z = ZODIAC[Math.floor(deg / 30)]; return `${z.sym} ${z.name} ${Math.floor(deg % 30)}°`; };
-      document.getElementById('astro-summary-cards').innerHTML = `
-        <div class="bg-midnight/75 p-3 rounded-xl border border-rose-500/20">
-          <p class="font-bold text-rose-400 text-xs">${state.p1.name}</p>
-          <p class="text-[11px] text-slate-300 mt-1">☉ Sol: ${fmtPos(c1.sunDeg)}</p>
-          <p class="text-[11px] text-slate-300">☽ Luna: ${fmtPos(c1.moonDeg)}</p>
-          <p class="text-[11px] text-slate-300">↑ Asc: ${c1.hasTime ? fmtPos(c1.ascDeg) : '<span class="text-slate-500">falta la hora</span>'}</p>
-          <p class="text-[11px] text-slate-300">♀ Venus: ${fmtPos(c1.venusDeg)}</p>
-          ${!c1.hasTime ? '<p class="text-[10px] text-amber-300 mt-1">Sin hora: la Luna puede variar unos grados.</p>' : c1.cityFound ? '' : '<p class="text-[10px] text-amber-300 mt-1">Ciudad no encontrada: Ascendente calculado con Buenos Aires.</p>'}
-        </div>
-        <div class="bg-midnight/75 p-3 rounded-xl border border-pink-500/20">
-          <p class="font-bold text-pink-400 text-xs">${state.p2.name}</p>
-          <p class="text-[11px] text-slate-300 mt-1">☉ Sol: ${fmtPos(c2.sunDeg)}</p>
-          <p class="text-[11px] text-slate-300">☽ Luna: ${fmtPos(c2.moonDeg)}</p>
-          <p class="text-[11px] text-slate-300">↑ Asc: ${c2.hasTime ? fmtPos(c2.ascDeg) : '<span class="text-slate-500">falta la hora</span>'}</p>
-          <p class="text-[11px] text-slate-300">♀ Venus: ${fmtPos(c2.venusDeg)}</p>
-          ${!c2.hasTime ? '<p class="text-[10px] text-amber-300 mt-1">Sin hora: la Luna puede variar unos grados.</p>' : c2.cityFound ? '' : '<p class="text-[10px] text-amber-300 mt-1">Ciudad no encontrada: Ascendente calculado con Buenos Aires.</p>'}
-        </div>
-      `;
-
-      document.getElementById('synastry-aspects-list').innerHTML = `
-        <div class="bg-midnight/70 p-3 rounded-xl border border-rose-500/15 text-xs">
-          <span class="text-rose-400 font-bold">Sol en ${c1.sun.name} + Sol en ${c2.sun.name}:</span>
-          <span class="text-slate-300"> Complemento entre energía de ${c1.sun.el} y ${c2.sun.el}. Se potencian cuando combinan iniciativa con escucha.</span>
-        </div>
-        <div class="bg-midnight/70 p-3 rounded-xl border border-pink-500/15 text-xs">
-          <span class="text-pink-400 font-bold">Luna en ${c1.moon.name} + Luna en ${c2.moon.name}:</span>
-          <span class="text-slate-300"> Clave emocional del hogar: validar cómo cada uno procesa el estrés diario fortalece la confianza.</span>
-        </div>
-      `;
+      // Combinaciones
+      document.getElementById('synastry-aspects-list').innerHTML = syn.list.map(x => `
+        <div class="combo" style="--pc:${x.color}">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="combo-ic"><i class="ti ${x.icon}"></i></span>
+            <span class="text-xs font-semibold text-white">${x.title}</span>
+            <span class="ml-auto text-[10px] px-2 py-0.5 rounded-full ${x.tone === 2 ? 'bg-red-500/20 text-red-300' : 'bg-cyan-400/15 text-cyan-200'}">${x.tone === 0 ? 'Fusión' : x.tone === 1 ? 'Fluye' : 'Tensión'}</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">${x.text}</p>
+        </div>`).join('');
     }
 
-    function addPoints(pts) {
+    function showPlanetInfo(p, k) {
+      const c = calcChart(state[p]);
+      const r = readingFor(esc(state[p].name), k, c.deg[k]);
+      document.getElementById('wheel-info').innerHTML = `
+        <div class="combo" style="--pc:${PL[k].color}">
+          <p class="text-xs font-semibold mb-1" style="color:${PL[k].color}"><i class="ti ${PL[k].icon}"></i> ${PL[k].name} en ${r.sign.sym} ${r.sign.name} · ${PL[k].label}</p>
+          <p class="text-xs text-slate-200 leading-relaxed">${r.text}</p>
+        </div>`;
+      FX.sonar('flip');
+      FX.brillos('✦');
+    }
+
+    const leaderOf = () => (state.p1.score || 0) > (state.p2.score || 0) ? 'p1' : (state.p2.score || 0) > (state.p1.score || 0) ? 'p2' : '';
+
+    function addPoints(pts, emo) {
+      const before = leaderOf();
       state[state.activeUser].score = (state[state.activeUser].score || 0) + pts;
       saveState();
       renderScoreboard();
+      FX.emoji(emo || '✨');
+      FX.brillos();
+      FX.sonar('ok');
+      FX.cartel(`+${pts} pts ${emo || '✨'}`);
+      FX.pop(document.getElementById(`${state.activeUser}-score`));
+      const after = leaderOf();
+      if (after && after !== before) {
+        setTimeout(() => {
+          FX.cartel(`👑 ¡${state[after].name} pasa adelante!`);
+          FX.confeti();
+          FX.sonar('tada');
+        }, 1300);
+      }
     }
 
     function renderScoreboard() {
@@ -1051,6 +1711,7 @@
       state.p2.score = 0;
       state.capsules = { p1: '', p2: '' };
       state.capsulePhotos = { p1: '', p2: '' };
+      state.advice = { p1: '', p2: '' };
       state.day = today;
       saveState();
       renderAll();
@@ -1082,16 +1743,103 @@
       }).join('');
     }
 
-    function nextAstralMessage() {
-      state.astralIdx = (state.astralIdx + 1) % ASTRAL_MESSAGES.length;
-      saveState();
-      document.getElementById('astral-couple-msg').textContent = `"${ASTRAL_MESSAGES[state.astralIdx]}"`;
+    // ===== MENSAJE ASTRAL DEL DÍA (uno solo por día, armado con los planetas de hoy y las cartas de los dos) =====
+    const TK_NAME = { moon: 'la Luna', venus: 'Venus', mars: 'Marte', mercury: 'Mercurio', sun: 'el Sol' };
+    const TK_VERB = ['despierta', 'acompaña', 'sacude'];
+    const THEME_OF = { venus: 'pasion', mars: 'pasion', moon: 'emocion', mercury: 'charla', sun: 'brillo', asc: 'brillo' };
+    const ENDINGS = {
+      pasion: [['noche para dejarse llevar.', 'la química está servida: aprovechen el rato a solas.', 'día ideal para seducirse como al principio.'],
+               ['mucha chispa pero también mecha corta: canalicen esa energía juntos.', 'el deseo está alto y la paciencia baja: mejor un abrazo que una discusión.', 'si hay roce, que termine en reconciliación.']],
+      emocion: [['día para mimarse y sentirse en casa.', 'el corazón está abierto: díganse algo lindo.', 'ternura en el aire: un abrazo largo vale oro.'],
+                ['sensibilidad a flor de piel: cuiden las palabras.', 'puede haber altibajos de ánimo: tengan paciencia.', 'pregunten cómo está el otro antes de suponer.']],
+      charla: [['buen día para esa charla pendiente.', 'las palabras fluyen: planeen algo juntos.', 'día para reírse y charlar sin apuro.'],
+               ['ojo con los malentendidos: mejor hablar en persona.', 'relean antes de mandar ese mensaje.', 'escuchen hasta el final antes de responder.']],
+      brillo: [['día para celebrarse mutuamente.', 'buena energía para proponer un plan distinto.', 'admírense en voz alta: les va a hacer bien.'],
+               ['los egos pueden chocar: no hace falta ganar la discusión.', 'dejen que el otro también brille.', 'bajen la exigencia y disfruten el día.']]
+    };
+
+    function bestTransit(person, chart, sky) {
+      let best = null;
+      const natal = ['sun', 'moon', 'mercury', 'venus', 'mars'].concat(chart.hasTime ? ['asc'] : []);
+      ['moon', 'venus', 'mars', 'mercury', 'sun'].forEach(tk => {
+        natal.forEach(nk => {
+          const a = aspectOf(sky[tk], chart.deg[nk], tk === 'moon' ? 6 : 3);
+          if (!a) return;
+          const w = a.off - (['venus', 'mars'].includes(nk) ? 1 : 0); // prioriza lo amoroso
+          if (!best || w < best.w) best = { tk, nk, tone: a.tone, w, name: person.name };
+        });
+      });
+      return best;
     }
 
-    function nextRecommendation() {
-      state.tipIdx = (state.tipIdx + 1) % DAILY_TIPS.length;
+    function dailyCoupleMessage() {
+      const day = getDay(), sky = day.sky, mi = day.moonIdx;
+      const z = ZODIAC[mi];
+      const dayNum = Math.floor(Date.parse(todayAR() + 'T12:00:00Z') / 86400000);
+      if (!state.p1.date || !state.p2.date) {
+        return { text: DAY_MOON[mi][0], basis: `☽ Luna en ${z.name} · ${day.phase[0]}` };
+      }
+      const c1 = calcChart(state.p1), c2 = calcChart(state.p2);
+      const ts = [bestTransit(state.p1, c1, sky), bestTransit(state.p2, c2, sky)].filter(Boolean);
+      if (!ts.length) {
+        const combo = synCombos(c1, c2, state.p1.name, state.p2.name).list[dayNum % 7];
+        return { text: `${DAY_MOON[mi][0]} ${combo.text}`, basis: `☽ Luna en ${z.name} · ${combo.title} entre sus cartas` };
+      }
+      const clause = t => `${TK_NAME[t.tk]} ${TK_VERB[t.tone]} ${PL_THE[t.nk]} de ${t.name}`;
+      const order = ['pasion', 'emocion', 'charla', 'brillo'];
+      const theme = order.find(th => ts.some(t => THEME_OF[t.nk] === th));
+      const tense = ts.some(t => t.tone === 2) ? 1 : 0;
+      const end = ENDINGS[theme][tense][(dayNum + mi) % 3];
+      let text = `Con la Luna en ${z.name}, ${ts.map(clause).join(' y ')}. ${end[0].toUpperCase() + end.slice(1)}`;
+      if (sky.mercuryRetro) text += ' Ojo: Mercurio está retrógrado, chequeen lo que se dicen.';
+      const basis = [`☽ Luna en ${z.name}`].concat(ts.map(t => `${PL[t.tk === 'moon' ? 'moon' : t.tk].sym} ${PL[t.tk].name} → ${PL[t.nk].sym} ${PL[t.nk].name} de ${esc(t.name)}`)).join(' · ');
+      return { text, basis };
+    }
+
+    function renderAstralMsg() {
+      const m = dailyCoupleMessage();
+      document.getElementById('astral-couple-msg').textContent = m.text;
+      document.getElementById('astral-basis').innerHTML = `<i class="ti ti-planet"></i> ${m.basis}`;
+      const [y, mo, d] = todayAR().split('-');
+      document.getElementById('astral-date').textContent = new Date(+y, +mo - 1, +d).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+
+    // ===== CONSEJO PARA TU PAREJA (opcional, se borra cada día) =====
+    function saveAdvice() {
+      const inp = document.getElementById('advice-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      state.advice[state.activeUser] = txt;
+      inp.value = '';
       saveState();
-      document.getElementById('daily-tip-text').textContent = DAILY_TIPS[state.tipIdx];
+      renderAdvice();
+      FX.emoji('💬');
+      FX.brillos('✨');
+      FX.sonar('ok');
+      FX.cartel('Consejo enviado 💬');
+    }
+
+    function deleteAdvice() {
+      state.advice[state.activeUser] = '';
+      saveState();
+      renderAdvice();
+    }
+
+    function renderAdvice() {
+      const me = state.activeUser, other = me === 'p1' ? 'p2' : 'p1';
+      const adv = state.advice || {};
+      const on = esc(state[other].name || 'tu pareja');
+      document.getElementById('advice-from-other').innerHTML = adv[other]
+        ? `<div class="rounded-xl bg-amber-400/10 border border-amber-300/25 p-3">
+             <p class="text-[11px] text-amber-300 mb-1"><i class="ti ti-quote"></i> ${on} te dice:</p>
+             <p class="text-sm text-white">“${esc(adv[other])}”</p></div>`
+        : `<p class="text-xs text-slate-400">Hoy ${on} todavía no te dejó ningún consejo.</p>`;
+      document.getElementById('advice-mine').innerHTML = adv[me]
+        ? `<span>Tu consejo para ${on}: “${esc(adv[me])}”</span> <button onclick="deleteAdvice()" class="text-amber-300 underline ml-1">Borrar</button>`
+        : '';
+      const key = (state.day || '') + (adv[other] || '');
+      if (adv[other] && window._lastAdviceShown !== undefined && window._lastAdviceShown !== key) FX.sonar('click');
+      window._lastAdviceShown = key;
     }
 
     function compressImage(file, maxSide, quality) {
@@ -1130,7 +1878,7 @@
       if (!file) return;
       const hadPhoto = !!state.capsulePhotos[state.activeUser];
       state.capsulePhotos[state.activeUser] = await compressImage(file, 800, 0.7);
-      if (!hadPhoto) addPoints(10); else saveState();
+      if (!hadPhoto) addPoints(10, '📸'); else saveState();
       renderCapsule();
     }
 
@@ -1147,7 +1895,7 @@
       const wasEmpty = !state.capsules[state.activeUser];
       state.capsules[state.activeUser] = txt;
       inp.value = '';
-      if (wasEmpty) addPoints(15);
+      if (wasEmpty) addPoints(15, '💌');
       else saveState();
       renderCapsule();
     }
@@ -1169,6 +1917,11 @@
       } else {
         box.textContent = `"${otherMsg}"`;
         box.className = 'text-sm text-rose-100 font-medium';
+        const key = (state.day || '') + otherMsg;
+        if (window._lastCapsuleShown !== key) {
+          if (window._lastCapsuleShown !== undefined) { FX.lluviaCorazones(); FX.sonar('tada'); }
+          window._lastCapsuleShown = key;
+        }
       }
 
       const otherPhoto = state.capsulePhotos[other];
@@ -1220,7 +1973,7 @@
       const firstTime = !state.answers[key][state.activeUser];
       state.answers[key][state.activeUser] = val;
       document.getElementById('my-answer-input').value = '';
-      if (firstTime) addPoints(20);
+      if (firstTime) addPoints(20, '💞');
       else saveState();
       renderQuestion();
     }
@@ -1262,9 +2015,9 @@
         const doneBy = state.completedChallenges.find(x => x.text === c);
         return `
           <div class="flex items-center justify-between gap-2 bg-midnight/75 p-3 rounded-xl border ${doneBy ? 'border-rose-500/40 opacity-75' : 'border-rose-500/15'}">
-            <p class="text-xs text-slate-200 leading-snug">${c}</p>
+            <p class="text-xs text-slate-200 leading-snug">${esc(c)}</p>
             <button onclick="completeChallenge(${idx})" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${doneBy ? 'bg-rose-500/25 text-rose-300' : 'bg-rose-500 text-white'}">
-              ${doneBy ? `✓ ${doneBy.user}` : 'Cumplir'}
+              ${doneBy ? `<i class="ti ti-check"></i> ${esc(doneBy.user)}` : '<i class="ti ti-flame"></i> Cumplir'}
             </button>
           </div>
         `;
@@ -1276,7 +2029,9 @@
       const text = all[idx];
       if (state.completedChallenges.some(x => x.text === text)) return;
       state.completedChallenges.push({ text, user: state[state.activeUser].name });
-      addPoints(30);
+      FX.llamas();
+      FX.sonar('fuego');
+      addPoints(30, '🔥');
       renderChallenges();
     }
 
@@ -1298,9 +2053,9 @@
       const container = document.getElementById('tasks-list');
       container.innerHTML = state.tasks.map(t => `
         <div class="flex items-center justify-between bg-midnight/75 px-3 py-2.5 rounded-xl border border-rose-500/15">
-          <span class="text-xs ${t.done ? 'line-through text-slate-500' : 'text-slate-200'}">${t.text}</span>
+          <span class="text-xs ${t.done ? 'line-through text-slate-500' : 'text-slate-200'}">${esc(t.text)}</span>
           <button onclick="toggleTask(${t.id})" class="text-[11px] px-2.5 py-1 rounded-lg ${t.done ? 'bg-slate-800 text-slate-400' : 'bg-pink-600 text-white font-semibold'}">
-            ${t.done ? 'Hecho ✓' : 'Lo hice'}
+            ${t.done ? '<i class="ti ti-check"></i> Hecho' : '<i class="ti ti-sparkles"></i> Lo hice'}
           </button>
         </div>
       `).join('');
@@ -1319,7 +2074,7 @@
       const task = state.tasks.find(t => t.id === id);
       if (!task || task.done) return;
       task.done = true;
-      addPoints(15);
+      addPoints(15, '🧹');
       renderTasks();
     }
 
@@ -1333,11 +2088,11 @@
         return `
           <div class="bg-midnight/75 p-3 rounded-xl border border-rose-500/20 space-y-1">
             <div class="flex items-center justify-between">
-              <p class="text-xs font-bold text-rose-300">${d.title}</p>
+              <p class="text-xs font-bold text-violet-200">${esc(d.title)}</p>
               <span class="text-[10px] bg-rose-500/20 text-rose-200 px-2 py-0.5 rounded-full font-semibold">${daysLabel}</span>
             </div>
-            <p class="text-[11px] text-slate-400">📅 ${d.date}</p>
-            <p class="text-xs text-pink-200/90 pt-0.5">✨ Sugerencia: ${d.idea}</p>
+            <p class="text-[11px] text-slate-400"><i class="ti ti-calendar"></i> ${d.date}</p>
+            <p class="text-xs text-violet-200/90 pt-0.5"><i class="ti ti-gift"></i> Sugerencia: ${d.idea}</p>
           </div>
         `;
       }).join('');
@@ -1367,6 +2122,9 @@
       ['hoy', 'preguntas', 'desafios', 'astral'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
       });
+      FX.sonar('click');
+      FX.entrar(document.getElementById(`tab-${tab}`));
+      if (tab === 'astral') renderSynastry();
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
         btn.className = `nav-btn flex flex-col items-center py-1 ${active ? 'text-rose-400' : 'text-slate-400'}`;
@@ -1423,6 +2181,8 @@
         state[p].city = val(`in-${p}-city`);
       });
       state.activeUser = who.value;
+      chartView = who.value;
+      dayCache = null;
       delete state.whoPending;
       state.setupDone = true;
 
@@ -1434,8 +2194,9 @@
 
     function renderAll() {
       document.getElementById('active-user-label').textContent = state.setupDone ? `Soy ${state[state.activeUser].name}` : 'Configurar';
-      document.getElementById('astral-couple-msg').textContent = `"${ASTRAL_MESSAGES[state.astralIdx]}"`;
-      document.getElementById('daily-tip-text').textContent = DAILY_TIPS[state.tipIdx];
+      renderAstralMsg();
+      renderAdvice();
+      renderSky();
       renderScoreboard();
       renderCapsule();
       renderQuestion();
@@ -1450,6 +2211,8 @@
     }
 
     renderAll();
+    FX.renderMute();
+    FX.entrar(document.getElementById('tab-hoy'));
     if (!state.setupDone) openModal('astro-modal');
     startCloud();
     // si está vinculado, espera a recibir los datos de la pareja antes de revisar el día
