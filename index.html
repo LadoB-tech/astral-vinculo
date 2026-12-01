@@ -129,6 +129,43 @@
     .nav-btn .ti { font-size: 22px; }
     .nav-btn.text-rose-400 .ti { filter: drop-shadow(0 0 8px rgba(244,63,94,.7)); }
     button:active { transform: scale(.97); }
+
+    /* ===== Letra más grande + versión compu ===== */
+    html { font-size: 17px; }
+    .text-\[8px\] { font-size: 10px !important; line-height: 1.2 !important; }
+    .text-\[10px\] { font-size: 12.5px !important; }
+    .text-\[11px\] { font-size: 13.5px !important; }
+    .card-label { font-size: 12.5px; }
+    .sky-chip { font-size: 13px; }
+    .ptext, .ptitle { font-size: 13.5px; }
+    .pname { font-size: 16.5px; }
+    .psign { font-size: 14.5px; }
+    .plabel { font-size: 11.5px; }
+    .ptap { font-size: 10.5px; }
+    .pnum { font-size: 11px; width: 22px; height: 22px; }
+    .top-nav { display: none; }
+    .nav-top { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .95rem; border-radius: 999px; font-size: .9rem; font-weight: 600; border: 1px solid transparent; transition: background .2s; }
+    .nav-top:hover { background: rgba(255,255,255,.06); }
+    .nav-top.text-rose-400 { background: rgba(244,63,94,.15); border-color: rgba(244,63,94,.35); }
+    .nav-top .ti { font-size: 19px; }
+    @media (min-width: 1024px) {
+      html { font-size: 18px; }
+      .wrap { max-width: 72rem !important; }
+      body { padding-bottom: 2.5rem !important; }
+      .bottom-nav { display: none !important; }
+      .top-nav { display: flex; }
+      .tab-grid:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; grid-auto-flow: row dense; }
+      .tab-grid > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+      .span-rows { grid-row: span 2; }
+      #tab-preguntas:not(.hidden) { max-width: 50rem; margin-left: auto; margin-right: auto; }
+      #planet-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .flip { height: 250px; }
+      #synastry-wheel { width: 24rem; height: 24rem; }
+      .modal-box { max-width: 38rem !important; }
+      .text-\[10px\] { font-size: 13px !important; }
+      .text-\[11px\] { font-size: 14px !important; }
+      .card-label { font-size: 13px; }
+    }
     @keyframes twinkle { from { opacity: .45; } to { opacity: 1; } }
     @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
     @keyframes breathe { 0%,100% { transform: scale(1); opacity: .8; } 50% { transform: scale(1.2); opacity: 1; } }
@@ -140,7 +177,7 @@
 
   <!-- TOP BAR -->
   <header class="sticky top-0 z-40 glass border-b border-rose-500/15 px-4 py-3">
-    <div class="max-w-md mx-auto flex items-center justify-between">
+    <div class="max-w-md wrap mx-auto flex items-center justify-between gap-4">
       <div class="flex items-center gap-2">
         <img src="./icon-192.png" alt="" class="w-9 h-9 rounded-xl shadow-lg shadow-cyan-400/20" />
         <div>
@@ -148,6 +185,13 @@
           <p id="sync-status" class="text-[10px] text-rose-300/80 tracking-wider uppercase mt-0.5">Sin vincular · Modo local</p>
         </div>
       </div>
+
+      <nav class="top-nav items-center gap-1">
+        <button onclick="switchTab('hoy')" data-tab="hoy" class="nav-btn nav-top text-rose-400"><i class="ti ti-home-heart"></i> Hoy</button>
+        <button onclick="switchTab('preguntas')" data-tab="preguntas" class="nav-btn nav-top text-slate-400"><i class="ti ti-cards"></i> Preguntas</button>
+        <button onclick="switchTab('desafios')" data-tab="desafios" class="nav-btn nav-top text-slate-400"><i class="ti ti-flame"></i> Retos &amp; Casa</button>
+        <button onclick="switchTab('astral')" data-tab="astral" class="nav-btn nav-top text-slate-400"><i class="ti ti-planet"></i> Sinastría</button>
+      </nav>
 
       <div class="flex items-center gap-1.5">
         <button onclick="openModal('astro-modal')" id="role-btn" class="px-2.5 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-xs font-semibold text-rose-200 hover:bg-rose-500/30 transition flex items-center gap-1">
@@ -160,7 +204,7 @@
     </div>
   </header>
 
-  <main class="max-w-md mx-auto px-4 pt-4 space-y-5">
+  <main class="max-w-md wrap mx-auto px-4 pt-4 space-y-5">
 
     <!-- MARCADOR DEL DÍA & PREMIO -->
     <section class="glass-pink rounded-2xl p-4 shadow-xl">
@@ -209,10 +253,10 @@
     </section>
 
     <!-- TAB 1: HOY (ordenado de más a menos importante) -->
-    <div id="tab-hoy" class="space-y-5">
+    <div id="tab-hoy" class="tab-grid space-y-5">
 
       <!-- 1. EL CIELO DE HOY -->
-      <section class="card-cielo stars rounded-2xl p-4">
+      <section class="card-cielo stars span-rows rounded-2xl p-4">
         <div class="flex items-start justify-between gap-3">
           <div>
             <span class="card-label text-slate-200"><i class="ti ti-moon-stars"></i> El cielo de hoy</span>
@@ -311,10 +355,10 @@
     </div>
 
     <!-- TAB 3: DESAFÍOS, TAREAS Y FECHAS -->
-    <div id="tab-desafios" class="hidden space-y-5">
+    <div id="tab-desafios" class="tab-grid hidden space-y-5">
 
       <!-- DESAFÍOS DE PAREJA -->
-      <section class="card-fuego rounded-2xl p-4 space-y-3">
+      <section class="card-fuego span-rows rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="title-av text-xl"><i class="ti ti-flame text-orange-400"></i> Desafíos de hoy (+30 pts)</h2>
@@ -370,7 +414,7 @@
     </div>
 
     <!-- TAB 4: SINASTRÍA & CARTA NATAL (ordenado de más a menos importante) -->
-    <div id="tab-astral" class="hidden space-y-5">
+    <div id="tab-astral" class="tab-grid hidden space-y-5">
       <!-- 1. MENSAJE ASTRAL DEL DÍA -->
       <section class="card-aurora rounded-2xl p-4">
         <div class="flex items-center justify-between mb-1.5">
@@ -391,7 +435,7 @@
       </section>
 
       <!-- 3. CARTAS PERSONALES -->
-      <section class="card-cartas rounded-2xl p-4 space-y-3">
+      <section class="card-cartas span-rows rounded-2xl p-4 space-y-3">
         <div>
           <h2 class="title-av text-xl"><i class="ti ti-stars"></i> Cartas personales</h2>
           <p class="text-xs text-slate-400 mt-0.5">Ordenadas de más a menos importante. Tocá cada planeta para darlo vuelta.</p>
@@ -423,7 +467,7 @@
   </main>
 
   <!-- BOTTOM NAVIGATION -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 glass border-t border-rose-500/20 px-2 py-2">
+  <nav class="bottom-nav fixed bottom-0 inset-x-0 z-40 glass border-t border-rose-500/20 px-2 py-2">
     <div class="max-w-md mx-auto grid grid-cols-4 gap-1">
       <button onclick="switchTab('hoy')" data-tab="hoy" class="nav-btn flex flex-col items-center py-1 text-rose-400">
         <i class="ti ti-home-heart"></i>
@@ -446,7 +490,7 @@
 
   <!-- MODAL DATOS NATALES -->
   <div id="astro-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="modal-box glass rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="astro-modal-title" class="title-av text-xl">Datos de la Pareja</h3>
         <button id="astro-modal-close" onclick="closeModal('astro-modal')" class="text-slate-400 hover:text-white">✕</button>
@@ -490,7 +534,7 @@
 
   <!-- MODAL HISTORIAL DE DÍAS -->
   <div id="history-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="modal-box glass rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="title-av text-xl">Historial de días</h3>
         <button onclick="closeModal('history-modal')" class="text-slate-400 hover:text-white">✕</button>
@@ -502,7 +546,7 @@
 
   <!-- MODAL CLOUD (FIREBASE + GOOGLE PHOTOS PICKER) -->
   <div id="cloud-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="modal-box glass rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="title-av text-xl">Vincular con tu pareja</h3>
         <button onclick="closeModal('cloud-modal')" class="text-slate-400 hover:text-white">✕</button>
@@ -2127,7 +2171,8 @@
       if (tab === 'astral') renderSynastry();
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
-        btn.className = `nav-btn flex flex-col items-center py-1 ${active ? 'text-rose-400' : 'text-slate-400'}`;
+        btn.classList.toggle('text-rose-400', active);
+        btn.classList.toggle('text-slate-400', !active);
       });
     }
 
