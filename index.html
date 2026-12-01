@@ -706,6 +706,7 @@
     state.history = state.history || {};
     state.advice = state.advice || { p1: '', p2: '' };
     state.dayCustom = state.dayCustom || '';
+    state.customList = state.customList || {};
 
 
     state.challengeChats = state.challengeChats || {};
@@ -721,7 +722,7 @@
       appId: '1:376659001948:web:cf9015cc30e45819645c99'
     };
     // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
-    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'capsules', 'advice', 'dayCustom', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
+    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'capsules', 'advice', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
     const MEDIA_KEYS = ['avatars', 'capsulePhotos'];
     const ARRAY_KEYS = ['completedChallenges', 'customChallenges', 'tasks', 'dates'];
     let fbDb = null, fbUser = null, lastSynced = {}, listeners = [];
@@ -776,7 +777,7 @@
     function applyRemote(prefix, key, val) {
       if (val === null || val === undefined) {
         if (ARRAY_KEYS.includes(key)) val = [];
-        else if (['answers', 'history', 'challengeChats', 'challengeEdits'].includes(key)) val = {};
+        else if (['answers', 'history', 'challengeChats', 'challengeEdits', 'customList'].includes(key)) val = {};
         else if (key === 'dayCustom') val = '';
         else return;
       }
@@ -1875,6 +1876,7 @@
       state.advice = { p1: '', p2: '' };
       state.completedChallenges = [];
       state.dayCustom = '';
+      state.customList = {};
       state.challengeChats = {};
       state.challengeEdits = {};
       state.day = today;
@@ -2191,11 +2193,10 @@
         const orig = DEFAULT_CHALLENGES[k];
         return { slot: 'r' + i, text: ed['r' + i] || orig, together: TOGETHER_RE.test(orig) };
       });
-      if (state.dayCustom && state.dayCustom.text) {
-        const dc = state.dayCustom;
+      Object.entries(state.customList || {}).filter(([, dc]) => dc && dc.text).sort((x, y) => (x[1].t || 0) - (y[1].t || 0)).forEach(([key, dc]) => {
         const forWho = dc.for || (dc.together ? 'both' : '');
-        list.push({ slot: 'c', text: dc.text, by: dc.by, byKey: dc.byKey, custom: true, together: forWho === 'both', forWho: forWho === 'both' ? '' : forWho });
-      }
+        list.push({ slot: key, text: dc.text, by: dc.by, byKey: dc.byKey, custom: true, together: forWho === 'both', forWho: forWho === 'both' ? '' : forWho });
+      });
       return list;
     }
 
@@ -2261,7 +2262,7 @@
               </button>
               <span class="ml-auto flex gap-3">
                 ${!doneBy && editingSlot !== c.slot && (!c.custom || !c.byKey || c.byKey === me) ? `<button onclick="startChallengeEdit('${c.slot}')" class="text-xs text-slate-500 hover:text-orange-300"><i class="ti ti-pencil"></i> Editar</button>` : ''}
-                ${c.custom && !doneBy && (!c.byKey || c.byKey === me) ? `<button onclick="removeCustomChallenge()" class="text-xs text-slate-500 hover:text-rose-300"><i class="ti ti-x"></i> Quitar</button>` : ''}
+                ${c.custom && !doneBy && (!c.byKey || c.byKey === me) ? `<button onclick="removeCustomChallenge('${c.slot}')" class="text-xs text-slate-500 hover:text-rose-300"><i class="ti ti-x"></i> Quitar</button>` : ''}
               </span>
             </div>
             ${proofSlot === c.slot ? `<div class="border-t border-rose-400/20 bg-rose-500/10 p-3 space-y-2">
@@ -2284,10 +2285,10 @@
           </div>`;
       });
 
-      if (!(state.dayCustom && state.dayCustom.text)) {
+      {
         items.push(`
           <div class="rounded-xl border border-dashed border-violet-400/40 bg-violet-500/5 p-3 space-y-2">
-            <p class="text-[10px] uppercase tracking-wider font-semibold text-violet-300"><i class="ti ti-pencil-plus"></i> Desafío propio de hoy (opcional)</p>
+            <p class="text-[10px] uppercase tracking-wider font-semibold text-violet-300"><i class="ti ti-pencil-plus"></i> Agregar desafío propio (opcional)</p>
             <div class="flex gap-2">
               <input id="custom-challenge-input" type="text" maxlength="140" placeholder="Ej. traer facturas para la merienda" class="flex-1 bg-midnight/90 border border-violet-400/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" onkeydown="if(event.key==='Enter')addCustomChallenge()" />
               <button onclick="addCustomChallenge()" class="bg-violet-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl"><i class="ti ti-plus"></i></button>
@@ -2415,7 +2416,7 @@
       const inp = document.getElementById('edit-ch-input');
       const txt = inp ? inp.value.trim() : '';
       if (!txt) return;
-      if (slot === 'c') state.dayCustom = { ...state.dayCustom, text: txt };
+      if (state.customList && state.customList[slot]) state.customList[slot] = { ...state.customList[slot], text: txt };
       else { state.challengeEdits = state.challengeEdits || {}; state.challengeEdits[slot] = txt; }
       editingSlot = null;
       saveState();
@@ -2448,18 +2449,20 @@
       const txt = inp ? inp.value.trim() : '';
       if (!txt) return;
       const sel = document.querySelector('input[name="custom-for"]:checked');
-      state.dayCustom = { text: txt, by: state[state.activeUser].name, byKey: state.activeUser, for: sel ? sel.value : 'both' };
+      const key = 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      state.customList = state.customList || {};
+      state.customList[key] = { text: txt, by: state[state.activeUser].name, byKey: state.activeUser, for: sel ? sel.value : 'both', t: Date.now() };
       saveState();
       renderChallenges();
       FX.brillos('✨');
       FX.sonar('ok');
     }
 
-    function removeCustomChallenge() {
-      if (!confirm('¿Quitar el desafío propio de hoy? También se borra su chat.')) return;
-      state.dayCustom = '';
-      if (state.challengeChats) delete state.challengeChats.c;
-      state.completedChallenges = state.completedChallenges.filter(x => x.slot !== 'c');
+    function removeCustomChallenge(slot) {
+      if (!confirm('¿Quitar este desafío? También se borra su chat.')) return;
+      if (state.customList) delete state.customList[slot];
+      if (state.challengeChats) delete state.challengeChats[slot];
+      state.completedChallenges = state.completedChallenges.filter(x => x.slot !== slot);
       saveState();
       renderChallenges();
     }
@@ -2703,7 +2706,14 @@
       const t0 = (state.tasks || []).length, d0 = (state.dates || []).length;
       state.tasks = (state.tasks || []).filter(t => !((t.id === 1 && t.text === 'Sacar la basura antes de dormir') || (t.id === 2 && t.text === 'Lavar lo que quedó de la cena')));
       state.dates = (state.dates || []).filter(d => !(/cumple/i.test(d.title || '') && ['p1', 'p2'].some(p => state[p] && state[p].date && state[p].date === d.date)));
-      return state.tasks.length !== t0 || state.dates.length !== d0;
+      let mig = false;
+      if (state.dayCustom && state.dayCustom.text) {
+        state.customList = state.customList || {};
+        if (!state.customList.c) state.customList.c = { ...state.dayCustom, t: state.dayCustom.t || 1 };
+        state.dayCustom = '';
+        mig = true;
+      }
+      return mig || state.tasks.length !== t0 || state.dates.length !== d0;
     }
 
     function renderAll() {
