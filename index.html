@@ -111,6 +111,11 @@
     .card-casa { background: linear-gradient(135deg, rgba(52,211,153,.12), rgba(14,21,43,.94) 55%); border: 1px solid rgba(52,211,153,.28); }
     .card-fechas { background: linear-gradient(135deg, rgba(167,139,250,.16), rgba(14,21,43,.94) 55%); border: 1px solid rgba(167,139,250,.3); }
     .card-quimica { background: linear-gradient(135deg, rgba(244,114,182,.18), rgba(110,231,240,.10) 60%, rgba(14,21,43,.94)); border: 1px solid rgba(244,114,182,.3); }
+    .card-agenda { background: linear-gradient(135deg, rgba(56,189,248,.13), rgba(14,21,43,.94) 55%); border: 1px solid rgba(56,189,248,.3); }
+    .card-food { background: linear-gradient(135deg, rgba(52,211,153,.14), rgba(14,21,43,.94) 55%); border: 1px solid rgba(52,211,153,.32); }
+    .card-agenda > *, .card-food > * { position: relative; z-index: 1; }
+    .ag-tab { font-size: 12px; padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(255,255,255,.15); color: #CBD5E1; }
+    .ag-tab.on { background: #0EA5E9; border-color: #0EA5E9; color: #fff; }
     .card-cartas { background: linear-gradient(160deg, rgba(59,130,246,.10), rgba(14,21,43,.94) 50%); border: 1px solid rgba(110,231,240,.2); }
     .card-cartas, .card-casa, .card-fechas, .card-fuego, .card-quimica, .card-tip, .card-aurora, .card-sobre, .card-cielo { border-radius: 1rem; }
     .card-cartas > *, .card-casa > *, .card-fechas > *, .card-fuego > *, .card-quimica > *, .card-tip > *, .card-aurora > *, .card-sobre > *, .card-cielo > * { position: relative; z-index: 1; }
@@ -288,6 +293,21 @@
       <!-- FECHA ESPECIAL DE HOY (solo aparece ese día) -->
       <section id="today-events" class="hidden card-quimica rounded-2xl p-4" style="grid-column: 1 / -1"></section>
 
+      <!-- MI DÍA (agenda de cada uno) -->
+      <section class="card-agenda rounded-2xl p-4 space-y-2.5" style="grid-column: 1 / -1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="card-label text-sky-300"><i class="ti ti-calendar-time"></i> Mi día</span>
+          <span class="flex gap-1.5"><button id="ag-hoy" onclick="setAgendaView('hoy')" class="ag-tab on">Hoy</button><button id="ag-man" onclick="setAgendaView('man')" class="ag-tab">Mañana</button></span>
+        </div>
+        <p id="agenda-hint" class="text-xs text-slate-400 -mt-1"></p>
+        <div id="agenda-cols" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <div class="flex gap-2">
+          <input id="agenda-time" type="time" class="w-[92px] shrink-0 bg-midnight/90 border border-sky-400/25 rounded-xl px-2 py-2 text-sm text-white" />
+          <input id="agenda-text" maxlength="120" placeholder="Agregar a mi día..." class="flex-1 min-w-0 bg-midnight/90 border border-sky-400/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" onkeydown="if(event.key==='Enter')addAgenda()" />
+          <button onclick="addAgenda()" class="bg-sky-500 text-white px-3.5 rounded-xl font-semibold"><i class="ti ti-plus"></i></button>
+        </div>
+      </section>
+
       <!-- 1. EL CIELO DE HOY -->
       <section class="card-cielo stars span-rows rounded-2xl p-4">
         <div class="flex items-start justify-between gap-3">
@@ -299,8 +319,17 @@
           <svg id="moon-phase" viewBox="0 0 60 60" class="w-14 h-14 shrink-0 moon-float"></svg>
         </div>
         <div id="sky-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar mt-3 pb-0.5"></div>
-        <p id="sky-chip-info" class="text-[11px] text-slate-300 mt-2 leading-relaxed">Tocá un planeta para ver qué trae hoy.</p>
+        <div id="sky-chip-info" class="text-[11px] text-slate-300 mt-2 leading-relaxed">Tocá un planeta para ver qué trae hoy.</div>
         <div id="sky-personal" class="space-y-2 mt-3"></div>
+      </section>
+
+      <!-- INGREDIENTE ESTRELLA -->
+      <section class="card-food rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="card-label text-emerald-300"><i class="ti ti-salad"></i> Ingrediente estrella del día</span>
+          <span class="text-[10px] text-emerald-200/70"><i class="ti ti-clock"></i> cambia a las 00:00</span>
+        </div>
+        <div id="food-box" class="mt-1.5"></div>
       </section>
 
       <!-- 2. CÁPSULA DIARIA -->
@@ -361,7 +390,18 @@
         <div class="glass-pink rounded-2xl p-5 mt-1 space-y-4">
           <div class="flex items-center justify-between">
             <span id="deck-badge" class="text-[10px] uppercase tracking-widest font-bold text-rose-300 bg-midnight/60 px-2.5 py-1 rounded-full">Infancia y Recuerdos</span>
-            <button onclick="nextQuestion()" class="text-xs text-rose-200 hover:text-white">Siguiente carta →</button>
+            <span class="flex items-center gap-3">
+              <button onclick="toggleQuestionEdit(true)" class="text-xs text-slate-400 hover:text-white"><i class="ti ti-pencil"></i> Editar</button>
+              <button onclick="nextQuestion()" class="text-xs text-rose-200 hover:text-white">Siguiente carta →</button>
+            </span>
+          </div>
+          <div id="question-edit" class="hidden space-y-2">
+            <textarea id="question-edit-input" rows="3" maxlength="240" class="w-full bg-midnight/90 border border-rose-400/40 rounded-xl p-3 text-base text-white"></textarea>
+            <div class="flex gap-2">
+              <button onclick="saveQuestionEdit()" class="flex-1 bg-rose-500 text-white text-sm font-semibold py-2 rounded-xl"><i class="ti ti-check"></i> Guardar pregunta</button>
+              <button onclick="resetQuestionEdit()" class="text-xs text-slate-400 px-2">Volver a la original</button>
+              <button onclick="toggleQuestionEdit(false)" class="text-xs text-slate-400 px-2">Cancelar</button>
+            </div>
           </div>
           <p id="question-text" class="text-xl font-light text-white leading-snug">
             ¿Cuál es tu recuerdo más lindo o vívido de cuando eras chico/a?
@@ -785,7 +825,7 @@
       appId: '1:376659001948:web:cf9015cc30e45819645c99'
     };
     // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
-    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'activity', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
+    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'activity', 'questionEdits', 'agenda', 'foodChat', 'foodChosen', 'foodYesterday', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
     const MEDIA_KEYS = ['avatars', 'capsulePhotos'];
     const ARRAY_KEYS = ['completedChallenges', 'customChallenges', 'tasks', 'dates'];
     let fbDb = null, fbUser = null, lastSynced = {}, listeners = [];
@@ -907,7 +947,7 @@
       }
       if (val === null || val === undefined) {
         if (ARRAY_KEYS.includes(key)) val = [];
-        else if (['answers', 'history', 'challengeChats', 'challengeEdits', 'customList', 'activity'].includes(key)) val = {};
+        else if (['answers', 'history', 'challengeChats', 'challengeEdits', 'customList', 'activity', 'questionEdits', 'agenda', 'foodChat'].includes(key)) val = {};
         else if (key === 'dayCustom') val = '';
         else return;
       }
@@ -1681,12 +1721,20 @@
       return `${state[p].name}: ${parts.join(', ')}`;
     }
 
-    function aiLink(question) {
-      return 'https://claude.ai/new?q=' + encodeURIComponent(question);
+    function askGemini(btn) {
+      const q = btn.dataset.q || '';
+      // copia la pregunta (así se puede pegar en Gemini) y abre Gemini con la pregunta cargada
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = q; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      } catch (e) {}
+      window.open('https://gemini.google.com/app?q=' + encodeURIComponent(q), '_blank', 'noopener');
+      FX.cartel('Pregunta copiada: si no aparece, pegala en Gemini');
     }
 
     function aiButton(question) {
-      return `<a href="${aiLink(question)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-2 text-xs font-semibold text-cyan-100 bg-cyan-500/15 border border-cyan-400/30 rounded-full px-3 py-1.5 hover:bg-cyan-500/25"><i class="ti ti-message-chatbot"></i> Consultar con la IA <i class="ti ti-external-link"></i></a>`;
+      return `<button type="button" data-q="${esc(question)}" onclick="askGemini(this)" class="inline-flex items-center gap-1.5 mt-2 text-xs font-semibold text-cyan-100 bg-cyan-500/15 border border-cyan-400/30 rounded-full px-3 py-1.5 hover:bg-cyan-500/25"><i class="ti ti-brand-google"></i> Consultar con Gemini <i class="ti ti-external-link"></i></button>`;
     }
 
     function moreBox(key, inner) {
@@ -1879,23 +1927,98 @@
     function renderSkyNow() {
       const box = document.getElementById('sky-now-list');
       if (!box) return;
+      box.innerHTML = ['sun', 'moon', 'mercury', 'venus', 'mars'].map(planetNowCard).join('');
+    }
+    // ===== QUÉ TRAE CADA PLANETA EN CADA SIGNO (para la pareja) =====
+    const SKY_TEXT = {
+      sun: [
+        'Temporada de arranques: ganas de empezar cosas nuevas y poca paciencia. Ideal para proponer un plan distinto; ojo con las discusiones por apuro.',
+        'Temporada de disfrutar sin apuro: comida rica, siestas y piel. Buen momento para darse gustos simples juntos.',
+        'Temporada de charla y movimiento: salidas, mensajes y planes cortos. Hablen mucho y no se tomen todo tan en serio.',
+        'Temporada de hogar: ganas de estar en casa, cocinar y mimarse. Cuiden el nido y la familia.',
+        'Temporada para brillar y celebrarse. Un halago a tiempo o una salida especial suman muchísimo.',
+        'Temporada de ordenar: rutinas, casa y salud. El amor se demuestra resolviendo cosas juntos.',
+        'Temporada de pareja y armonía: citas lindas, acuerdos y estética. Ideal para limar asperezas.',
+        'Temporada intensa: emociones profundas, deseo y verdades. Buen momento para las charlas que venían postergando.',
+        'Temporada de planes, risas y ganas de salir de la rutina. Buen momento para organizar una escapada o probar algo nuevo juntos.',
+        'Temporada de metas: proyectos, plata y futuro. Hablen de lo que quieren construir como pareja.',
+        'Temporada de libertad y amistad: cada uno necesita su espacio. Respetarlo los acerca.',
+        'Temporada sensible y romántica: música, películas y ternura. Escuchen más con el corazón que con la cabeza.'
+      ],
+      moon: [
+        'Hoy las emociones arrancan rápido: entusiasmo y también mecha corta. Mejor hacer algo activo juntos que quedarse discutiendo.',
+        'Hoy se busca calma y contacto: abrazos, comida rica y nada de apuro. Ideal para un plan tranqui en casa.',
+        'Hoy el ánimo pide charla y variedad. Mándense mensajes, cuéntense cosas, salgan aunque sea un rato.',
+        'Hoy todo se siente más: día de mimos, recuerdos y cuidarse. Un gesto tierno llega directo al corazón.',
+        'Hoy cada uno necesita sentirse especial. Un elogio sincero o una sorpresa chiquita cambian el día.',
+        'Hoy el cariño se muestra con hechos. Ayudar con algo concreto vale más que un "te quiero".',
+        'Hoy se busca armonía: evitar peleas, hacer algo lindo juntos y cuidar las formas.',
+        'Hoy las emociones van a fondo: deseo, profundidad y algún celo. Día ideal para la intimidad y para hablar con la verdad.',
+        'Hoy hay ganas de reírse y salir de lo de siempre. Propongan algo espontáneo.',
+        'Hoy las emociones se guardan un poco y pesan las obligaciones. Un mensaje de apoyo vale mucho.',
+        'Hoy cada uno necesita su espacio y sus cosas. Den libertad sin tomárselo como algo personal.',
+        'Hoy el ánimo está sensible y soñador. Música, abrazos y nada de discusiones duras.'
+      ],
+      mercury: [
+        'Las charlas vienen directas y rápidas: se dice todo sin filtro. Piensen dos segundos antes de responder.',
+        'Las charlas van lentas pero firmes y cuesta cambiar de opinión. Paciencia para escucharse.',
+        'Mercurio está en su salsa: mensajes, ideas y charlas infinitas. Gran momento para planear cosas juntos.',
+        'Se habla desde la emoción y un tono duro duele más de lo normal. Hablen con cariño.',
+        'Las charlas tienen drama y humor. Escuchen con atención y valoren lo que el otro cuenta.',
+        'Mente práctica y detallista: ideal para organizar la casa o la agenda. Cuidado con sonar críticos.',
+        'Charlas diplomáticas: buen momento para negociar y ponerse de acuerdo.',
+        'Las charlas van a fondo: preguntas, secretos y verdades. Ideal para hablar de lo que importa, sin ironías.',
+        'Charlas sinceras y con humor, a veces demasiado sinceras. Digan las cosas con cariño.',
+        'Charlas serias y concretas: planes, plata y metas. Buen momento para decidir cosas juntos.',
+        'Ideas nuevas y charlas fuera de lo común. Abran la cabeza a propuestas distintas.',
+        'Se entiende más con la intuición que con las palabras. Ojo con los malentendidos: aclaren todo.'
+      ],
+      venus: [
+        'El amor viene con impulso y pasión: conquistas, sorpresas y algo de fuego. Tomen la iniciativa.',
+        'El amor se vive con los sentidos: caricias, perfumes y buena comida. Disfruten sin apuro.',
+        'El amor se juega en la charla y el coqueteo. Mensajes divertidos y planes variados encienden.',
+        'El amor busca refugio: mimos, casa y ternura. Cuidarse es la forma de quererse.',
+        'El amor quiere gestos grandes: halagos, regalos y mostrarse orgullosos del otro.',
+        'El amor está en los detalles: ayudar, acordarse de lo que le gusta al otro, resolver.',
+        'El romance clásico está de moda. Una cita linda, con detalles, suma muchísimo.',
+        'El amor se vuelve intenso y magnético: mucha química y también celos. Confianza ante todo.',
+        'El amor pide aventura y risas: viajes, salidas y libertad. La rutina apaga.',
+        'El amor se demuestra con compromiso y hechos. Buen momento para planes a futuro.',
+        'El amor necesita amistad y espacio. Sorprendan con algo distinto y sin presión.',
+        'El amor se vuelve de película: ternura, entrega y romanticismo. Momento de gestos poéticos.'
+      ],
+      mars: [
+        'Energía a full: ganas de hacer, competir y apasionarse. Canalícenla en el deporte o en la cama, no en peleas.',
+        'Energía constante y sensual: el deseo va lento pero firme. Ojo con la terquedad en las discusiones.',
+        'Energía mental: muchas cosas a la vez y un deseo que empieza por la charla. Cuidado con dispersarse.',
+        'Energía emocional: se reacciona con el corazón. En las peleas aparecen indirectas; mejor decirlo de frente.',
+        'Energía orgullosa y apasionada: ganas de lucirse. Admírense y eviten la competencia de egos.',
+        'Energía para ordenar y resolver. Ojo con las críticas: se sienten más filosas.',
+        'Energía que busca equilibrio: cuesta decidir y se evita el choque. La seducción se pone elegante.',
+        'Energía intensa y magnética: deseo profundo y nada de medias tintas. En las peleas, cuidado con el rencor.',
+        'Energía aventurera: ganas de moverse, viajar y probar cosas nuevas. Hagan planes activos juntos.',
+        'Energía enfocada y resistente: se trabaja mucho. Busquen momentos para soltar.',
+        'Energía rebelde e inventiva: ganas de libertad y de probar cosas distintas, también en la intimidad.',
+        'Energía suave y difusa: más ganas de soñar que de hacer. El deseo se enciende con ternura.'
+      ]
+    };
+
+    // Ficha de un planeta: qué trae + cómo le pega a cada uno + ver más
+    function planetNowCard(k) {
       const sky = getDay().sky;
-      box.innerHTML = ['sun', 'moon', 'mercury', 'venus', 'mars'].map(k => {
-        const i = signIdx(sky[k]), z = ZODIAC[i], retro = retroOf(k);
-        const e1 = effectOn('p1', k, sky[k]), e2 = effectOn('p2', k, sky[k]);
-        const q = `Hoy (${todayAR()}) ${TK_NAME[k]} está en ${z.name}${retro ? ' y retrógrado' : ''}. Somos pareja. ${chartSummary('p1')}. ${chartSummary('p2')}. ¿Cómo nos influye ${TK_NAME[k]} en ${z.name} a cada uno y a la relación? Dame consejos concretos.`;
-        return `<div class="combo" style="--pc:${PL[k].color}">
-          <p class="text-sm font-semibold text-white flex items-center gap-2">
-            <span class="combo-ic">${PL[k].sym}</span> ${PL[k].name} en ${z.sym} ${z.name}
-            ${retro ? '<span class="text-[10px] bg-amber-400/20 text-amber-200 px-1.5 py-0.5 rounded-full">℞ retrógrado</span>' : ''}
-            <span class="ml-auto text-[10px] text-slate-400 font-normal">${Math.floor(norm360(sky[k]) % 30)}°</span>
-          </p>
-          <p class="text-xs text-slate-300 mt-1">${SKY_AREA_LONG[k]} ${SIGN_FLAVOR[i]}.${retro ? ' Al estar retrógrado, conviene revisar antes que avanzar.' : ''}</p>
-          <p class="text-xs text-slate-200 mt-1.5"><b style="color:#FB7185">${esc(state.p1.name)}:</b> ${e1}</p>
-          <p class="text-xs text-slate-200 mt-1"><b style="color:#E879F9">${esc(state.p2.name)}:</b> ${e2}</p>
-          ${moreBox('now-' + k, `<p><b class="text-white">Cuánto dura:</b> ${SIGN_STAY[k]}.</p><p><b class="text-white">Qué mueve:</b> ${TRANSIT_ACT[k]}.</p>${aiButton(q)}`)}
-        </div>`;
-      }).join('');
+      const i = signIdx(sky[k]), z = ZODIAC[i], retro = retroOf(k);
+      const q = `Hoy (${todayAR()}) ${TK_NAME[k]} está en ${z.name}${retro ? ' y retrógrado' : ''}. Somos pareja. ${chartSummary('p1')}. ${chartSummary('p2')}. ¿Cómo nos influye ${TK_NAME[k]} en ${z.name} a cada uno y a la relación? Dame consejos concretos.`;
+      return `<div class="combo" style="--pc:${PL[k].color}">
+        <p class="text-sm font-semibold text-white flex items-center gap-2">
+          <span class="combo-ic">${PL[k].sym}</span> ${PL[k].name} en ${z.sym} ${z.name}
+          ${retro ? '<span class="text-[10px] bg-amber-400/20 text-amber-200 px-1.5 py-0.5 rounded-full">℞ retrógrado</span>' : ''}
+          <span class="ml-auto text-[10px] text-slate-400 font-normal">${Math.floor(norm360(sky[k]) % 30)}°</span>
+        </p>
+        <p class="text-xs text-slate-200 mt-1 leading-relaxed">${SKY_TEXT[k][i]}${retro ? ' Al estar retrógrado, conviene revisar antes que avanzar.' : ''}</p>
+        <p class="text-xs text-slate-200 mt-1.5"><b style="color:#FB7185">${esc(state.p1.name)}:</b> ${effectOn('p1', k, sky[k])}</p>
+        <p class="text-xs text-slate-200 mt-1"><b style="color:#E879F9">${esc(state.p2.name)}:</b> ${effectOn('p2', k, sky[k])}</p>
+        ${moreBox('now-' + k, `<p><b class="text-white">Cuánto dura:</b> ${SIGN_STAY[k]}.</p><p><b class="text-white">Qué mueve:</b> ${TRANSIT_ACT[k]}.</p>${aiButton(q)}`)}
+      </div>`;
     }
 
 
@@ -1940,6 +2063,203 @@
       FX.sonar('click');
     }
 
+
+    // ===== MI DÍA: agenda de cada uno (hoy y mañana) =====
+    let agendaView = 'hoy';
+    function dayPlus(n) {
+      const [y, m, d] = todayAR().split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+    }
+    function agendaItems(p, date) {
+      return Object.entries(state.agenda || {}).filter(([, a]) => a && a.who === p && a.date === date)
+        .map(([id, a]) => ({ ...a, id })).sort((x, y) => (x.time || '99') .localeCompare(y.time || '99') || x.t - y.t);
+    }
+    function setAgendaView(v) { agendaView = v; FX.sonar('click'); renderAgenda(); }
+    function renderAgenda() {
+      const box = document.getElementById('agenda-cols');
+      if (!box) return;
+      const date = agendaView === 'hoy' ? todayAR() : dayPlus(1);
+      document.getElementById('ag-hoy').className = 'ag-tab' + (agendaView === 'hoy' ? ' on' : '');
+      document.getElementById('ag-man').className = 'ag-tab' + (agendaView === 'man' ? ' on' : '');
+      box.innerHTML = ['p1', 'p2'].map(p => {
+        const list = agendaItems(p, date), mine = p === state.activeUser;
+        return `<div class="rounded-xl bg-black/25 border border-white/10 p-2.5 min-w-0">
+          <p class="text-xs font-semibold mb-1.5" style="color:${p === 'p1' ? '#FB7185' : '#E879F9'}"><i class="ti ti-user"></i> ${esc(state[p].name || '')}${mine ? ' (vos)' : ''}</p>
+          ${list.length ? list.map(a => `
+            <div class="flex items-start gap-2 py-1 border-b border-white/5 last:border-0">
+              <span class="text-xs text-slate-400 w-11 shrink-0 pt-0.5">${a.time || '—'}</span>
+              <span class="text-sm flex-1 min-w-0 break-words ${a.done ? 'line-through text-slate-500' : 'text-slate-100'}">${esc(a.text)}</span>
+              ${mine ? `<button onclick="toggleAgenda('${a.id}')" class="text-xs ${a.done ? 'text-emerald-300' : 'text-slate-500'}" aria-label="Hecha"><i class="ti ti-check"></i></button>
+                <button onclick="deleteAgenda('${a.id}')" class="text-xs text-slate-500 hover:text-rose-300" aria-label="Borrar"><i class="ti ti-x"></i></button>` : ''}
+            </div>`).join('') : `<p class="text-xs text-slate-500 py-1">${mine ? 'Anotá qué tenés que hacer' : 'Todavía no anotó nada'}</p>`}
+        </div>`;
+      }).join('');
+      document.getElementById('agenda-hint').textContent = agendaView === 'hoy' ? 'Lo que tienen que hacer hoy' : 'Dejen organizado mañana: a las 00:00 pasa solo a Hoy';
+    }
+    function addAgenda() {
+      const t = document.getElementById('agenda-time'), x = document.getElementById('agenda-text');
+      const text = x.value.trim();
+      if (!text) { FX.cartel('Escribí la actividad'); return; }
+      const date = agendaView === 'hoy' ? todayAR() : dayPlus(1);
+      state.agenda = state.agenda || {};
+      const id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      state.agenda[id] = { who: state.activeUser, text: text.slice(0, 120), time: t.value || '', date, done: false, t: Date.now() };
+      x.value = ''; t.value = '';
+      saveState();
+      notifyPartner(`🗓️ ${state[state.activeUser].name} agregó a ${agendaView === 'hoy' ? 'su día' : 'mañana'}`, `${state.agenda[id].time ? state.agenda[id].time + ' · ' : ''}${text}`);
+      renderAgenda();
+      FX.brillos('🗓️');
+      FX.sonar('ok');
+    }
+    function toggleAgenda(id) {
+      const a = (state.agenda || {})[id];
+      if (!a || a.who !== state.activeUser) return;
+      a.done = !a.done;
+      saveState(); renderAgenda();
+      if (a.done) { FX.brillos('✅'); FX.sonar('click'); }
+    }
+    function deleteAgenda(id) {
+      const a = (state.agenda || {})[id];
+      if (!a || a.who !== state.activeUser) return;
+      delete state.agenda[id];
+      saveState(); renderAgenda();
+    }
+
+    // ===== INGREDIENTE ESTRELLA DEL DÍA =====
+    const CAT_COLOR = { 'Proteína': '#F87171', 'Verdura': '#34D399', 'Hidrato': '#FBBF24', 'Cereal': '#FBBF24', 'Legumbre': '#FB923C', 'Fruta': '#F472B6', 'Lácteo': '#60A5FA', 'Grasa buena': '#A3E635', 'Antojo saludable': '#C084FC' };
+    const INGREDIENTS = [
+      ['Pollo', '🍗', 'Proteína', 'Es la carne más consumida del mundo: se comen más de 70 mil millones de pollos por año.', 'Proteína de alta calidad, vitaminas B3 y B6 y poca grasa (sin piel).', 'Mantener los músculos y tener energía pareja durante el día.'],
+      ['Carne picada', '🥩', 'Proteína', 'La carne picada ya se comía en la antigua Roma, mucho antes de la hamburguesa.', 'Hierro, zinc, vitamina B12 y proteína.', 'Prevenir el cansancio y la anemia; ideal en días de mucho desgaste.'],
+      ['Cerdo', '🐖', 'Proteína', 'El solomillo de cerdo tiene casi tan poca grasa como la pechuga de pollo.', 'Proteína, vitamina B1, zinc y selenio.', 'Convertir la comida en energía y cuidar el sistema nervioso.'],
+      ['Atún', '🐟', 'Proteína', 'Un atún rojo puede nadar a más de 70 km/h.', 'Omega 3, proteína y vitamina D.', 'El corazón, la concentración y el buen humor.'],
+      ['Huevo', '🥚', 'Proteína', 'El color de la cáscara depende de la raza de la gallina, no de lo nutritivo que sea.', 'Proteína completa, colina, vitamina B12 y luteína.', 'La memoria, la vista y dar saciedad por más tiempo.'],
+      ['Berenjena', '🍆', 'Verdura', 'Botánicamente es una fruta y es pariente del tomate y de la papa.', 'Fibra, antioxidantes (sobre todo en la cáscara violeta) y pocas calorías.', 'La digestión y cuidar el corazón.'],
+      ['Zapallito', '🥒', 'Verdura', 'Su flor también se come: rellena y frita es un manjar en Italia.', 'Agua, potasio, vitamina C y muy pocas calorías.', 'Hidratar y comer liviano a la noche.'],
+      ['Zapallo', '🎃', 'Verdura', 'Es americano: los pueblos originarios lo cultivaban hace más de 8.000 años.', 'Betacaroteno (vitamina A), fibra y potasio.', 'La piel, la vista y las defensas.'],
+      ['Espinaca', '🥬', 'Verdura', 'Popeye la hizo famosa por un error: se creía que tenía diez veces más hierro del que tiene.', 'Hierro, ácido fólico, magnesio y vitamina K.', 'Los músculos, los huesos y bajar el cansancio.'],
+      ['Brócoli', '🥦', 'Verdura', 'Lo que comemos son flores que todavía no se abrieron.', 'Vitamina C (más que una naranja), fibra y sulforafano.', 'Las defensas y la digestión.'],
+      ['Zanahoria', '🥕', 'Verdura', 'Las primeras zanahorias eran violetas; las naranjas aparecieron en Holanda.', 'Betacaroteno, fibra y potasio.', 'La vista y la piel.'],
+      ['Tomate', '🍅', 'Verdura', 'Llegó a Europa desde América y al principio se creía venenoso.', 'Licopeno, vitamina C y mucha agua.', 'Cuidar el corazón y proteger la piel del sol.'],
+      ['Morrón', '🫑', 'Verdura', 'El morrón rojo es el verde ya maduro y tiene casi el doble de vitamina C.', 'Vitamina C, vitamina A y antioxidantes.', 'Las defensas y absorber mejor el hierro.'],
+      ['Cebolla', '🧅', 'Verdura', 'Hace llorar por un gas que libera al cortarla; enfriarla antes ayuda.', 'Prebióticos, quercetina y vitamina C.', 'La flora intestinal y las defensas.'],
+      ['Champiñones', '🍄', 'Verdura', 'No son vegetales: los hongos son más parientes de los animales que de las plantas.', 'Vitaminas B, selenio, potasio y muy pocas calorías.', 'Dar sabor sin grasa y cuidar las defensas.'],
+      ['Papa', '🥔', 'Hidrato', 'Fue el primer vegetal cultivado en el espacio, en 1995.', 'Hidratos, potasio y vitamina C (sobre todo con cáscara).', 'Recargar energía y cuidar la presión arterial.'],
+      ['Batata', '🍠', 'Hidrato', 'No es pariente de la papa: es de la familia de las campanillas.', 'Hidratos de absorción lenta, fibra y vitamina A.', 'Una energía que dura y la vista.'],
+      ['Arroz', '🍚', 'Cereal', 'Alimenta a más de la mitad de la población del mundo.', 'Hidratos y algo de proteína; el integral suma fibra y magnesio.', 'Energía para el día y una digestión liviana.'],
+      ['Fideos', '🍝', 'Cereal', 'En Italia existen más de 350 formas de pasta.', 'Hidratos, algo de proteína y vitaminas B.', 'Recuperar energía después de un día largo o de entrenar.'],
+      ['Lentejas', '🫘', 'Legumbre', 'En Italia se comen en Año Nuevo porque dicen que traen plata.', 'Proteína vegetal, hierro, fibra y ácido fólico.', 'La saciedad, el tránsito intestinal y la energía.'],
+      ['Garbanzos', '🫘', 'Legumbre', 'Con ellos se hace el hummus, una receta de hace más de 800 años.', 'Proteína vegetal, fibra, hierro y magnesio.', 'Mantener estable el azúcar en sangre.'],
+      ['Porotos', '🫘', 'Legumbre', 'Son protagonistas del locro, que se come en Argentina desde antes de la independencia.', 'Proteína vegetal, fibra y potasio.', 'La digestión y el corazón.'],
+      ['Queso', '🧀', 'Lácteo', 'Hay más de 2.000 variedades de queso en el mundo.', 'Calcio, proteína y vitamina B12.', 'Los huesos y los dientes.'],
+      ['Yogur natural', '🥛', 'Lácteo', 'Es leche fermentada por bacterias buenas que siguen vivas cuando lo comemos.', 'Probióticos, calcio y proteína.', 'La flora intestinal y la digestión.'],
+      ['Ricota', '🧀', 'Lácteo', 'Su nombre significa "recocida" en italiano.', 'Proteína, calcio y poca grasa.', 'Comidas livianas que igual llenan.'],
+      ['Crema', '🥛', 'Lácteo', 'La crema chantilly se inventó en un castillo francés en el siglo XVII.', 'Grasas y vitamina A.', 'Dar cremosidad a salsas y postres; mejor en poca cantidad.'],
+      ['Palta', '🥑', 'Grasa buena', 'No madura en el árbol: empieza a ablandarse recién cuando se corta.', 'Grasas saludables, potasio y vitamina E.', 'El corazón y la piel.'],
+      ['Nueces', '🌰', 'Grasa buena', 'Su forma parecida a un cerebro no es casualidad: son de lo mejor para él.', 'Omega 3 vegetal, magnesio y antioxidantes.', 'La memoria y el colesterol.'],
+      ['Avena', '🥣', 'Cereal', 'En Escocia se come hace siglos como porridge en el desayuno.', 'Fibra soluble, hidratos lentos y hierro.', 'Bajar el colesterol y dar saciedad.'],
+      ['Salmón', '🐟', 'Proteína', 'Nace en un río, vive en el mar y vuelve al mismo río para reproducirse.', 'Omega 3, proteína y vitamina D.', 'El corazón, el cerebro y el ánimo.'],
+      ['Merluza', '🐟', 'Proteína', 'Es el pescado más consumido en Argentina.', 'Proteína liviana, fósforo y yodo.', 'Comer liviano y cuidar la tiroides.'],
+      ['Choclo', '🌽', 'Cereal', 'Cada choclo tiene siempre un número par de hileras.', 'Hidratos, fibra y luteína.', 'La energía y la vista.'],
+      ['Banana', '🍌', 'Fruta', 'Botánicamente es una baya, y es apenas radiactiva por su potasio (no pasa nada).', 'Potasio, hidratos y vitamina B6.', 'Evitar calambres y dar energía rápida.'],
+      ['Manzana', '🍎', 'Fruta', 'Flota en el agua porque una cuarta parte es aire.', 'Fibra (pectina), vitamina C y antioxidantes.', 'La digestión y calmar el antojo de dulce.'],
+      ['Limón', '🍋', 'Fruta', 'Los marineros lo llevaban en los barcos para no enfermarse de escorbuto.', 'Vitamina C y ácido cítrico.', 'Absorber mejor el hierro de las comidas y las defensas.'],
+      ['Ajo', '🧄', 'Verdura', 'Los obreros de las pirámides de Egipto lo comían para tener fuerza.', 'Alicina, antioxidantes y vitaminas B.', 'Las defensas y la circulación.'],
+      ['Quinoa', '🌾', 'Cereal', 'Los incas la llamaban "el grano madre".', 'Proteína completa, fibra, hierro y magnesio.', 'Reemplazar el arroz sumando más proteína.'],
+      ['Repollo', '🥬', 'Verdura', 'El chucrut, que es repollo fermentado, alimentó a los marineros en viajes larguísimos.', 'Vitamina C, vitamina K y fibra.', 'La digestión y las defensas.'],
+      ['Lechuga', '🥗', 'Verdura', 'Los antiguos egipcios la consideraban afrodisíaca.', 'Agua, fibra, vitamina K y folatos.', 'Hidratar y sumar volumen con pocas calorías.'],
+      ['Arvejas', '🟢', 'Legumbre', 'Mendel descubrió las leyes de la herencia estudiando arvejas.', 'Proteína vegetal, fibra y vitamina C.', 'La saciedad y el tránsito intestinal.'],
+      ['Chocolate amargo', '🍫', 'Antojo saludable', 'Los aztecas usaban las semillas de cacao como moneda.', 'Magnesio, hierro y antioxidantes (desde 70% de cacao).', 'El ánimo y el antojo de dulce, con moderación.']
+    ];
+    const ingOf = day => INGREDIENTS[((Math.floor(Date.parse(day + 'T12:00:00Z') / 86400000)) * 7 + 2) % INGREDIENTS.length];
+
+    function foodMsgs() {
+      return Object.entries(state.foodChat || {}).filter(([, m]) => m && m.text).map(([id, m]) => ({ ...m, id })).sort((a, b) => a.t - b.t);
+    }
+    function renderFood() {
+      const box = document.getElementById('food-box');
+      if (!box) return;
+      const fi0 = document.getElementById('food-input');
+      const draft = fi0 ? fi0.value : '', hadFocus = fi0 && document.activeElement === fi0;
+      const [name, emo, cat, dato, sirve, ayuda] = ingOf(todayAR());
+      const me = state.activeUser, chosen = state.foodChosen && state.foodChosen.day === todayAR() ? state.foodChosen : null;
+      const fy = state.foodYesterday;
+      const yLine = fy && fy.text
+        ? `<p class="text-xs text-slate-400"><i class="ti ti-history"></i> Ayer comieron: <b class="text-slate-200">${esc(fy.text)}</b>${fy.ing ? ` <span class="text-slate-500">(${esc(fy.ing)})</span>` : ''} <button onclick="editYesterdayFood()" class="underline text-slate-500 ml-1">cambiar</button></p>`
+        : `<button onclick="editYesterdayFood()" class="text-xs text-slate-400 underline"><i class="ti ti-history"></i> Anotar qué comieron ayer, para no repetir</button>`;
+      box.innerHTML = `
+        ${yLine}
+        <div class="flex items-center gap-3 mt-2">
+          <span class="text-5xl leading-none">${emo}</span>
+          <div class="min-w-0">
+            <p class="text-xl font-medium text-white leading-tight">${name}</p>
+            <span class="inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-full" style="color:${CAT_COLOR[cat]};background:${CAT_COLOR[cat]}22;border:1px solid ${CAT_COLOR[cat]}55">${cat}</span>
+          </div>
+        </div>
+        <div class="space-y-1.5 mt-2 text-sm leading-relaxed">
+          <p><b class="text-emerald-300">💡 Dato curioso:</b> <span class="text-slate-200">${dato}</span></p>
+          <p><b class="text-emerald-300">🧪 Qué aporta:</b> <span class="text-slate-200">${sirve}</span></p>
+          <p><b class="text-emerald-300">💪 En qué ayuda:</b> <span class="text-slate-200">${ayuda}</span></p>
+        </div>
+        ${chosen ? `<div class="mt-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 p-2.5 text-sm text-emerald-100"><i class="ti ti-check"></i> Hoy comen: <b>${esc(chosen.text)}</b> <span class="text-xs text-emerald-300/80">(idea de ${esc(state[chosen.by] ? state[chosen.by].name : '')})</span></div>` : ''}
+        <div class="mt-3 border-t border-white/10 pt-2.5">
+          <p class="text-xs text-slate-300 mb-1.5"><i class="ti ti-chef-hat"></i> ¿Qué cocinamos con ${name.toLowerCase()}? ${chosen ? '' : '<span class="text-emerald-300">Si el otro elige tu idea, ganás +30 pts</span>'}</p>
+          <div id="food-chat" class="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+            ${foodMsgs().map(m => {
+              const mine = m.from === me, isChosen = chosen && chosen.id === m.id;
+              return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[85%] rounded-2xl px-3 py-1.5 text-sm ${isChosen ? 'bg-emerald-500/80 text-white' : mine ? 'bg-rose-500/80 text-white rounded-br-md' : 'bg-white/10 text-slate-100 rounded-bl-md'}">
+                  ${mine ? '' : `<p class="text-[10px] text-pink-300 font-semibold">${esc(state[m.from] ? state[m.from].name : '')}</p>`}
+                  <p class="leading-snug break-words">${esc(m.text)}</p>
+                  ${!mine && !chosen ? `<button onclick="chooseFood('${m.id}')" class="mt-1 text-[11px] font-semibold bg-emerald-500 text-white px-2 py-0.5 rounded-full"><i class="ti ti-check"></i> ¡Va esta!</button>` : ''}
+                  ${isChosen ? '<p class="text-[10px] mt-0.5">✅ Elegida</p>' : ''}
+                </div></div>`;
+            }).join('') || '<p class="text-xs text-slate-500 text-center py-1">Propongan qué cocinar con este ingrediente</p>'}
+          </div>
+          <div class="flex gap-2 mt-2">
+            <input id="food-input" maxlength="140" class="flex-1 min-w-0 bg-midnight/90 border border-emerald-400/30 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" placeholder="Ej. ${name === 'Berenjena' ? 'berenjenas rellenas con carne' : name.toLowerCase() + ' al horno con papas'}" onkeydown="if(event.key==='Enter')sendFood()" />
+            <button onclick="sendFood()" class="bg-emerald-500 text-white px-3 rounded-xl"><i class="ti ti-send"></i></button>
+          </div>
+        </div>`;
+      const fc = document.getElementById('food-chat'); if (fc) fc.scrollTop = fc.scrollHeight;
+      const fi = document.getElementById('food-input');
+      if (fi && draft) fi.value = draft;
+      if (fi && hadFocus) fi.focus();
+    }
+    function sendFood() {
+      const inp = document.getElementById('food-input');
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) return;
+      state.foodChat = state.foodChat || {};
+      const id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      state.foodChat[id] = { from: state.activeUser, text: txt.slice(0, 140), t: Date.now() };
+      saveState();
+      notifyPartner(`🍳 ${state[state.activeUser].name} propuso para comer`, txt);
+      renderFood();
+      FX.emoji('🍳'); FX.sonar('click');
+    }
+    function chooseFood(id) {
+      const m = (state.foodChat || {})[id];
+      if (!m || m.from === state.activeUser) return;
+      if (state.foodChosen && state.foodChosen.day === todayAR()) return;
+      state.foodChosen = { id, text: m.text, by: m.from, day: todayAR(), ing: ingOf(todayAR())[0] };
+      state[m.from].score = (state[m.from].score || 0) + 30;
+      saveState();
+      renderScoreboard();
+      notifyPartner(`✅ ${state[state.activeUser].name} eligió tu idea: +30 pts`, m.text, m.from);
+      renderFood();
+      FX.confeti(['#34D399', '#A7F3D0', '#FBBF24', '#FFFFFF']);
+      FX.emoji('🍽️'); FX.sonar('tada');
+      FX.cartel(`+30 pts para ${state[m.from].name} 🍽️`);
+      FX.pop(document.getElementById(`${m.from}-score`));
+    }
+    function editYesterdayFood() {
+      const cur = state.foodYesterday && state.foodYesterday.text || '';
+      const v = prompt('¿Qué comieron ayer?', cur);
+      if (v === null) return;
+      state.foodYesterday = { text: v.trim().slice(0, 120), ing: '', day: dayPlus(-1) };
+      saveState(); renderFood();
+    }
+
     // ===== PESTAÑA HOY: EL CIELO DE HOY =====
     let dayCache = null;
     function getDay() {
@@ -1979,8 +2299,10 @@
     function skyChip(k) {
       const sky = getDay().sky;
       const i = signIdx(sky[k]);
-      const extra = k === 'mercury' && sky.mercuryRetro ? ' Está retrógrado: paciencia con los malentendidos.' : '';
-      document.getElementById('sky-chip-info').innerHTML = `<i class="ti ${PL[k].icon}" style="color:${PL[k].color}"></i> ${PL[k].name} hoy en ${ZODIAC[i].name} (${Math.floor(norm360(sky[k]) % 30)}°): ${SKY_AREA[k]} viene en modo <b>${SIGN_KEY[i]}</b>.${extra}`;
+      const info = document.getElementById('sky-chip-info');
+      if (info.dataset.k === k) { info.dataset.k = ''; info.innerHTML = 'Tocá un planeta para ver qué trae hoy.'; return; }
+      info.dataset.k = k;
+      info.innerHTML = planetNowCard(k);
       FX.sonar('click');
       FX.brillos('✦');
     }
@@ -2291,6 +2613,13 @@
       state.dayCustom = '';
       state.customList = {};
       state.activity = {};
+      // agenda: se borra lo de días pasados; lo anotado para "mañana" pasa solo a hoy
+      state.agenda = Object.fromEntries(Object.entries(state.agenda || {}).filter(([, a]) => a && a.date >= today));
+      // comida: lo elegido ayer queda como "ayer comieron"
+      if (state.foodChosen && state.foodChosen.text) state.foodYesterday = { text: state.foodChosen.text, ing: state.foodChosen.ing || '', day: state.foodChosen.day };
+      else if (!(state.foodYesterday && state.foodYesterday.day === state.day)) state.foodYesterday = null;
+      state.foodChosen = null;
+      state.foodChat = {};
       state.challengeChats = {};
       state.challengeEdits = {};
       state.day = today;
@@ -2572,7 +2901,9 @@
         nivel3: 'Nivel 3: Íntimas y Sin Filtro'
       };
       document.getElementById('deck-badge').textContent = titles[state.deck];
-      document.getElementById('question-text').textContent = QUESTIONS[state.deck][state.qIdx];
+      const qKey = `${state.deck}_${state.qIdx}`;
+      const edited = (state.questionEdits || {})[qKey];
+      document.getElementById('question-text').innerHTML = esc(edited || QUESTIONS[state.deck][state.qIdx]) + (edited ? ' <span class="text-[11px] text-rose-300/70 align-middle">(editada)</span>' : '');
 
       const key = `${state.deck}_${state.qIdx}`;
       const ans = state.answers[key] || {};
@@ -2588,6 +2919,34 @@
       document.getElementById('ans-p2-text').textContent = !ans.p2
         ? 'Sin responder aún'
         : (bothAnswered || state.activeUser === 'p2' ? ans.p2 : '🔒 Respondido (contestá vos para revelar)');
+    }
+
+    function toggleQuestionEdit(on) {
+      document.getElementById('question-edit').classList.toggle('hidden', !on);
+      document.getElementById('question-text').classList.toggle('hidden', on);
+      if (on) {
+        const key = `${state.deck}_${state.qIdx}`;
+        const inp = document.getElementById('question-edit-input');
+        inp.value = (state.questionEdits || {})[key] || QUESTIONS[state.deck][state.qIdx];
+        inp.focus();
+      }
+    }
+    function saveQuestionEdit() {
+      const txt = document.getElementById('question-edit-input').value.trim();
+      if (!txt) return;
+      state.questionEdits = state.questionEdits || {};
+      state.questionEdits[`${state.deck}_${state.qIdx}`] = txt;
+      saveState();
+      toggleQuestionEdit(false);
+      renderQuestion();
+      FX.brillos('✏️');
+      FX.sonar('ok');
+    }
+    function resetQuestionEdit() {
+      if (state.questionEdits) delete state.questionEdits[`${state.deck}_${state.qIdx}`];
+      saveState();
+      toggleQuestionEdit(false);
+      renderQuestion();
     }
 
     // ===== DESAFÍOS: 2 recomendados por día + 1 propio, cada uno con su chat =====
@@ -3142,6 +3501,8 @@
       document.getElementById('active-user-label').textContent = state.setupDone ? `Soy ${state[state.activeUser].name}` : 'Configurar';
       renderAstralMsg();
       renderAdvice();
+      renderAgenda();
+      renderFood();
       renderNotifyBox();
       renderSky();
       renderScoreboard();
