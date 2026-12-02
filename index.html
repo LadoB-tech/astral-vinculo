@@ -323,15 +323,6 @@
         <div id="sky-personal" class="space-y-2 mt-3"></div>
       </section>
 
-      <!-- INGREDIENTE ESTRELLA -->
-      <section class="card-food rounded-2xl p-4">
-        <div class="flex items-center justify-between">
-          <span class="card-label text-emerald-300"><i class="ti ti-salad"></i> Ingrediente estrella del día</span>
-          <span class="text-[10px] text-emerald-200/70"><i class="ti ti-clock"></i> cambia a las 00:00</span>
-        </div>
-        <div id="food-box" class="mt-1.5"></div>
-      </section>
-
       <!-- 2. CÁPSULA DIARIA -->
       <section class="card-sobre rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
@@ -368,6 +359,34 @@
           <button onclick="saveAdvice()" class="bg-gradient-to-r from-amber-400 to-orange-500 text-midnight font-semibold text-xs px-3.5 py-2 rounded-xl"><i class="ti ti-send"></i></button>
         </div>
         <div id="advice-mine" class="text-[11px] text-slate-400"></div>
+      </section>
+
+      <!-- FECHAS IMPORTANTES & SUGERENCIAS DE FESTEJO -->
+      <section class="card-fechas rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="title-av text-xl">Fechas y aniversarios</h2>
+            <p class="text-xs text-slate-400">Recordatorios con ideas para celebrar</p>
+          </div>
+          <i class="ti ti-calendar-heart text-2xl text-violet-300"></i>
+        </div>
+
+        <div id="dates-list" class="space-y-2.5"></div>
+
+        <div class="rounded-xl border border-violet-400/25 bg-black/20 p-3 space-y-2">
+          <p class="text-[11px] uppercase tracking-wider font-semibold text-violet-300"><i class="ti ti-plus"></i> Agregar fecha</p>
+          <div id="date-presets" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <input id="new-date-title" type="text" maxlength="60" placeholder="Nombre (ej. Nos conocimos)" class="w-full bg-midnight/90 border border-violet-400/25 rounded-xl px-3 py-2 text-sm text-white" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="new-date-val" type="date" class="bg-midnight/90 border border-violet-400/25 rounded-xl px-3 py-2 text-sm text-white" />
+            <select id="new-date-repeat" class="bg-midnight/90 border border-violet-400/25 rounded-xl px-3 py-2 text-sm text-white">
+              <option value="year">Cada año</option>
+              <option value="month">Cada mes</option>
+              <option value="once">Una sola vez</option>
+            </select>
+          </div>
+          <button onclick="addImportantDate()" class="w-full bg-violet-500/80 text-white text-sm font-semibold py-2 rounded-xl hover:bg-violet-500"><i class="ti ti-calendar-heart"></i> Guardar fecha</button>
+        </div>
       </section>
 
     </div>
@@ -430,6 +449,15 @@
     <!-- TAB 3: DESAFÍOS, TAREAS Y FECHAS -->
     <div id="tab-desafios" class="tab-grid hidden space-y-5">
 
+      <!-- INGREDIENTE ESTRELLA -->
+      <section class="card-food rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="card-label text-emerald-300"><i class="ti ti-salad"></i> Ingrediente estrella del día</span>
+          <span class="text-[10px] text-emerald-200/70"><i class="ti ti-clock"></i> cambia a las 00:00</span>
+        </div>
+        <div id="food-box" class="mt-1.5"></div>
+      </section>
+
       <!-- DESAFÍOS DE PAREJA -->
       <section class="card-fuego span-rows rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
@@ -461,33 +489,6 @@
         </div>
       </section>
 
-      <!-- FECHAS IMPORTANTES & SUGERENCIAS DE FESTEJO -->
-      <section class="card-fechas rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="title-av text-xl">Fechas y aniversarios</h2>
-            <p class="text-xs text-slate-400">Recordatorios con ideas para celebrar</p>
-          </div>
-          <i class="ti ti-calendar-heart text-2xl text-violet-300"></i>
-        </div>
-
-        <div id="dates-list" class="space-y-2.5"></div>
-
-        <div class="rounded-xl border border-violet-400/25 bg-black/20 p-3 space-y-2">
-          <p class="text-[11px] uppercase tracking-wider font-semibold text-violet-300"><i class="ti ti-plus"></i> Agregar fecha</p>
-          <div id="date-presets" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-          <input id="new-date-title" type="text" maxlength="60" placeholder="Nombre (ej. Nos conocimos)" class="w-full bg-midnight/90 border border-violet-400/25 rounded-xl px-3 py-2 text-sm text-white" />
-          <div class="grid grid-cols-2 gap-2">
-            <input id="new-date-val" type="date" class="bg-midnight/90 border border-violet-400/25 rounded-xl px-3 py-2 text-sm text-white" />
-            <select id="new-date-repeat" class="bg-midnight/90 border border-violet-400/25 rounded-xl px-3 py-2 text-sm text-white">
-              <option value="year">Cada año</option>
-              <option value="month">Cada mes</option>
-              <option value="once">Una sola vez</option>
-            </select>
-          </div>
-          <button onclick="addImportantDate()" class="w-full bg-violet-500/80 text-white text-sm font-semibold py-2 rounded-xl hover:bg-violet-500"><i class="ti ti-calendar-heart"></i> Guardar fecha</button>
-        </div>
-      </section>
     </div>
 
     <!-- TAB 4: SINASTRÍA & CARTA NATAL (ordenado de más a menos importante) -->
