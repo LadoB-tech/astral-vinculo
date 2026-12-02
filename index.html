@@ -819,6 +819,7 @@
       const changes = {};
       Object.keys(now).forEach(k => diffInto(k, lastSynced[k], now[k], changes));
       lastSynced = now;
+      persistBase();
       if (Object.keys(changes).length) {
         fbDb.ref(`parejas/${state.cloud.room}`).update(changes).catch(() => setSyncStatus('Sin conexión · se guarda en el celular'));
       }
@@ -837,7 +838,73 @@
       return true;
     }
 
+    // ===== Que nunca se pierda lo guardado en el celu antes de conectarse =====
+    // Se guarda una copia de lo último sincronizado; al conectar, lo que se cambió en el celu
+    // mientras tanto se combina con lo que viene de la nube en vez de pisarse.
+    let mergePending = new Set(), pushSoon = null;
+    function persistBase() {
+      try {
+        const b = {};
+        SHARED_KEYS.forEach(k => { if (lastSynced['data/' + k] !== undefined) b['data/' + k] = lastSynced['data/' + k]; });
+        localStorage.setItem('av_synced_base', JSON.stringify(b));
+      } catch (e) {}
+    }
+    function loadBase() {
+      try { return JSON.parse(localStorage.getItem('av_synced_base')) || {}; } catch (e) { return {}; }
+    }
+    function setPath(obj, path, v) {
+      const parts = path.split('/').filter(Boolean);
+      let o = obj;
+      for (let i = 0; i < parts.length - 1; i++) { if (!isObj(o[parts[i]])) o[parts[i]] = {}; o = o[parts[i]]; }
+      const last = parts[parts.length - 1];
+      if (v === null || v === undefined) delete o[last]; else o[last] = v;
+    }
+    function mergeLocal(key, remote, base) {
+      const local = state[key];
+      const empty = v => v == null || v === '' || (Array.isArray(v) && !v.length) || (isObj(v) && !Object.keys(v).length);
+      if (base !== undefined && JSON.stringify(local ?? null) === JSON.stringify(base ?? null)) return { val: remote, push: false };
+      if (empty(local)) return { val: remote, push: false };
+      if (empty(remote)) return { val: local, push: true };
+      if (Array.isArray(local) && Array.isArray(remote) && local.every(x => x && x.id != null)) {
+        const baseArr = Array.isArray(base) ? base : [];
+        const baseIds = new Set(baseArr.map(x => x && x.id));
+        const localIds = new Set(local.map(x => x.id));
+        const remoteIds = new Set(remote.map(x => x && x.id));
+        let out = remote.filter(x => !(x && baseIds.has(x.id) && !localIds.has(x.id)));
+        out = out.map(x => {
+          const l = x && local.find(y => y.id === x.id);
+          const b = x && baseArr.find(y => y && y.id === x.id);
+          return l && JSON.stringify(l) !== JSON.stringify(b) ? l : x;
+        });
+        local.forEach(x => { if (!remoteIds.has(x.id) && !baseIds.has(x.id)) out.unshift(x); });
+        return { val: out, push: JSON.stringify(out) !== JSON.stringify(remote) };
+      }
+      if (base === undefined) return { val: remote, push: false };
+      if (isObj(local) && isObj(remote) && isObj(base)) {
+        const ch = {};
+        diffInto('', base, local, ch);
+        const merged = clone(remote);
+        Object.entries(ch).forEach(([path, v]) => setPath(merged, path, v));
+        return { val: merged, push: true };
+      }
+      return { val: local, push: true };
+    }
+
     function applyRemote(prefix, key, val) {
+      if (prefix === 'data/' && mergePending.has(key)) {
+        mergePending.delete(key);
+        const base = loadBase()['data/' + key];
+        let remote = val;
+        if (remote !== null && remote !== undefined && ARRAY_KEYS.includes(key) && isObj(remote)) remote = Object.values(remote);
+        const m = mergeLocal(key, remote === undefined ? null : remote, base);
+        if (m.push && m.val !== null && m.val !== undefined) {
+          state[key] = m.val;
+          lastSynced[prefix + key] = clone(remote === undefined ? null : remote);
+          clearTimeout(pushSoon);
+          pushSoon = setTimeout(saveState, 400);
+          return;
+        }
+      }
       if (val === null || val === undefined) {
         if (ARRAY_KEYS.includes(key)) val = [];
         else if (['answers', 'history', 'challengeChats', 'challengeEdits', 'customList', 'activity'].includes(key)) val = {};
@@ -847,6 +914,8 @@
       if (ARRAY_KEYS.includes(key) && isObj(val)) val = Object.values(val);
       state[key] = val;
       lastSynced[prefix + key] = clone(val);
+      clearTimeout(window._baseSoon);
+      window._baseSoon = setTimeout(persistBase, 500);
     }
 
     function listenCouple() {
@@ -991,7 +1060,8 @@
       setSyncStatus('Conectando…');
       try {
         await initCloud();
-        lastSynced = {};
+        lastSynced = loadBase();
+        mergePending = new Set(SHARED_KEYS);
         listenCouple();
       } catch (e) {
         setSyncStatus('Sin conexión · se guarda en el celular');
