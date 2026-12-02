@@ -45,7 +45,11 @@ jobs:
                 await admin.messaging().send({
                   token: t.token,
                   data: { title, body: body || '', link: APP },
-                  webpush: { headers: { Urgency: 'high', TTL: '86400' } }
+                  webpush: {
+                    headers: { Urgency: 'high', TTL: '86400' },
+                    notification: { title, body: body || '', icon: APP + 'icon-192.png' },
+                    fcmOptions: { link: APP }
+                  }
                 });
                 sent++;
               } catch (e) {
@@ -61,6 +65,8 @@ jobs:
             const base = db.ref(`parejas/${code}/data`);
             const tokens = (await base.child('pushTokens').once('value')).val() || {};
             const queue = (await base.child('notifyQueue').once('value')).val() || {};
+            const tl = Object.values(tokens);
+            console.log(`pareja: celus p1=${tl.filter(t => t && t.who === 'p1').length} p2=${tl.filter(t => t && t.who === 'p2').length} (iPhone=${tl.filter(t => t && t.ios).length}) · avisos en cola=${Object.keys(queue).length}`);
             for (const [id, m] of Object.entries(queue)) {
               if (m && Date.now() - (m.t || 0) < 86400000) await send(base, tokens, m.to, m.title, m.body);
               await base.child('notifyQueue/' + id).remove();
