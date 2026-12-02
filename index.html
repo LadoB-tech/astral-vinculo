@@ -233,12 +233,15 @@
       </div>
       <div class="grid grid-cols-3 items-center gap-2 text-center my-2">
         <div class="bg-midnight/60 rounded-xl p-2.5 border border-rose-500/20">
-          <label id="p1-avatar-wrap" class="block mx-auto w-12 h-12 mb-1 rounded-full overflow-hidden border-2 border-rose-400/60 bg-navylight relative">
+          <div class="relative mx-auto w-[72px] h-[72px] lg:w-24 lg:h-24 mb-1.5" onclick="avatarTap('p1')">
+          <label id="p1-avatar-wrap" class="block w-full h-full rounded-full overflow-hidden border-2 border-rose-400/60 bg-navylight relative">
             <img id="p1-avatar" class="w-full h-full object-cover hidden" alt="" />
-            <span id="p1-avatar-initial" class="absolute inset-0 flex items-center justify-center text-lg font-bold text-rose-300"></span>
-            <span id="p1-avatar-edit" class="hidden absolute bottom-0 inset-x-0 bg-black/60 text-[8px] text-white leading-3">📷</span>
+            <span id="p1-avatar-initial" class="absolute inset-0 flex items-center justify-center text-2xl lg:text-3xl font-bold text-rose-300"></span>
+            <span id="p1-avatar-edit" class="hidden absolute bottom-0 inset-x-0 bg-black/60 text-[11px] text-white leading-4">📷</span>
             <input id="p1-avatar-input" type="file" accept="image/*" class="hidden" onchange="uploadAvatar(event)" disabled />
           </label>
+          <span id="p1-badge" class="hidden absolute -top-1 -right-1 min-w-[24px] h-6 px-1.5 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center border-2 border-midnight shadow-lg shadow-red-500/40"></span>
+          </div>
           <p id="p1-name-score" class="text-xs text-slate-300 font-medium truncate">Persona 1</p>
           <p id="p1-score" class="text-2xl font-bold text-rose-400 mt-0.5">0</p>
           <span class="text-[10px] text-slate-400">pts hoy</span>
@@ -248,12 +251,15 @@
           <p id="leader-badge" class="text-[10px] text-rose-200 mt-1.5 font-medium">Empate astral</p>
         </div>
         <div class="bg-midnight/60 rounded-xl p-2.5 border border-rose-500/20">
-          <label id="p2-avatar-wrap" class="block mx-auto w-12 h-12 mb-1 rounded-full overflow-hidden border-2 border-pink-400/60 bg-navylight relative">
+          <div class="relative mx-auto w-[72px] h-[72px] lg:w-24 lg:h-24 mb-1.5" onclick="avatarTap('p2')">
+          <label id="p2-avatar-wrap" class="block w-full h-full rounded-full overflow-hidden border-2 border-pink-400/60 bg-navylight relative">
             <img id="p2-avatar" class="w-full h-full object-cover hidden" alt="" />
-            <span id="p2-avatar-initial" class="absolute inset-0 flex items-center justify-center text-lg font-bold text-pink-300"></span>
-            <span id="p2-avatar-edit" class="hidden absolute bottom-0 inset-x-0 bg-black/60 text-[8px] text-white leading-3">📷</span>
+            <span id="p2-avatar-initial" class="absolute inset-0 flex items-center justify-center text-2xl lg:text-3xl font-bold text-pink-300"></span>
+            <span id="p2-avatar-edit" class="hidden absolute bottom-0 inset-x-0 bg-black/60 text-[11px] text-white leading-4">📷</span>
             <input id="p2-avatar-input" type="file" accept="image/*" class="hidden" onchange="uploadAvatar(event)" disabled />
           </label>
+          <span id="p2-badge" class="hidden absolute -top-1 -right-1 min-w-[24px] h-6 px-1.5 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center border-2 border-midnight shadow-lg shadow-red-500/40"></span>
+          </div>
           <p id="p2-name-score" class="text-xs text-slate-300 font-medium truncate">Persona 2</p>
           <p id="p2-score" class="text-2xl font-bold text-pink-400 mt-0.5">0</p>
           <span class="text-[10px] text-slate-400">pts hoy</span>
@@ -261,14 +267,16 @@
       </div>
       <div class="mt-2.5 bg-midnight/70 rounded-xl px-3 py-2 border border-rose-400/20 flex items-center justify-between gap-2">
         <div class="text-xs">
-          <span class="text-rose-400 font-semibold">Premio en juego: </span>
-          <span id="daily-reward-text" class="text-slate-200">Elegir la peli de hoy + 10 min de masajes</span>
+          <span class="text-rose-400 font-semibold"><i class="ti ti-gift"></i> Premio en juego: </span>
+          <span id="daily-reward-text" onclick="editReward()" class="text-slate-200 cursor-pointer underline decoration-dotted decoration-rose-400/50 underline-offset-2"></span>
         </div>
         <div class="flex items-center gap-3 shrink-0">
+          <button onclick="shuffleReward()" title="Otro premio" class="text-xs text-slate-300 hover:text-rose-300"><i class="ti ti-dice-5"></i> Otro</button>
           <button onclick="openModal('history-modal')" title="Historial de días" class="text-xs text-slate-300 hover:text-rose-300"><i class="ti ti-history"></i> Historial</button>
           <button onclick="resetDailyPoints()" title="Reiniciar puntos del día" class="text-xs text-slate-400 hover:text-rose-300"><i class="ti ti-refresh"></i></button>
         </div>
       </div>
+      <div id="winner-yesterday" class="hidden mt-2.5 rounded-xl px-3 py-2 bg-amber-400/10 border border-amber-300/30 text-xs text-amber-100 flex items-start gap-2"></div>
     </section>
 
     <!-- TAB 1: HOY (ordenado de más a menos importante) -->
@@ -454,6 +462,15 @@
         <p id="astral-basis" class="text-[11px] text-cyan-200/75 mt-2 leading-relaxed"></p>
       </section>
 
+      <!-- LOS ASTROS AHORA -->
+      <section class="card-cielo stars rounded-2xl p-4 space-y-2.5">
+        <div>
+          <span class="card-label text-slate-200"><i class="ti ti-planet"></i> Los astros ahora</span>
+          <p class="text-xs text-slate-400 mt-0.5">Dónde está cada planeta hoy y cómo les pega a cada uno</p>
+        </div>
+        <div id="sky-now-list" class="space-y-2.5"></div>
+      </section>
+
       <!-- 2. QUÍMICA -->
       <section class="card-quimica rounded-2xl p-4 space-y-2">
         <div class="flex items-center justify-between">
@@ -573,6 +590,17 @@
     </div>
   </div>
 
+  <!-- MODAL ACTIVIDAD DE CADA UNO -->
+  <div id="activity-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('activity-modal')">
+    <div class="modal-box glass rounded-2xl max-w-md w-full p-5 space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="activity-title" class="title-av text-xl">Lo que hizo hoy</h3>
+        <button onclick="closeModal('activity-modal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="activity-list" class="space-y-2"></div>
+    </div>
+  </div>
+
   <!-- MODAL CLOUD (FIREBASE + GOOGLE PHOTOS PICKER) -->
   <div id="cloud-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-box glass rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
@@ -592,6 +620,7 @@
         <p id="link-code-show" class="text-3xl font-semibold tracking-[0.3em] text-cyan-200"></p>
         <button onclick="copyLinkCode()" class="text-rose-200 underline">Copiar código</button>
         <p id="link-members" class="text-slate-400"></p>
+        <div id="push-status" class="rounded-xl bg-white/5 border border-white/10 p-3 text-left space-y-2"></div>
         <button onclick="reconnectSame()" class="w-full bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold py-2.5 rounded-xl"><i class="ti ti-refresh"></i> Reconectar y elegir quién soy</button>
         <button onclick="unlinkPhone()" class="w-full bg-navylight border border-rose-400/20 text-slate-300 py-2 rounded-xl">Desvincular este celular</button>
       </div>
@@ -645,6 +674,34 @@
         "¿En qué momento del día o situación cotidiana te dan más ganas de estar conmigo y te tenés que contener?"
       ]
     };
+
+    const REWARDS = [
+      'Elegir la peli de hoy + 10 minutos de masajes',
+      'Desayuno en la cama preparado por quien perdió',
+      'Una carta escrita a mano para quien ganó',
+      'Noche de mimos: quien ganó elige peli, comida y postre',
+      'Masajes de 15 minutos con música linda',
+      'Una cita sorpresa organizada por quien perdió',
+      'Su postre favorito, comprado o hecho con amor',
+      'Una playlist armada especialmente para quien ganó',
+      'Picnic en casa con todo lo que le gusta a quien ganó',
+      'Baño relajante preparado: velas, música y toalla calentita',
+      'Un día libre de tareas: quien perdió se encarga de todo',
+      'Abrazo de 5 minutos sin soltar + 3 cumplidos sinceros',
+      'Quien ganó elige el plan del finde',
+      'Imprimir una foto linda de los dos para enmarcar',
+      'Merienda especial en el café que elija quien ganó',
+      'Dormir abrazados como quiera quien ganó',
+      'Cocinarle su comida favorita',
+      'Bailar juntos su canción en el living',
+      'Un ramito de flores o un detalle sorpresa',
+      'Charla de almohada hasta que se duerma',
+      'Masaje de pies + mate o té preparado',
+      'Escribirle 5 cosas que amás de su forma de ser',
+      'Ver el atardecer juntos donde elija quien ganó',
+      'Una tarde de juegos de mesa con premio extra',
+      'Mimos y cosquillas en la espalda hasta que diga basta'
+    ];
 
     const DEFAULT_CHALLENGES = [
       "Prepararle una merienda rica sin que la pida",
@@ -711,6 +768,7 @@
     state.advice = state.advice || { p1: '', p2: '' };
     state.dayCustom = state.dayCustom || '';
     state.customList = state.customList || {};
+    state.activity = state.activity || {};
 
 
     state.challengeChats = state.challengeChats || {};
@@ -727,7 +785,7 @@
       appId: '1:376659001948:web:cf9015cc30e45819645c99'
     };
     // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
-    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'capsules', 'advice', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
+    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'activity', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
     const MEDIA_KEYS = ['avatars', 'capsulePhotos'];
     const ARRAY_KEYS = ['completedChallenges', 'customChallenges', 'tasks', 'dates'];
     let fbDb = null, fbUser = null, lastSynced = {}, listeners = [];
@@ -782,7 +840,7 @@
     function applyRemote(prefix, key, val) {
       if (val === null || val === undefined) {
         if (ARRAY_KEYS.includes(key)) val = [];
-        else if (['answers', 'history', 'challengeChats', 'challengeEdits', 'customList'].includes(key)) val = {};
+        else if (['answers', 'history', 'challengeChats', 'challengeEdits', 'customList', 'activity'].includes(key)) val = {};
         else if (key === 'dayCustom') val = '';
         else return;
       }
@@ -925,6 +983,7 @@
       document.getElementById('link-off').classList.toggle('hidden', on);
       document.getElementById('link-on').classList.toggle('hidden', !on);
       document.getElementById('link-code-show').textContent = state.cloud.room;
+      if (on) renderPushStatus();
     }
 
     async function startCloud() {
@@ -1324,6 +1383,11 @@
       mercMerc: ['Sus Mercurios están juntos: piensan parecido y terminan las frases del otro.', 'Sus Mercurios se entienden: charlas largas y fáciles.', 'Sus Mercurios chocan: discuten más por cómo se dicen las cosas que por lo que dicen.'],
       marsMars: ['Marte con Marte: misma energía, mismo ritmo. Ideal en la cama, peligroso en las peleas.', 'Sus Martes se acompañan: buen equipo para la acción y la pasión.', 'Sus Martes compiten: energía fuerte que conviene usar en el deporte o en la intimidad, no en discusiones.']
     };
+    // Textos para la dirección inversa (así no se repite la misma frase dos veces)
+    const COMBO_REV = {
+      venusMars: ['La Venus de {a} se funde con el Marte de {b}: cuando {b} toma la iniciativa, {a} se derrite.', 'La Venus de {a} y el Marte de {b} se acompañan: {b} sabe cómo encender a {a} sin apuro.', 'La Venus de {a} y el Marte de {b} chocan un poco: {a} pide ternura cuando {b} quiere acción. Busquen el punto medio.'],
+      sunMoon: ['El Sol de {a} se apoya en la Luna de {b}: {a} hace que {b} se sienta en casa.', 'El Sol de {a} cuida la Luna de {b}: {b} encuentra calma cuando {a} está cerca.', 'El Sol de {a} incomoda la Luna de {b}: a veces {a} avanza cuando {b} necesita una pausa. Pregunten qué necesita el otro.']
+    };
     const COMBO_META = {
       venusMars: { icon: 'ti-flame', color: '#F87171', title: 'Deseo' },
       sunMoon: { icon: 'ti-sun-moon', color: '#FBBF24', title: 'Complemento' },
@@ -1335,17 +1399,18 @@
 
     function synCombos(c1, c2, n1, n2) {
       const pairs = [
-        ['venusMars', 'venus', 'mars', c1, c2, n1, n2], ['venusMars', 'venus', 'mars', c2, c1, n2, n1],
-        ['sunMoon', 'sun', 'moon', c1, c2, n1, n2], ['sunMoon', 'sun', 'moon', c2, c1, n2, n1],
+        ['venusMars', 'venus', 'mars', c1, c2, n1, n2], ['venusMars', 'venus', 'mars', c2, c1, n2, n1, true],
+        ['sunMoon', 'sun', 'moon', c1, c2, n1, n2], ['sunMoon', 'sun', 'moon', c2, c1, n2, n1, true],
         ['moonMoon', 'moon', 'moon', c1, c2, n1, n2], ['mercMerc', 'mercury', 'mercury', c1, c2, n1, n2],
         ['marsMars', 'mars', 'mars', c1, c2, n1, n2]
       ];
       let score = 55;
-      const list = pairs.map(([type, ka, kb, ca, cb, a, b]) => {
+      const list = pairs.map(([type, ka, kb, ca, cb, a, b, rev]) => {
         const asp = aspectOf(ca.deg[ka], cb.deg[kb], 8);
         let tone = asp ? asp.tone : (EL_OK(ZODIAC[signIdx(ca.deg[ka])].el, ZODIAC[signIdx(cb.deg[kb])].el) ? 1 : 2);
         score += tone === 0 ? 9 : tone === 1 ? 7 : (type === 'venusMars' ? 5 : -2);
-        return { type, tone, strong: !!asp, ka, kb, from: ca === c1 ? 'p1' : 'p2', text: COMBO_T[type][tone].replace(/\{a\}/g, a).replace(/\{b\}/g, b), ...COMBO_META[type] };
+        return { type, tone, strong: !!asp, ka, kb, from: ca === c1 ? 'p1' : 'p2', text: (rev ? COMBO_REV : COMBO_T)[type][tone].replace(/\{a\}/g, a).replace(/\{b\}/g, b),
+          signs: `${ZODIAC[signIdx(ca.deg[ka])].sym} ${PL[ka].name} de ${a} · ${ZODIAC[signIdx(cb.deg[kb])].sym} ${PL[kb].name} de ${b}`, ...COMBO_META[type] };
       });
       // las combinaciones con aspecto exacto van primero
       list.sort((x, y) => (y.strong - x.strong) || (x.tone === 2) - (y.tone === 2));
@@ -1603,6 +1668,14 @@
     // Deja un aviso en la cola para que GitHub se lo mande al otro celular
     function notifyPartner(title, body, to) {
       try {
+        if (!to || to !== state.activeUser) {
+          state.activity = state.activity || {};
+          const id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+          state.activity[id] = { who: state.activeUser, title: String(title).slice(0, 80), body: String(body || '').slice(0, 120), t: Date.now() };
+          saveState();
+        }
+      } catch (e) {}
+      try {
         if (!state.cloud || !state.cloud.linked || !fbDb) return;
         const dest = to || (state.activeUser === 'p1' ? 'p2' : 'p1');
         fbDb.ref(`parejas/${state.cloud.room}/data/notifyQueue`).push({
@@ -1629,16 +1702,53 @@
         await initCloud();
         const reg = await navigator.serviceWorker.register('./sw.js');
         await navigator.serviceWorker.ready;
+        if (firebase.messaging.isSupported && !(await firebase.messaging.isSupported())) throw new Error('Este celu no admite notificaciones web (revisá que iOS esté actualizado, 16.4 o más)');
         const token = await firebase.messaging().getToken({ vapidKey: vapid, serviceWorkerRegistration: reg });
         if (!token) return false;
         await fbDb.ref(`parejas/${state.cloud.room}/data/pushTokens/${fbUser.uid}`).set({ token, who: state.activeUser, t: Date.now(), ios: isIOS });
+        lastPushError = '';
+        try { localStorage.removeItem('av_push_error'); } catch (_) {}
         if (ask) { FX.cartel('🔔 ¡Notificaciones activadas!'); FX.confeti(); FX.sonar('tada'); }
         renderNotifyBox();
         return true;
       } catch (e) {
-        if (ask) FX.cartel('No se pudieron activar. Probá de nuevo');
+        lastPushError = (e && (e.code || e.message)) || String(e);
+        try { localStorage.setItem('av_push_error', lastPushError); } catch (_) {}
+        if (ask) FX.cartel('No se pudieron activar');
+        renderPushStatus();
         return false;
       }
+    }
+
+    let lastPushError = '';
+    try { lastPushError = localStorage.getItem('av_push_error') || ''; } catch (e) {}
+
+    async function renderPushStatus() {
+      const box = document.getElementById('push-status');
+      if (!box) return;
+      const st = notifyStatus();
+      let reg = null;
+      try {
+        if (fbDb && fbUser && state.cloud.linked) reg = (await fbDb.ref(`parejas/${state.cloud.room}/data/pushTokens/${fbUser.uid}`).once('value')).val();
+      } catch (e) {}
+      const line = st === 'ios-install' ? '⚠️ En iPhone hay que abrir la app desde el ícono de inicio'
+        : st === 'unsupported' ? '⚠️ Este navegador no admite notificaciones'
+        : st === 'denied' ? '⛔ Bloqueadas en los ajustes del celu'
+        : st === 'default' ? '🔕 Todavía no activadas'
+        : reg && reg.token ? `✅ Activadas · llegan como ${esc(state[reg.who] ? state[reg.who].name : '?')}`
+        : '⚠️ Permitidas, pero este celu no quedó registrado';
+      box.innerHTML = `<p class="text-xs text-white font-semibold"><i class="ti ti-bell"></i> Notificaciones en este celu</p>
+        <p class="text-xs">${line}</p>
+        ${lastPushError && !(reg && reg.token) ? `<p class="text-[11px] text-amber-300 break-all">Error: ${esc(lastPushError)}</p>` : ''}
+        <div class="flex gap-2">
+          ${st === 'granted' || st === 'default' ? `<button onclick="registerPush(true).then(renderPushStatus)" class="flex-1 bg-navylight border border-cyan-400/30 text-cyan-100 py-2 rounded-xl">${reg && reg.token ? 'Volver a registrar' : 'Activar'}</button>` : ''}
+          ${reg && reg.token ? `<button onclick="testPush()" class="flex-1 bg-cyan-500/80 text-midnight font-semibold py-2 rounded-xl">Mandarme una de prueba</button>` : ''}
+        </div>`;
+    }
+
+    function testPush() {
+      notifyPartner('🔔 Prueba de Astral Vínculo', 'Si ves esto, las notificaciones funcionan 💞', state.activeUser);
+      FX.cartel('Prueba enviada: llega en 5 a 15 min');
     }
 
     function renderNotifyBox() {
@@ -1662,6 +1772,102 @@
         </div>`;
       box.innerHTML = html;
       box.classList.toggle('hidden', !html);
+    }
+
+
+    // ===== LOS ASTROS AHORA: planeta por planeta y cómo le pega a cada uno =====
+    const SKY_AREA_LONG = { sun: 'El foco de estos días se vive', moon: 'El ánimo de hoy viene', mercury: 'Las charlas y los mensajes vienen', venus: 'El amor se expresa', mars: 'El deseo y la energía vienen' };
+    const SIGN_FLAVOR = ['con impulso y ganas de acción', 'con calma y ganas de placer', 'con curiosidad y mucha charla', 'con sensibilidad y ganas de hogar', 'con brillo y ganas de mimos', 'con orden y atención a los detalles', 'buscando armonía y belleza', 'con intensidad y profundidad', 'con optimismo y ganas de aventura', 'con foco en metas y compromiso', 'con libertad e ideas nuevas', 'con ternura, intuición y fantasía'];
+    const SIGN_STAY = { sun: 'Está unos 30 días en cada signo', moon: 'Cambia de signo cada 2 o 3 días', mercury: 'Está unas 3 semanas en cada signo (más si está retrógrado)', venus: 'Está unas 4 semanas en cada signo', mars: 'Está unas 6 semanas en cada signo' };
+
+    function retroOf(k) {
+      if (k === 'sun' || k === 'moon') return false;
+      const now = new Date(), a = skyAt(now)[k], b = skyAt(new Date(now.getTime() - 86400000))[k];
+      let d = a - b; if (d > 180) d -= 360; if (d < -180) d += 360;
+      return d < 0;
+    }
+
+    function effectOn(p, tk, deg) {
+      const name = state[p].name;
+      if (!state[p].date) return `Falta la fecha de nacimiento de ${esc(name || 'esta persona')}.`;
+      const c = calcChart(state[p]);
+      let best = null;
+      ['sun', 'moon', 'mercury', 'venus', 'mars'].concat(c.hasTime ? ['asc'] : []).forEach(nk => {
+        const a = aspectOf(deg, c.deg[nk], tk === 'moon' ? 6 : 4);
+        if (a && (!best || a.off < best.off)) best = { ...a, nk };
+      });
+      if (best) {
+        const t = tk === 'moon' ? MOON_T[best.nk][best.tone] : SLOW_T[tk][best.tone].replace('{p}', PL_THE[best.nk]);
+        return t.replace(/\{n\}/g, esc(name));
+      }
+      const e1 = ZODIAC[signIdx(deg)].el, e2 = ZODIAC[signIdx(c.deg.sun)].el;
+      if (e1 === e2) return `${esc(name)} está en sintonía con esta energía: le sale natural.`;
+      if (EL_OK(e1, e2)) return `A ${esc(name)} esta energía le resulta cómoda y le suma.`;
+      return `A ${esc(name)} esta energía le pide adaptarse un poco: sin forzar, a su ritmo.`;
+    }
+
+    function renderSkyNow() {
+      const box = document.getElementById('sky-now-list');
+      if (!box) return;
+      const sky = getDay().sky;
+      box.innerHTML = ['sun', 'moon', 'mercury', 'venus', 'mars'].map(k => {
+        const i = signIdx(sky[k]), z = ZODIAC[i], retro = retroOf(k);
+        const e1 = effectOn('p1', k, sky[k]), e2 = effectOn('p2', k, sky[k]);
+        const q = `Hoy (${todayAR()}) ${TK_NAME[k]} está en ${z.name}${retro ? ' y retrógrado' : ''}. Somos pareja. ${chartSummary('p1')}. ${chartSummary('p2')}. ¿Cómo nos influye ${TK_NAME[k]} en ${z.name} a cada uno y a la relación? Dame consejos concretos.`;
+        return `<div class="combo" style="--pc:${PL[k].color}">
+          <p class="text-sm font-semibold text-white flex items-center gap-2">
+            <span class="combo-ic">${PL[k].sym}</span> ${PL[k].name} en ${z.sym} ${z.name}
+            ${retro ? '<span class="text-[10px] bg-amber-400/20 text-amber-200 px-1.5 py-0.5 rounded-full">℞ retrógrado</span>' : ''}
+            <span class="ml-auto text-[10px] text-slate-400 font-normal">${Math.floor(norm360(sky[k]) % 30)}°</span>
+          </p>
+          <p class="text-xs text-slate-300 mt-1">${SKY_AREA_LONG[k]} ${SIGN_FLAVOR[i]}.${retro ? ' Al estar retrógrado, conviene revisar antes que avanzar.' : ''}</p>
+          <p class="text-xs text-slate-200 mt-1.5"><b style="color:#FB7185">${esc(state.p1.name)}:</b> ${e1}</p>
+          <p class="text-xs text-slate-200 mt-1"><b style="color:#E879F9">${esc(state.p2.name)}:</b> ${e2}</p>
+          ${moreBox('now-' + k, `<p><b class="text-white">Cuánto dura:</b> ${SIGN_STAY[k]}.</p><p><b class="text-white">Qué mueve:</b> ${TRANSIT_ACT[k]}.</p>${aiButton(q)}`)}
+        </div>`;
+      }).join('');
+    }
+
+
+    // ===== NUMERITO ROJO + LISTA DE LO QUE HIZO CADA UNO =====
+    const seenKey = p => 'av_seen_' + p;
+    function activityOf(p) {
+      return Object.values(state.activity || {}).filter(a => a && a.who === p).sort((x, y) => y.t - x.t);
+    }
+    function unseenCount(p) {
+      if (p === state.activeUser) return 0;
+      let seen = 0;
+      try { seen = Number(localStorage.getItem(seenKey(p)) || 0); } catch (e) {}
+      return activityOf(p).filter(a => a.t > seen).length;
+    }
+    function renderBadges() {
+      ['p1', 'p2'].forEach(p => {
+        const b = document.getElementById(p + '-badge');
+        if (!b) return;
+        const n = unseenCount(p);
+        const prev = Number(b.dataset.n || 0);
+        b.textContent = n > 9 ? '9+' : n;
+        b.classList.toggle('hidden', !n);
+        b.dataset.n = n;
+        if (n > prev) FX.pop(b);
+      });
+    }
+    function avatarTap(p) {
+      if (p === state.activeUser) return; // tu foto: se usa para cambiar la imagen
+      const list = activityOf(p);
+      document.getElementById('activity-title').textContent = `Lo que hizo ${state[p].name || ''} hoy`;
+      let seen = 0;
+      try { seen = Number(localStorage.getItem(seenKey(p)) || 0); } catch (e) {}
+      document.getElementById('activity-list').innerHTML = list.length ? list.map(a => `
+        <div class="rounded-xl p-2.5 border ${a.t > seen ? 'bg-red-500/10 border-red-400/40' : 'bg-white/5 border-white/10'}">
+          <p class="text-sm text-white">${esc(a.title)}</p>
+          ${a.body ? `<p class="text-xs text-slate-400 truncate">${esc(a.body)}</p>` : ''}
+          <p class="text-[11px] text-slate-500 mt-0.5">${new Date(a.t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/Buenos_Aires' })}${a.t > seen ? ' · <span class="text-red-300 font-semibold">nuevo</span>' : ''}</p>
+        </div>`).join('') : '<p class="text-sm text-slate-400 text-center py-4">Todavía no hizo nada hoy 🌙</p>';
+      try { localStorage.setItem(seenKey(p), String(Date.now())); } catch (e) {}
+      openModal('activity-modal');
+      renderBadges();
+      FX.sonar('click');
     }
 
     // ===== PESTAÑA HOY: EL CIELO DE HOY =====
@@ -1766,6 +1972,7 @@
 
     function renderSynastry() {
       renderPlanetCards();
+      renderSkyNow();
       const svg = document.getElementById('synastry-wheel');
       if (!state.p1.date || !state.p2.date) {
         svg.innerHTML = `
@@ -1848,6 +2055,7 @@
             <span class="text-xs font-semibold text-white">${x.title}</span>
             <span class="ml-auto text-[10px] px-2 py-0.5 rounded-full ${x.tone === 2 ? 'bg-red-500/20 text-red-300' : 'bg-cyan-400/15 text-cyan-200'}">${x.tone === 0 ? 'Fusión' : x.tone === 1 ? 'Fluye' : 'Tensión'}</span>
           </div>
+          <p class="text-[11px] text-slate-400 mb-0.5">${x.signs}</p>
           <p class="text-xs text-slate-300 leading-relaxed">${x.text}</p>
           ${comboDetail(x)}
         </div>`).join('');
@@ -1903,7 +2111,9 @@
       });
       document.getElementById('p1-score').textContent = state.p1.score || 0;
       document.getElementById('p2-score').textContent = state.p2.score || 0;
-      document.getElementById('daily-reward-text').textContent = state.reward;
+      document.getElementById('daily-reward-text').textContent = currentReward();
+      renderBadges();
+      renderWinnerYesterday();
 
       const s1 = state.p1.score || 0;
       const s2 = state.p2.score || 0;
@@ -1913,13 +2123,62 @@
       else badge.textContent = 'Empate astral';
     }
 
+    // ===== PREMIO DEL DÍA: automático, cambia a las 00:00; se puede cambiar solo por hoy =====
+    function autoReward(day) {
+      const d = Math.floor(Date.parse(day + 'T12:00:00Z') / 86400000);
+      return REWARDS[(d * 11 + 4) % REWARDS.length];
+    }
+
+    function currentReward() {
+      const rt = state.rewardToday;
+      return rt && rt.day === todayAR() && rt.text ? rt.text : autoReward(todayAR());
+    }
+
     function editReward() {
-      const val = prompt('¿Cuál es el premio para quien sume más puntos hoy?', state.reward);
+      const val = prompt('Premio para quien sume más puntos hoy (vale solo por hoy):', currentReward());
       if (val && val.trim()) {
-        state.reward = val.trim();
+        state.rewardToday = { day: todayAR(), text: val.trim().slice(0, 140) };
         saveState();
         renderScoreboard();
+        FX.brillos('🎁');
+        FX.sonar('ok');
       }
+    }
+
+    function shuffleReward() {
+      const now = currentReward();
+      let pick = now;
+      for (let i = 0; i < 10 && pick === now; i++) pick = REWARDS[Math.floor(Math.random() * REWARDS.length)];
+      state.rewardToday = { day: todayAR(), text: pick };
+      saveState();
+      renderScoreboard();
+      const el = document.getElementById('daily-reward-text');
+      el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 400 });
+      FX.brillos('🎁');
+      FX.sonar('click');
+    }
+
+    function renderWinnerYesterday() {
+      const box = document.getElementById('winner-yesterday');
+      if (!box) return;
+      const t = todayAR();
+      const y = Object.keys(state.history || {}).filter(d => d < t).sort().pop();
+      const h = y ? state.history[y] : null;
+      const [ty, tm, td] = t.split('-').map(Number);
+      const yest = new Date(Date.UTC(ty, tm - 1, td - 1)).toISOString().slice(0, 10);
+      let hidden = false;
+      try { hidden = localStorage.getItem('av_winner_seen') === t; } catch (e) {}
+      if (!h || y !== yest || hidden || h.p1.score === h.p2.score) { box.classList.add('hidden'); return; }
+      const w = h.p1.score > h.p2.score ? h.p1 : h.p2, l = h.p1.score > h.p2.score ? h.p2 : h.p1;
+      box.innerHTML = `<span class="text-base leading-none">🏆</span>
+        <span class="flex-1">Ayer ganó <b>${esc(w.name)}</b> (${w.score} a ${l.score}). ${esc(l.name)} le debe: <b>${esc(h.reward || '')}</b></span>
+        <button onclick="hideWinner()" class="text-amber-200/70 hover:text-white" aria-label="Cerrar"><i class="ti ti-x"></i></button>`;
+      box.classList.remove('hidden');
+    }
+
+    function hideWinner() {
+      try { localStorage.setItem('av_winner_seen', todayAR()); } catch (e) {}
+      renderWinnerYesterday();
     }
 
     function resetDailyPoints() {
@@ -1950,7 +2209,7 @@
         state.history[state.day] = {
           p1: { name: state.p1.name || '', score: s1, capsule: c.p1 || '' },
           p2: { name: state.p2.name || '', score: s2, capsule: c.p2 || '' },
-          reward: state.reward || ''
+          reward: (state.rewardToday && state.rewardToday.day === state.day && state.rewardToday.text) || autoReward(state.day)
         };
       }
       state.p1.score = 0;
@@ -1961,6 +2220,7 @@
       state.completedChallenges = [];
       state.dayCustom = '';
       state.customList = {};
+      state.activity = {};
       state.challengeChats = {};
       state.challengeEdits = {};
       state.day = today;
