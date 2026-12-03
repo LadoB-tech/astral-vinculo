@@ -403,6 +403,9 @@
           <button onclick="selectDeck('nivel1')" data-deck="nivel1" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-navylight text-slate-300">🏠 Nivel 1: Convivencia</button>
           <button onclick="selectDeck('nivel2')" data-deck="nivel2" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-navylight text-slate-300">💗 Nivel 2: Profundas</button>
           <button onclick="selectDeck('nivel3')" data-deck="nivel3" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-navylight text-slate-300">🔥 Nivel 3: Sin Filtro</button>
+          <button onclick="selectDeck('incomodas')" data-deck="incomodas" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-navylight text-slate-300">🫣 Incómodas y profundas</button>
+          <button onclick="selectDeck('hot')" data-deck="hot" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-navylight text-slate-300">🌶️ Hot</button>
+          <button onclick="selectDeck('calificar')" data-deck="calificar" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-navylight text-slate-300">⭐ Calificá</button>
         </div>
 
         <!-- Carta Activa -->
@@ -427,6 +430,7 @@
           </p>
 
           <div class="space-y-2">
+            <div id="game-rating-box"></div>
             <textarea id="my-answer-input" rows="2" placeholder="Tu respuesta sincera..." class="w-full bg-midnight/90 border border-rose-500/30 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"></textarea>
             <button onclick="submitAnswer()" class="w-full bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold text-sm py-2.5 rounded-xl shadow-lg shadow-rose-500/25"><i class="ti ti-heart-handshake"></i> Guardar mi respuesta (+20 pts)</button>
           </div>
@@ -449,6 +453,9 @@
     <!-- TAB 3: DESAFÍOS, TAREAS Y FECHAS -->
     <div id="tab-desafios" class="tab-grid hidden space-y-5">
 
+      <!-- PREGUNTA OBLIGATORIA DEL DÍA -->
+      <section id="daily-q" class="card-tip rounded-2xl p-4" style="grid-column: 1 / -1"></section>
+
       <!-- INGREDIENTE ESTRELLA -->
       <section class="card-food rounded-2xl p-4">
         <div class="flex items-center justify-between">
@@ -456,6 +463,19 @@
           <span class="text-[10px] text-emerald-200/70"><i class="ti ti-clock"></i> cambia a las 00:00</span>
         </div>
         <div id="food-box" class="mt-1.5"></div>
+          <div id="recipe-form" class="hidden mt-3 rounded-xl border border-emerald-400/30 bg-black/25 p-3 space-y-2">
+            <p class="text-xs font-semibold text-emerald-200"><i class="ti ti-book"></i> Nueva receta</p>
+            <input id="rc-title" maxlength="140" placeholder="Nombre del plato (ej. Berenjenas rellenas)" class="w-full bg-midnight/90 border border-white/15 rounded-lg px-2.5 py-2 text-sm text-white" />
+            <textarea id="rc-ing" rows="3" placeholder="Ingredientes (uno por línea)" class="w-full bg-midnight/90 border border-white/15 rounded-lg px-2.5 py-2 text-sm text-white"></textarea>
+            <textarea id="rc-steps" rows="4" placeholder="Pasos (uno por línea)" class="w-full bg-midnight/90 border border-white/15 rounded-lg px-2.5 py-2 text-sm text-white"></textarea>
+            <div class="flex gap-2">
+              <input id="rc-time" maxlength="40" placeholder="Tiempo (ej. 40 min)" class="flex-1 min-w-0 bg-midnight/90 border border-white/15 rounded-lg px-2.5 py-2 text-sm text-white" />
+              <label class="bg-navylight border border-white/15 text-slate-200 px-3 rounded-lg cursor-pointer flex items-center text-xs" id="rc-photo-label"><i class="ti ti-camera"></i>&nbsp;Foto<input type="file" accept="image/*" class="hidden" onchange="recipePhoto(event)" /></label>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="sendRecipe()" class="flex-1 bg-emerald-500 text-white text-sm font-semibold py-2 rounded-lg">Mandar receta</button>
+              <button onclick="toggleRecipeForm(false)" class="text-xs text-slate-400 px-2">Cancelar</button>
+            </div>
       </section>
 
       <!-- DESAFÍOS DE PAREJA -->
@@ -713,6 +733,31 @@
         "¿Qué cosa hago yo —sin darme cuenta— que te atrae o te calienta al instante?",
         "Si tuviéramos la casa sola todo un fin de semana sin celulares ni compromisos, ¿qué te gustaría que hiciéramos exactamente?",
         "¿En qué momento del día o situación cotidiana te dan más ganas de estar conmigo y te tenés que contener?"
+      ],
+      incomodas: [
+        "¿Hay algo que sentís que no estamos hablando lo suficiente?",
+        "¿Qué puedo hacer para que te sientas más amado/a y más comprometido/a?",
+        "¿Cambiarías algo de cómo resolvemos los problemas?",
+        "¿Hay algo que hago y, sin darme cuenta, te lastima?",
+        "¿Qué te gustaría mejorar de la relación?",
+        "¿Hay algo que extrañás y te gustaría recuperar de nosotros?",
+        "¿Qué te decepcionaría de mí?",
+        "¿Cuál es tu forma favorita de expresar amor que tengo yo?",
+        "¿En qué momento de tu vida te sentiste más solo/a?",
+        "¿Qué es lo que más te sorprende de cómo evolucionamos?",
+        "¿Hay cosas que no decís para evitar discusiones?",
+        "¿Qué te gustaría que hiciéramos más seguido y fuimos dejando de hacer?",
+        "¿Qué parte de vos creés que dejé de ver?"
+      ],
+      hot: [
+        "¿Qué me pongo que te hace olvidar lo que ibas a decir?",
+        "¿En qué parte de mí pensás más?",
+        "¿Cuándo soy más atractivo/a?"
+      ],
+      calificar: [
+        "Calificá mis mensajes de buenos días",
+        "Calificá mis stickers",
+        "Calificá mis notas de voz"
       ]
     };
 
@@ -826,7 +871,7 @@
       appId: '1:376659001948:web:cf9015cc30e45819645c99'
     };
     // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
-    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'activity', 'questionEdits', 'agenda', 'foodChat', 'foodChosen', 'foodYesterday', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
+    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'activity', 'questionEdits', 'agenda', 'foodChat', 'foodChosen', 'foodYesterday', 'dailyQ', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
     const MEDIA_KEYS = ['avatars', 'capsulePhotos'];
     const ARRAY_KEYS = ['completedChallenges', 'customChallenges', 'tasks', 'dates'];
     let fbDb = null, fbUser = null, lastSynced = {}, listeners = [];
@@ -2210,7 +2255,8 @@
               return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}">
                 <div class="max-w-[85%] rounded-2xl px-3 py-1.5 text-sm ${isChosen ? 'bg-emerald-500/80 text-white' : mine ? 'bg-rose-500/80 text-white rounded-br-md' : 'bg-white/10 text-slate-100 rounded-bl-md'}">
                   ${mine ? '' : `<p class="text-[10px] text-pink-300 font-semibold">${esc(state[m.from] ? state[m.from].name : '')}</p>`}
-                  <p class="leading-snug break-words">${esc(m.text)}</p>
+                  <p class="leading-snug break-words">${m.recipe ? '📖 ' : ''}${esc(m.text)}</p>
+                  ${m.recipe ? recipeHTML(m.recipe) : ''}
                   ${!mine && !chosen ? `<button onclick="chooseFood('${m.id}')" class="mt-1 text-[11px] font-semibold bg-emerald-500 text-white px-2 py-0.5 rounded-full"><i class="ti ti-check"></i> ¡Va esta!</button>` : ''}
                   ${isChosen ? '<p class="text-[10px] mt-0.5">✅ Elegida</p>' : ''}
                 </div></div>`;
@@ -2218,7 +2264,10 @@
           </div>
           <div class="flex gap-2 mt-2">
             <input id="food-input" maxlength="140" class="flex-1 min-w-0 bg-midnight/90 border border-emerald-400/30 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" placeholder="Ej. ${name === 'Berenjena' ? 'berenjenas rellenas con carne' : name.toLowerCase() + ' al horno con papas'}" onkeydown="if(event.key==='Enter')sendFood()" />
+            <button onclick="toggleRecipeForm(true)" title="Subir receta" class="bg-navylight border border-emerald-400/30 text-emerald-200 px-3 rounded-xl text-xs font-semibold whitespace-nowrap"><i class="ti ti-book"></i> Receta</button>
             <button onclick="sendFood()" class="bg-emerald-500 text-white px-3 rounded-xl"><i class="ti ti-send"></i></button>
+          </div>
+
           </div>
         </div>`;
       const fc = document.getElementById('food-chat'); if (fc) fc.scrollTop = fc.scrollHeight;
@@ -2259,6 +2308,159 @@
       if (v === null) return;
       state.foodYesterday = { text: v.trim().slice(0, 120), ing: '', day: dayPlus(-1) };
       saveState(); renderFood();
+    }
+
+
+    // ===== PREGUNTA OBLIGATORIA DEL DÍA =====
+    const DQ_START = '2026-12-04'; // desde este día corre el descuento de −50
+    const DECK_NAMES = { recuerdos: '🌱 Recuerdos', nivel1: '🏠 Convivencia', nivel2: '💗 Profundas', nivel3: '🔥 Sin filtro', incomodas: '🫣 Incómodas', hot: '🌶️ Hot', calificar: '⭐ Calificá' };
+    function allQuestionKeys() {
+      const out = [];
+      Object.keys(QUESTIONS).forEach(d => QUESTIONS[d].forEach((_, i) => out.push([d, i])));
+      return out;
+    }
+    function dailyQOf(day) {
+      const all = allQuestionKeys();
+      const n = Math.floor(Date.parse(day + 'T12:00:00Z') / 86400000);
+      const gcd = (a, b) => b ? gcd(b, a % b) : a;
+      let step = 7; while (gcd(step, all.length) !== 1) step += 2;
+      const [deck, idx] = all[(n * step + 5) % all.length];
+      return { deck, idx, key: `${deck}_${idx}` };
+    }
+    const qTextOf = (deck, idx) => (state.questionEdits || {})[`${deck}_${idx}`] || QUESTIONS[deck][idx];
+    let dqRating = 0;
+
+    function ratingPicker(id, cur) {
+      return `<div class="flex flex-wrap gap-1" id="${id}">${Array.from({ length: 10 }, (_, i) => i + 1).map(n =>
+        `<button type="button" onclick="pickRating('${id}',${n})" class="w-8 h-8 rounded-lg text-sm font-semibold ${n <= cur ? 'bg-amber-400 text-midnight' : 'bg-white/10 text-slate-300'}">${n}</button>`).join('')}</div>`;
+    }
+    function pickRating(id, n) {
+      if (id === 'dq-rating') { dqRating = n; renderDailyQ(); }
+      else { gameRating = n; document.getElementById('game-rating-box').innerHTML = ratingPicker('game-rating', n); }
+      FX.sonar('click');
+    }
+
+    function saveAnswer(key, val) {
+      if (!state.answers[key]) state.answers[key] = {};
+      const firstTime = !state.answers[key][state.activeUser];
+      state.answers[key][state.activeUser] = val;
+      if (firstTime) { addPoints(20, '💞'); notifyPartner(`🃏 ${state[state.activeUser].name} respondió una pregunta`, 'Respondé vos para ver su respuesta'); }
+      else saveState();
+    }
+
+    function renderDailyQ() {
+      const box = document.getElementById('daily-q');
+      if (!box) return;
+      const t = todayAR(), q = dailyQOf(t), me = state.activeUser, other = me === 'p1' ? 'p2' : 'p1';
+      if (!state.dailyQ || state.dailyQ.day !== t || state.dailyQ.key !== q.key) { state.dailyQ = { day: t, key: q.key }; saveState(); }
+      const ans = state.answers[q.key] || {}, both = ans.p1 && ans.p2;
+      const isRate = q.deck === 'calificar';
+      const inp0 = document.getElementById('dq-input');
+      const draft = inp0 ? inp0.value : '';
+      const st = p => ans[p] ? '<span class="text-emerald-300">✅ respondió</span>' : '<span class="text-amber-300">⏳ falta</span>';
+      const hoursLeft = 24 - Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Argentina/Buenos_Aires', hour: 'numeric', hour12: false }).format(new Date()));
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="card-label text-amber-300"><i class="ti ti-alert-circle"></i> Pregunta del día · obligatoria</span>
+          <button onclick="editDailyQ()" class="text-xs text-slate-400 hover:text-white"><i class="ti ti-pencil"></i> Editar</button>
+        </div>
+        <span class="inline-block mt-1.5 text-[10px] uppercase tracking-wider font-semibold text-amber-200 bg-amber-400/15 px-2 py-0.5 rounded-full">${DECK_NAMES[q.deck] || q.deck}</span>
+        <p class="text-lg font-light text-white leading-snug mt-1.5">${esc(qTextOf(q.deck, q.idx))}</p>
+        <p class="text-xs mt-1.5">${esc(state.p1.name)}: ${st('p1')} · ${esc(state.p2.name)}: ${st('p2')}</p>
+        ${ans[me] ? `
+          <div class="rounded-xl bg-black/25 border border-white/10 p-2.5 mt-2 space-y-1.5">
+            <p class="text-xs"><b style="color:#FB7185">${esc(state[me].name)}:</b> <span class="text-slate-200">${esc(ans[me])}</span></p>
+            <p class="text-xs"><b style="color:#E879F9">${esc(state[other].name)}:</b> <span class="text-slate-200">${ans[other] ? esc(ans[other]) : 'Todavía no respondió'}</span></p>
+          </div>
+          ${both ? '<p class="text-xs text-emerald-300 mt-1.5">💞 ¡Respondieron los dos! +20 para cada uno</p>' : ''}`
+        : `
+          <div class="mt-2 space-y-2">
+            ${isRate ? ratingPicker('dq-rating', dqRating) : ''}
+            <textarea id="dq-input" rows="2" maxlength="500" placeholder="${isRate ? 'Comentario (opcional)' : 'Tu respuesta…'}" class="w-full bg-midnight/90 border border-amber-400/30 rounded-xl p-2.5 text-sm text-white placeholder-slate-500"></textarea>
+            <button onclick="answerDailyQ()" class="w-full bg-gradient-to-r from-amber-400 to-orange-500 text-midnight font-semibold text-sm py-2 rounded-xl"><i class="ti ti-send"></i> Responder (+20 pts)</button>
+            <p class="text-[11px] text-amber-200/80"><i class="ti ti-clock"></i> Quedan ~${hoursLeft} h. Si no respondés antes de las 00:00: <b>−50 pts</b>. ${ans[other] ? `${esc(state[other].name)} ya respondió: contestá para ver su respuesta.` : ''}</p>
+          </div>`}`;
+      const di = document.getElementById('dq-input');
+      if (di && draft) di.value = draft;
+    }
+
+    function answerDailyQ() {
+      const q = dailyQOf(todayAR());
+      const txt = (document.getElementById('dq-input') || {}).value || '';
+      let val = txt.trim();
+      if (q.deck === 'calificar') {
+        if (!dqRating) { FX.cartel('Elegí un puntaje del 1 al 10'); return; }
+        val = `⭐ ${dqRating}/10${val ? ' · ' + val : ''}`;
+      }
+      if (!val) { FX.cartel('Escribí tu respuesta'); return; }
+      saveAnswer(q.key, val.slice(0, 500));
+      dqRating = 0;
+      renderDailyQ();
+      renderQuestion();
+    }
+
+    function editDailyQ() {
+      const q = dailyQOf(todayAR());
+      const v = prompt('Editar la pregunta del día:', qTextOf(q.deck, q.idx));
+      if (v === null || !v.trim()) return;
+      state.questionEdits = state.questionEdits || {};
+      state.questionEdits[q.key] = v.trim().slice(0, 240);
+      saveState(); renderDailyQ(); renderQuestion();
+    }
+
+    // −50 a quien no respondió la pregunta de ayer (cada celu se lo descuenta a su dueño, una sola vez)
+    function checkDailyQPenalty() {
+      const y = dayPlus(-1), me = state.activeUser;
+      if (y < DQ_START || !state.setupDone) return;
+      const flag = `av_pen_${y}_${me}`;
+      try { if (localStorage.getItem(flag)) return; } catch (e) { return; }
+      const q = dailyQOf(y), ans = state.answers[q.key] || {};
+      try { localStorage.setItem(flag, '1'); } catch (e) {}
+      if (ans[me]) return;
+      state[me].score = (state[me].score || 0) - 50;
+      saveState();
+      renderScoreboard();
+      FX.cartel('😬 −50: no respondiste la pregunta de ayer');
+    }
+
+    // ===== RECETAS EN EL CHAT DE COMIDA =====
+    let recipeImg = '';
+    function toggleRecipeForm(on) {
+      document.getElementById('recipe-form').classList.toggle('hidden', !on);
+      if (on) document.getElementById('rc-title').focus();
+    }
+    async function recipePhoto(e) {
+      const f = e.target.files[0]; e.target.value = '';
+      if (!f) return;
+      recipeImg = await compressImage(f, 700, 0.65);
+      document.getElementById('rc-photo-label').innerHTML = '<i class="ti ti-check"></i> Foto lista';
+    }
+    function sendRecipe() {
+      const g = id => document.getElementById(id).value.trim();
+      const title = g('rc-title'), ing = g('rc-ing'), steps = g('rc-steps'), time = g('rc-time');
+      if (!title) { FX.cartel('Ponele nombre al plato'); return; }
+      state.foodChat = state.foodChat || {};
+      const id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      state.foodChat[id] = { from: state.activeUser, text: title.slice(0, 140), t: Date.now(),
+        recipe: { ing: ing.slice(0, 1500), steps: steps.slice(0, 3000), time: time.slice(0, 40), img: recipeImg || '' } };
+      recipeImg = '';
+      ['rc-title', 'rc-ing', 'rc-steps', 'rc-time'].forEach(x => { document.getElementById(x).value = ''; });
+      document.getElementById('rc-photo-label').innerHTML = '<i class="ti ti-camera"></i>&nbsp;Foto<input type="file" accept="image/*" class="hidden" onchange="recipePhoto(event)" />';
+      toggleRecipeForm(false);
+      saveState();
+      notifyPartner(`📖 ${state[state.activeUser].name} subió una receta`, title);
+      renderFood();
+      FX.emoji('📖'); FX.sonar('ok');
+    }
+    function recipeHTML(r) {
+      const lines = s => esc(s).split('\n').filter(x => x.trim());
+      return `<details class="mt-1 text-left">
+        <summary class="text-[11px] underline cursor-pointer">📖 Ver receta${r.time ? ' · ⏱ ' + esc(r.time) : ''}</summary>
+        <div class="mt-1.5 space-y-1.5 text-xs">
+          ${r.img ? `<img src="${r.img}" class="rounded-xl max-h-48 w-auto" alt="" />` : ''}
+          ${r.ing ? `<p class="font-semibold">Ingredientes</p><ul class="list-disc pl-4">${lines(r.ing).map(l => `<li>${l}</li>`).join('')}</ul>` : ''}
+          ${r.steps ? `<p class="font-semibold">Pasos</p><ol class="list-decimal pl-4 space-y-0.5">${lines(r.steps).map(l => `<li>${l}</li>`).join('')}</ol>` : ''}
+        </div></details>`;
     }
 
     // ===== PESTAÑA HOY: EL CIELO DE HOY =====
@@ -2877,17 +3079,20 @@
       renderQuestion();
     }
 
+    let gameRating = 0;
     function submitAnswer() {
-      const val = document.getElementById('my-answer-input').value.trim();
+      let val = document.getElementById('my-answer-input').value.trim();
+      if (state.deck === 'calificar') {
+        if (!gameRating) { FX.cartel('Elegí un puntaje del 1 al 10'); return; }
+        val = `⭐ ${gameRating}/10${val ? ' · ' + val : ''}`;
+      }
       if (!val) return;
       const key = `${state.deck}_${state.qIdx}`;
-      if (!state.answers[key]) state.answers[key] = {};
-      const firstTime = !state.answers[key][state.activeUser];
-      state.answers[key][state.activeUser] = val;
       document.getElementById('my-answer-input').value = '';
-      if (firstTime) { addPoints(20, '💞'); notifyPartner(`🃏 ${state[state.activeUser].name} respondió una carta`, 'Respondé vos para ver su respuesta'); }
-      else saveState();
+      gameRating = 0;
+      saveAnswer(key, val);
       renderQuestion();
+      renderDailyQ();
     }
 
     function renderQuestion() {
@@ -2899,9 +3104,16 @@
         recuerdos: 'Infancia y Recuerdos',
         nivel1: 'Nivel 1: Convivencia y Rutina',
         nivel2: 'Nivel 2: Profundas y Emocionales',
-        nivel3: 'Nivel 3: Íntimas y Sin Filtro'
+        nivel3: 'Nivel 3: Íntimas y Sin Filtro',
+        incomodas: 'Incómodas y profundas',
+        hot: 'Hot',
+        calificar: 'Calificá (del 1 al 10)'
       };
       document.getElementById('deck-badge').textContent = titles[state.deck];
+      const rb = document.getElementById('game-rating-box');
+      if (rb) rb.innerHTML = state.deck === 'calificar' ? ratingPicker('game-rating', gameRating) : '';
+      const ai = document.getElementById('my-answer-input');
+      if (ai) ai.placeholder = state.deck === 'calificar' ? 'Comentario (opcional)' : 'Tu respuesta sincera...';
       const qKey = `${state.deck}_${state.qIdx}`;
       const edited = (state.questionEdits || {})[qKey];
       document.getElementById('question-text').innerHTML = esc(edited || QUESTIONS[state.deck][state.qIdx]) + (edited ? ' <span class="text-[11px] text-rose-300/70 align-middle">(editada)</span>' : '');
@@ -3504,6 +3716,7 @@
       renderAdvice();
       renderAgenda();
       renderFood();
+      renderDailyQ();
       renderNotifyBox();
       renderSky();
       renderScoreboard();
@@ -3521,6 +3734,7 @@
 
     renderAll();
     FX.renderMute();
+    setTimeout(checkDailyQPenalty, 4000);
     setTimeout(() => { if (notifyStatus() === 'granted') registerPush(false); }, 2500);
     FX.entrar(document.getElementById('tab-hoy'));
     if (!state.setupDone) openModal('astro-modal');
