@@ -2148,17 +2148,29 @@
     const slug = str => str.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_');
     function applySheet(data) {
       if (data.q && data.q.length) {
+        // Cada pregunta se reconoce por su FILA en la planilla (no por el texto):
+        // las primeras filas son las preguntas de fábrica y conservan su clave de siempre.
+        const ORDER = [];
+        Object.keys(BUILTIN_Q).forEach(d => BUILTIN_Q[d].forEach((_, i) => ORDER.push(`${d}_${i}`)));
+        let prevText = {}, newText = {}, editsCleared = false;
+        try { prevText = JSON.parse(localStorage.getItem('av_qtext') || '{}'); } catch (e) {}
         const Q = {}, K = {};
-        data.q.forEach(r => {
+        data.q.forEach((r, rowIdx) => {
           const mazo = (r[0] || '').trim(), preg = (r[1] || '').trim();
-          if (!mazo || !preg || (r[2] || '').trim()) return;
+          if (!mazo || !preg) return;
+          const key = rowIdx < ORDER.length ? ORDER[rowIdx] : `s_r${rowIdx + 2}`;
+          // si la pregunta se cambió en la planilla, gana la planilla sobre la edición hecha en la app
+          if (prevText[key] && prevText[key] !== preg && state.questionEdits && state.questionEdits[key]) { delete state.questionEdits[key]; editsCleared = true; }
+          newText[key] = preg;
+          if ((r[2] || '').trim()) return; // oculta
           const norm = mazo.toLowerCase();
-          const key = DECK_KEYS[norm] || ('m_' + slug(norm));
-          if (!DECK_LABELS[key]) DECK_LABELS[key] = '🃏 ' + mazo;
-          (Q[key] = Q[key] || []).push(preg);
-          const bi = (BUILTIN_Q[key] || []).indexOf(preg);
-          (K[key] = K[key] || []).push(bi >= 0 ? `${key}_${bi}` : `${key}_h${hashTxt(preg)}`);
+          const deck = DECK_KEYS[norm] || ('m_' + slug(norm));
+          if (!DECK_LABELS[deck]) DECK_LABELS[deck] = '🃏 ' + mazo;
+          (Q[deck] = Q[deck] || []).push(preg);
+          (K[deck] = K[deck] || []).push(key);
         });
+        try { localStorage.setItem('av_qtext', JSON.stringify(newText)); } catch (e) {}
+        if (editsCleared) setTimeout(saveState, 0);
         if (Object.keys(Q).length) {
           Object.keys(QUESTIONS).forEach(k => delete QUESTIONS[k]);
           Object.assign(QUESTIONS, Q);
