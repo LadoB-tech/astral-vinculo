@@ -276,11 +276,13 @@
           <span id="daily-reward-text" onclick="editReward()" class="text-slate-200 cursor-pointer underline decoration-dotted decoration-rose-400/50 underline-offset-2"></span>
         </div>
         <div class="flex items-center gap-3 shrink-0">
+          <button onclick="editReward()" title="Cambiar premio" class="text-xs text-slate-300 hover:text-rose-300"><i class="ti ti-pencil"></i> Cambiar</button>
           <button onclick="shuffleReward()" title="Otro premio" class="text-xs text-slate-300 hover:text-rose-300"><i class="ti ti-dice-5"></i> Otro</button>
           <button onclick="openModal('history-modal')" title="Historial de días" class="text-xs text-slate-300 hover:text-rose-300"><i class="ti ti-history"></i> Historial</button>
           <button onclick="resetDailyPoints()" title="Reiniciar puntos del día" class="text-xs text-slate-400 hover:text-rose-300"><i class="ti ti-refresh"></i></button>
         </div>
       </div>
+      <div id="reward-panel" class="hidden mt-2.5 rounded-xl bg-black/30 border border-rose-400/25 p-3 space-y-2"></div>
       <div id="winner-yesterday" class="hidden mt-2.5 rounded-xl px-3 py-2 bg-amber-400/10 border border-amber-300/30 text-xs text-amber-100 flex items-start gap-2"></div>
     </section>
 
@@ -398,15 +400,7 @@
         <p class="text-xs text-slate-400 mt-0.5">Respondan por separado (+20 pts). Cuando ambos contestan, se revelan las dos respuestas.</p>
 
         <!-- Selector de Mazos -->
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-3">
-          <button onclick="selectDeck('recuerdos')" data-deck="recuerdos" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-500 text-white">🌱 Infancia y Recuerdos</button>
-          <button onclick="selectDeck('nivel1')" data-deck="nivel1" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-navylight text-slate-300">🏠 Nivel 1: Convivencia</button>
-          <button onclick="selectDeck('nivel2')" data-deck="nivel2" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-navylight text-slate-300">💗 Nivel 2: Profundas</button>
-          <button onclick="selectDeck('nivel3')" data-deck="nivel3" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-navylight text-slate-300">🔥 Nivel 3: Sin Filtro</button>
-          <button onclick="selectDeck('incomodas')" data-deck="incomodas" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-navylight text-slate-300">🫣 Incómodas y profundas</button>
-          <button onclick="selectDeck('hot')" data-deck="hot" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-navylight text-slate-300">🌶️ Hot</button>
-          <button onclick="selectDeck('calificar')" data-deck="calificar" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-navylight text-slate-300">⭐ Calificá</button>
-        </div>
+        <div id="deck-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar py-3"></div>
 
         <!-- Carta Activa -->
         <div class="glass-pink rounded-2xl p-5 mt-1 space-y-4">
@@ -651,6 +645,19 @@
     </div>
   </div>
 
+  <!-- MODAL PROPIO PARA EDITAR / CONFIRMAR (reemplaza las ventanitas del navegador, que fallan en iPhone) -->
+  <div id="ask-modal" class="fixed inset-0 z-[60] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-box glass rounded-2xl max-w-md w-full p-5 space-y-3">
+      <p id="ask-title" class="text-base text-white font-medium"></p>
+      <textarea id="ask-input" rows="3" class="w-full bg-midnight/90 border border-rose-400/40 rounded-xl p-3 text-base text-white"></textarea>
+      <div id="ask-extra"></div>
+      <div class="flex gap-2">
+        <button id="ask-ok" class="flex-1 bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold py-2.5 rounded-xl">Guardar</button>
+        <button id="ask-cancel" class="flex-1 bg-navylight border border-white/15 text-slate-300 py-2.5 rounded-xl">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL ACTIVIDAD DE CADA UNO -->
   <div id="activity-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('activity-modal')">
     <div class="modal-box glass rounded-2xl max-w-md w-full p-5 space-y-3 max-h-[85vh] overflow-y-auto">
@@ -762,31 +769,21 @@
     };
 
     const REWARDS = [
-      'Elegir la peli de hoy + 10 minutos de masajes',
-      'Desayuno en la cama preparado por quien perdió',
-      'Una carta escrita a mano para quien ganó',
-      'Noche de mimos: quien ganó elige peli, comida y postre',
-      'Masajes de 15 minutos con música linda',
-      'Una cita sorpresa organizada por quien perdió',
-      'Su postre favorito, comprado o hecho con amor',
-      'Una playlist armada especialmente para quien ganó',
-      'Picnic en casa con todo lo que le gusta a quien ganó',
-      'Baño relajante preparado: velas, música y toalla calentita',
-      'Un día libre de tareas: quien perdió se encarga de todo',
-      'Abrazo de 5 minutos sin soltar + 3 cumplidos sinceros',
-      'Quien ganó elige el plan del finde',
-      'Imprimir una foto linda de los dos para enmarcar',
-      'Merienda especial en el café que elija quien ganó',
-      'Dormir abrazados como quiera quien ganó',
-      'Cocinarle su comida favorita',
-      'Bailar juntos su canción en el living',
-      'Un ramito de flores o un detalle sorpresa',
-      'Charla de almohada hasta que se duerma',
-      'Masaje de pies + mate o té preparado',
-      'Escribirle 5 cosas que amás de su forma de ser',
-      'Ver el atardecer juntos donde elija quien ganó',
-      'Una tarde de juegos de mesa con premio extra',
-      'Mimos y cosquillas en la espalda hasta que diga basta'
+      'No cocinar hoy: cocina el que perdió',
+      'Vale por un veto a una actividad',
+      'Vale por una actividad que el ganador disfrute mucho',
+      'Imprimir una foto de los dos',
+      'Comprarle al ganador su postre favorito',
+      'El ganador elige la ropa que se pone el otro mañana',
+      'El que perdió lava los platos 3 días',
+      'El que perdió hace las compras del súper',
+      'El ganador elige la peli o la serie de la semana',
+      'Vale por una salida adonde quiera el ganador',
+      'El que perdió saca la basura toda la semana',
+      'Vale por un "sí" a un plan del ganador',
+      'El que perdió prepara el desayuno mañana',
+      'El ganador tiene el control remoto todo el día',
+      'Vale por dormir hasta tarde sin que lo despierten'
     ];
 
     const DEFAULT_CHALLENGES = [
@@ -871,9 +868,9 @@
       appId: '1:376659001948:web:cf9015cc30e45819645c99'
     };
     // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
-    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'activity', 'questionEdits', 'agenda', 'foodChat', 'foodChosen', 'foodYesterday', 'dailyQ', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
+    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'activity', 'questionEdits', 'rewardList', 'agenda', 'foodChat', 'foodChosen', 'foodYesterday', 'dailyQ', 'dailyQPrev', 'ingSwap', 'ingDay', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
     const MEDIA_KEYS = ['avatars', 'capsulePhotos'];
-    const ARRAY_KEYS = ['completedChallenges', 'customChallenges', 'tasks', 'dates'];
+    const ARRAY_KEYS = ['rewardList', 'completedChallenges', 'customChallenges', 'tasks', 'dates'];
     let fbDb = null, fbUser = null, lastSynced = {}, listeners = [];
 
     const cloudReady = () => typeof firebase !== 'undefined' && !FIREBASE_CONFIG.apiKey.startsWith('PEGAR');
@@ -1122,8 +1119,8 @@
       linkMsg('Código copiado. Pasáselo a tu pareja.');
     }
 
-    function unlinkPhone() {
-      if (!confirm('¿Desvincular este celular? Los datos quedan guardados acá, pero dejan de sincronizarse.')) return;
+    async function unlinkPhone() {
+      if (!(await askYes('¿Desvincular este celular? Los datos quedan guardados acá, pero dejan de sincronizarse.', 'Desvincular'))) return;
       listeners.forEach(off => off());
       listeners = [];
       if (fbDb && fbUser) fbDb.ref(`parejas/${state.cloud.room}/members/${fbUser.uid}`).remove().catch(() => {});
@@ -2110,6 +2107,79 @@
     }
 
 
+
+    // ===== PLANILLA DE GOOGLE (preguntas e ingredientes sin tocar el código) =====
+    const SHEET_ID = '1iZyDC2qnnxnMVpjX8p0lqVzKu3pjfHJadd4jm3R6Cws';
+    const BUILTIN_Q = JSON.parse(JSON.stringify(QUESTIONS));
+    const DECK_LABELS = { recuerdos: '🌱 Infancia y recuerdos', nivel1: '🏠 Convivencia', nivel2: '💗 Profundas', nivel3: '🔥 Sin filtro', incomodas: '🫣 Incómodas y profundas', hot: '🌶️ Hot', calificar: '⭐ Calificá' };
+    const DECK_KEYS = { 'infancia y recuerdos': 'recuerdos', 'recuerdos': 'recuerdos', 'convivencia': 'nivel1', 'profundas': 'nivel2', 'sin filtro': 'nivel3', 'incómodas y profundas': 'incomodas', 'incomodas y profundas': 'incomodas', 'incómodas': 'incomodas', 'hot': 'hot', 'calificá': 'calificar', 'califica': 'calificar' };
+    let QKEYS = {};
+    const qk = (d, i) => (QKEYS[d] && QKEYS[d][i]) || `${d}_${i}`;
+    function findQKey(key) {
+      for (const d of Object.keys(QUESTIONS)) for (let i = 0; i < QUESTIONS[d].length; i++) if (qk(d, i) === key) return [d, i];
+      return null;
+    }
+    function parseCSV(t) {
+      const rows = []; let row = [], cur = '', q = false;
+      for (let i = 0; i < t.length; i++) {
+        const c = t[i];
+        if (q) { if (c === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+        else if (c === '"') q = true;
+        else if (c === ',') { row.push(cur); cur = ''; }
+        else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+        else cur += c;
+      }
+      if (cur || row.length) { row.push(cur); rows.push(row); }
+      return rows;
+    }
+    const hashTxt = str => { let h = 7; for (const ch of str) h = (h * 31 + ch.codePointAt(0)) | 0; return Math.abs(h).toString(36); };
+    const slug = str => str.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_');
+    function applySheet(data) {
+      if (data.q && data.q.length) {
+        const Q = {}, K = {};
+        data.q.forEach(r => {
+          const mazo = (r[0] || '').trim(), preg = (r[1] || '').trim();
+          if (!mazo || !preg || (r[2] || '').trim()) return;
+          const norm = mazo.toLowerCase();
+          const key = DECK_KEYS[norm] || ('m_' + slug(norm));
+          if (!DECK_LABELS[key]) DECK_LABELS[key] = '🃏 ' + mazo;
+          (Q[key] = Q[key] || []).push(preg);
+          const bi = (BUILTIN_Q[key] || []).indexOf(preg);
+          (K[key] = K[key] || []).push(bi >= 0 ? `${key}_${bi}` : `${key}_h${hashTxt(preg)}`);
+        });
+        if (Object.keys(Q).length) {
+          Object.keys(QUESTIONS).forEach(k => delete QUESTIONS[k]);
+          Object.assign(QUESTIONS, Q);
+          QKEYS = K;
+        }
+      }
+      if (data.i && data.i.length) {
+        const L = data.i.filter(r => (r[0] || '').trim() && !(r[7] || '').trim()).map(r => [
+          r[0].trim(), (r[1] || '').trim() || '🍽️', (r[2] || '').trim() || 'Verdura', r[3] || '', r[4] || '', r[5] || '',
+          (r[6] || '').split(';').map(x => x.trim()).filter(Boolean)
+        ]);
+        if (L.length) { INGREDIENTS.length = 0; L.forEach(x => INGREDIENTS.push(x)); }
+      }
+    }
+    function loadSheetCache() {
+      try { const c = localStorage.getItem('av_sheet'); if (c) applySheet(JSON.parse(c)); } catch (e) {}
+    }
+    async function loadSheet() {
+      try {
+        const get = async sh => {
+          const r = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(sh)}`, { cache: 'no-store' });
+          if (!r.ok) throw new Error('sheet');
+          return parseCSV(await r.text()).slice(1);
+        };
+        const [q, i] = await Promise.all([get('Preguntas'), get('Ingredientes')]);
+        if (!q.length && !i.length) return;
+        const str = JSON.stringify({ q, i });
+        let old = '';
+        try { old = localStorage.getItem('av_sheet') || ''; localStorage.setItem('av_sheet', str); } catch (e) {}
+        if (str !== old) { applySheet({ q, i }); dayCache = null; renderAll(); }
+      } catch (e) {}
+    }
+
     // ===== MI DÍA: agenda de cada uno (hoy y mañana) =====
     let agendaView = 'hoy';
     function dayPlus(n) {
@@ -2174,49 +2244,78 @@
     // ===== INGREDIENTE ESTRELLA DEL DÍA =====
     const CAT_COLOR = { 'Proteína': '#F87171', 'Verdura': '#34D399', 'Hidrato': '#FBBF24', 'Cereal': '#FBBF24', 'Legumbre': '#FB923C', 'Fruta': '#F472B6', 'Lácteo': '#60A5FA', 'Grasa buena': '#A3E635', 'Antojo saludable': '#C084FC' };
     const INGREDIENTS = [
-      ['Pollo', '🍗', 'Proteína', 'Es la carne más consumida del mundo: se comen más de 70 mil millones de pollos por año.', 'Proteína de alta calidad, vitaminas B3 y B6 y poca grasa (sin piel).', 'Mantener los músculos y tener energía pareja durante el día.'],
-      ['Carne picada', '🥩', 'Proteína', 'La carne picada ya se comía en la antigua Roma, mucho antes de la hamburguesa.', 'Hierro, zinc, vitamina B12 y proteína.', 'Prevenir el cansancio y la anemia; ideal en días de mucho desgaste.'],
-      ['Cerdo', '🐖', 'Proteína', 'El solomillo de cerdo tiene casi tan poca grasa como la pechuga de pollo.', 'Proteína, vitamina B1, zinc y selenio.', 'Convertir la comida en energía y cuidar el sistema nervioso.'],
-      ['Atún', '🐟', 'Proteína', 'Un atún rojo puede nadar a más de 70 km/h.', 'Omega 3, proteína y vitamina D.', 'El corazón, la concentración y el buen humor.'],
-      ['Huevo', '🥚', 'Proteína', 'El color de la cáscara depende de la raza de la gallina, no de lo nutritivo que sea.', 'Proteína completa, colina, vitamina B12 y luteína.', 'La memoria, la vista y dar saciedad por más tiempo.'],
-      ['Berenjena', '🍆', 'Verdura', 'Botánicamente es una fruta y es pariente del tomate y de la papa.', 'Fibra, antioxidantes (sobre todo en la cáscara violeta) y pocas calorías.', 'La digestión y cuidar el corazón.'],
-      ['Zapallito', '🥒', 'Verdura', 'Su flor también se come: rellena y frita es un manjar en Italia.', 'Agua, potasio, vitamina C y muy pocas calorías.', 'Hidratar y comer liviano a la noche.'],
-      ['Zapallo', '🎃', 'Verdura', 'Es americano: los pueblos originarios lo cultivaban hace más de 8.000 años.', 'Betacaroteno (vitamina A), fibra y potasio.', 'La piel, la vista y las defensas.'],
-      ['Espinaca', '🥬', 'Verdura', 'Popeye la hizo famosa por un error: se creía que tenía diez veces más hierro del que tiene.', 'Hierro, ácido fólico, magnesio y vitamina K.', 'Los músculos, los huesos y bajar el cansancio.'],
-      ['Brócoli', '🥦', 'Verdura', 'Lo que comemos son flores que todavía no se abrieron.', 'Vitamina C (más que una naranja), fibra y sulforafano.', 'Las defensas y la digestión.'],
-      ['Zanahoria', '🥕', 'Verdura', 'Las primeras zanahorias eran violetas; las naranjas aparecieron en Holanda.', 'Betacaroteno, fibra y potasio.', 'La vista y la piel.'],
-      ['Tomate', '🍅', 'Verdura', 'Llegó a Europa desde América y al principio se creía venenoso.', 'Licopeno, vitamina C y mucha agua.', 'Cuidar el corazón y proteger la piel del sol.'],
-      ['Morrón', '🫑', 'Verdura', 'El morrón rojo es el verde ya maduro y tiene casi el doble de vitamina C.', 'Vitamina C, vitamina A y antioxidantes.', 'Las defensas y absorber mejor el hierro.'],
-      ['Cebolla', '🧅', 'Verdura', 'Hace llorar por un gas que libera al cortarla; enfriarla antes ayuda.', 'Prebióticos, quercetina y vitamina C.', 'La flora intestinal y las defensas.'],
-      ['Champiñones', '🍄', 'Verdura', 'No son vegetales: los hongos son más parientes de los animales que de las plantas.', 'Vitaminas B, selenio, potasio y muy pocas calorías.', 'Dar sabor sin grasa y cuidar las defensas.'],
-      ['Papa', '🥔', 'Hidrato', 'Fue el primer vegetal cultivado en el espacio, en 1995.', 'Hidratos, potasio y vitamina C (sobre todo con cáscara).', 'Recargar energía y cuidar la presión arterial.'],
-      ['Batata', '🍠', 'Hidrato', 'No es pariente de la papa: es de la familia de las campanillas.', 'Hidratos de absorción lenta, fibra y vitamina A.', 'Una energía que dura y la vista.'],
-      ['Arroz', '🍚', 'Cereal', 'Alimenta a más de la mitad de la población del mundo.', 'Hidratos y algo de proteína; el integral suma fibra y magnesio.', 'Energía para el día y una digestión liviana.'],
-      ['Fideos', '🍝', 'Cereal', 'En Italia existen más de 350 formas de pasta.', 'Hidratos, algo de proteína y vitaminas B.', 'Recuperar energía después de un día largo o de entrenar.'],
-      ['Lentejas', '🫘', 'Legumbre', 'En Italia se comen en Año Nuevo porque dicen que traen plata.', 'Proteína vegetal, hierro, fibra y ácido fólico.', 'La saciedad, el tránsito intestinal y la energía.'],
-      ['Garbanzos', '🫘', 'Legumbre', 'Con ellos se hace el hummus, una receta de hace más de 800 años.', 'Proteína vegetal, fibra, hierro y magnesio.', 'Mantener estable el azúcar en sangre.'],
-      ['Porotos', '🫘', 'Legumbre', 'Son protagonistas del locro, que se come en Argentina desde antes de la independencia.', 'Proteína vegetal, fibra y potasio.', 'La digestión y el corazón.'],
-      ['Queso', '🧀', 'Lácteo', 'Hay más de 2.000 variedades de queso en el mundo.', 'Calcio, proteína y vitamina B12.', 'Los huesos y los dientes.'],
-      ['Yogur natural', '🥛', 'Lácteo', 'Es leche fermentada por bacterias buenas que siguen vivas cuando lo comemos.', 'Probióticos, calcio y proteína.', 'La flora intestinal y la digestión.'],
-      ['Ricota', '🧀', 'Lácteo', 'Su nombre significa "recocida" en italiano.', 'Proteína, calcio y poca grasa.', 'Comidas livianas que igual llenan.'],
-      ['Crema', '🥛', 'Lácteo', 'La crema chantilly se inventó en un castillo francés en el siglo XVII.', 'Grasas y vitamina A.', 'Dar cremosidad a salsas y postres; mejor en poca cantidad.'],
-      ['Palta', '🥑', 'Grasa buena', 'No madura en el árbol: empieza a ablandarse recién cuando se corta.', 'Grasas saludables, potasio y vitamina E.', 'El corazón y la piel.'],
-      ['Nueces', '🌰', 'Grasa buena', 'Su forma parecida a un cerebro no es casualidad: son de lo mejor para él.', 'Omega 3 vegetal, magnesio y antioxidantes.', 'La memoria y el colesterol.'],
-      ['Avena', '🥣', 'Cereal', 'En Escocia se come hace siglos como porridge en el desayuno.', 'Fibra soluble, hidratos lentos y hierro.', 'Bajar el colesterol y dar saciedad.'],
-      ['Salmón', '🐟', 'Proteína', 'Nace en un río, vive en el mar y vuelve al mismo río para reproducirse.', 'Omega 3, proteína y vitamina D.', 'El corazón, el cerebro y el ánimo.'],
-      ['Merluza', '🐟', 'Proteína', 'Es el pescado más consumido en Argentina.', 'Proteína liviana, fósforo y yodo.', 'Comer liviano y cuidar la tiroides.'],
-      ['Choclo', '🌽', 'Cereal', 'Cada choclo tiene siempre un número par de hileras.', 'Hidratos, fibra y luteína.', 'La energía y la vista.'],
-      ['Banana', '🍌', 'Fruta', 'Botánicamente es una baya, y es apenas radiactiva por su potasio (no pasa nada).', 'Potasio, hidratos y vitamina B6.', 'Evitar calambres y dar energía rápida.'],
-      ['Manzana', '🍎', 'Fruta', 'Flota en el agua porque una cuarta parte es aire.', 'Fibra (pectina), vitamina C y antioxidantes.', 'La digestión y calmar el antojo de dulce.'],
-      ['Limón', '🍋', 'Fruta', 'Los marineros lo llevaban en los barcos para no enfermarse de escorbuto.', 'Vitamina C y ácido cítrico.', 'Absorber mejor el hierro de las comidas y las defensas.'],
-      ['Ajo', '🧄', 'Verdura', 'Los obreros de las pirámides de Egipto lo comían para tener fuerza.', 'Alicina, antioxidantes y vitaminas B.', 'Las defensas y la circulación.'],
-      ['Quinoa', '🌾', 'Cereal', 'Los incas la llamaban "el grano madre".', 'Proteína completa, fibra, hierro y magnesio.', 'Reemplazar el arroz sumando más proteína.'],
-      ['Repollo', '🥬', 'Verdura', 'El chucrut, que es repollo fermentado, alimentó a los marineros en viajes larguísimos.', 'Vitamina C, vitamina K y fibra.', 'La digestión y las defensas.'],
-      ['Lechuga', '🥗', 'Verdura', 'Los antiguos egipcios la consideraban afrodisíaca.', 'Agua, fibra, vitamina K y folatos.', 'Hidratar y sumar volumen con pocas calorías.'],
-      ['Arvejas', '🟢', 'Legumbre', 'Mendel descubrió las leyes de la herencia estudiando arvejas.', 'Proteína vegetal, fibra y vitamina C.', 'La saciedad y el tránsito intestinal.'],
-      ['Chocolate amargo', '🍫', 'Antojo saludable', 'Los aztecas usaban las semillas de cacao como moneda.', 'Magnesio, hierro y antioxidantes (desde 70% de cacao).', 'El ánimo y el antojo de dulce, con moderación.']
+      ['Pollo', '🍗', 'Proteína', 'Es la carne más consumida del mundo: se comen más de 70 mil millones de pollos por año.', 'Proteína de alta calidad, vitaminas B3 y B6 y poca grasa (sin piel).', 'Mantener los músculos y tener energía pareja durante el día.', ["Pollo al horno con papas", "Wok de pollo y verduras", "Tacos de pollo"]],
+      ['Carne picada', '🥩', 'Proteína', 'La carne picada ya se comía en la antigua Roma, mucho antes de la hamburguesa.', 'Hierro, zinc, vitamina B12 y proteína.', 'Prevenir el cansancio y la anemia; ideal en días de mucho desgaste.', ["Berenjenas rellenas", "Hamburguesas caseras", "Pastel de papas"]],
+      ['Cerdo', '🐖', 'Proteína', 'El solomillo de cerdo tiene casi tan poca grasa como la pechuga de pollo.', 'Proteína, vitamina B1, zinc y selenio.', 'Convertir la comida en energía y cuidar el sistema nervioso.', ["Bondiola a la cerveza", "Cerdo agridulce", "Sándwich de bondiola"]],
+      ['Atún', '🐟', 'Proteína', 'Un atún rojo puede nadar a más de 70 km/h.', 'Omega 3, proteína y vitamina D.', 'El corazón, la concentración y el buen humor.', ["Tarta de atún", "Ensalada de atún, papa y huevo", "Fideos con atún y tomate"]],
+      ['Huevo', '🥚', 'Proteína', 'El color de la cáscara depende de la raza de la gallina, no de lo nutritivo que sea.', 'Proteína completa, colina, vitamina B12 y luteína.', 'La memoria, la vista y dar saciedad por más tiempo.', ["Tortilla de papas", "Revuelto gramajo", "Shakshuka"]],
+      ['Berenjena', '🍆', 'Verdura', 'Botánicamente es una fruta y es pariente del tomate y de la papa.', 'Fibra, antioxidantes (sobre todo en la cáscara violeta) y pocas calorías.', 'La digestión y cuidar el corazón.', ["Berenjenas rellenas con carne picada", "Milanesas de berenjena", "Escabeche de berenjenas"]],
+      ['Zapallito', '🥒', 'Verdura', 'Su flor también se come: rellena y frita es un manjar en Italia.', 'Agua, potasio, vitamina C y muy pocas calorías.', 'Hidratar y comer liviano a la noche.', ["Zapallitos rellenos", "Tortilla de zapallitos", "Budín de zapallitos"]],
+      ['Zapallo', '🎃', 'Verdura', 'Es americano: los pueblos originarios lo cultivaban hace más de 8.000 años.', 'Betacaroteno (vitamina A), fibra y potasio.', 'La piel, la vista y las defensas.', ["Puré de zapallo", "Sopa crema de zapallo", "Zapallo al horno con queso"]],
+      ['Espinaca', '🥬', 'Verdura', 'Popeye la hizo famosa por un error: se creía que tenía diez veces más hierro del que tiene.', 'Hierro, ácido fólico, magnesio y vitamina K.', 'Los músculos, los huesos y bajar el cansancio.', ["Tarta de espinaca y ricota", "Canelones de verdura", "Omelette de espinaca"]],
+      ['Brócoli', '🥦', 'Verdura', 'Lo que comemos son flores que todavía no se abrieron.', 'Vitamina C (más que una naranja), fibra y sulforafano.', 'Las defensas y la digestión.', ["Brócoli gratinado", "Fideos con brócoli y ajo", "Tarta de brócoli"]],
+      ['Zanahoria', '🥕', 'Verdura', 'Las primeras zanahorias eran violetas; las naranjas aparecieron en Holanda.', 'Betacaroteno, fibra y potasio.', 'La vista y la piel.', ["Ensalada de zanahoria y huevo", "Budín de zanahoria", "Zanahorias glaseadas"]],
+      ['Tomate', '🍅', 'Verdura', 'Llegó a Europa desde América y al principio se creía venenoso.', 'Licopeno, vitamina C y mucha agua.', 'Cuidar el corazón y proteger la piel del sol.', ["Salsa de tomate casera", "Tomates rellenos", "Bruschettas"]],
+      ['Morrón', '🫑', 'Verdura', 'El morrón rojo es el verde ya maduro y tiene casi el doble de vitamina C.', 'Vitamina C, vitamina A y antioxidantes.', 'Las defensas y absorber mejor el hierro.', ["Morrones rellenos", "Pollo al verdeo con morrón", "Fajitas"]],
+      ['Cebolla', '🧅', 'Verdura', 'Hace llorar por un gas que libera al cortarla; enfriarla antes ayuda.', 'Prebióticos, quercetina y vitamina C.', 'La flora intestinal y las defensas.', ["Fainá con cebolla", "Pollo a la cebolla", "Tarta de cebolla"]],
+      ['Champiñones', '🍄', 'Verdura', 'No son vegetales: los hongos son más parientes de los animales que de las plantas.', 'Vitaminas B, selenio, potasio y muy pocas calorías.', 'Dar sabor sin grasa y cuidar las defensas.', ["Risotto de champiñones", "Champiñones al ajillo", "Pollo a la crema con champiñones"]],
+      ['Papa', '🥔', 'Hidrato', 'Fue el primer vegetal cultivado en el espacio, en 1995.', 'Hidratos, potasio y vitamina C (sobre todo con cáscara).', 'Recargar energía y cuidar la presión arterial.', ["Papas al horno", "Tortilla de papas", "Ñoquis caseros"]],
+      ['Batata', '🍠', 'Hidrato', 'No es pariente de la papa: es de la familia de las campanillas.', 'Hidratos de absorción lenta, fibra y vitamina A.', 'Una energía que dura y la vista.', ["Batatas al horno con miel", "Puré de batata", "Bastones de batata"]],
+      ['Arroz', '🍚', 'Cereal', 'Alimenta a más de la mitad de la población del mundo.', 'Hidratos y algo de proteína; el integral suma fibra y magnesio.', 'Energía para el día y una digestión liviana.', ["Arroz con pollo", "Risotto", "Arroz salteado con verduras"]],
+      ['Fideos', '🍝', 'Cereal', 'En Italia existen más de 350 formas de pasta.', 'Hidratos, algo de proteína y vitaminas B.', 'Recuperar energía después de un día largo o de entrenar.', ["Fideos con boloñesa", "Fideos a la crema", "Fideos salteados con verduras"]],
+      ['Lentejas', '🫘', 'Legumbre', 'En Italia se comen en Año Nuevo porque dicen que traen plata.', 'Proteína vegetal, hierro, fibra y ácido fólico.', 'La saciedad, el tránsito intestinal y la energía.', ["Guiso de lentejas", "Hamburguesas de lentejas", "Ensalada de lentejas"]],
+      ['Garbanzos', '🫘', 'Legumbre', 'Con ellos se hace el hummus, una receta de hace más de 800 años.', 'Proteína vegetal, fibra, hierro y magnesio.', 'Mantener estable el azúcar en sangre.', ["Hummus con verduras", "Garbanzos salteados", "Guiso de garbanzos"]],
+      ['Porotos', '🫘', 'Legumbre', 'Son protagonistas del locro, que se come en Argentina desde antes de la independencia.', 'Proteína vegetal, fibra y potasio.', 'La digestión y el corazón.', ["Locro", "Ensalada de porotos", "Chili con carne"]],
+      ['Queso', '🧀', 'Lácteo', 'Hay más de 2.000 variedades de queso en el mundo.', 'Calcio, proteína y vitamina B12.', 'Los huesos y los dientes.', ["Fondue casera", "Pizza casera", "Sándwich tostado"]],
+      ['Yogur natural', '🥛', 'Lácteo', 'Es leche fermentada por bacterias buenas que siguen vivas cuando lo comemos.', 'Probióticos, calcio y proteína.', 'La flora intestinal y la digestión.', ["Bowl de yogur con frutas", "Salsa de yogur para carnes", "Pollo marinado en yogur"]],
+      ['Ricota', '🧀', 'Lácteo', 'Su nombre significa "recocida" en italiano.', 'Proteína, calcio y poca grasa.', 'Comidas livianas que igual llenan.', ["Ravioles de ricota", "Tarta de ricota", "Panqueques de ricota"]],
+      ['Crema', '🥛', 'Lácteo', 'La crema chantilly se inventó en un castillo francés en el siglo XVII.', 'Grasas y vitamina A.', 'Dar cremosidad a salsas y postres; mejor en poca cantidad.', ["Fideos a la crema", "Pollo a la crema", "Postre con crema y frutillas"]],
+      ['Palta', '🥑', 'Grasa buena', 'No madura en el árbol: empieza a ablandarse recién cuando se corta.', 'Grasas saludables, potasio y vitamina E.', 'El corazón y la piel.', ["Tostadas con palta y huevo", "Guacamole", "Ensalada con palta"]],
+      ['Nueces', '🌰', 'Grasa buena', 'Su forma parecida a un cerebro no es casualidad: son de lo mejor para él.', 'Omega 3 vegetal, magnesio y antioxidantes.', 'La memoria y el colesterol.', ["Ensalada con nueces", "Budín de nueces", "Salsa de nueces para pasta"]],
+      ['Avena', '🥣', 'Cereal', 'En Escocia se come hace siglos como porridge en el desayuno.', 'Fibra soluble, hidratos lentos y hierro.', 'Bajar el colesterol y dar saciedad.', ["Panqueques de avena", "Galletitas de avena", "Avena con frutas"]],
+      ['Salmón', '🐟', 'Proteína', 'Nace en un río, vive en el mar y vuelve al mismo río para reproducirse.', 'Omega 3, proteína y vitamina D.', 'El corazón, el cerebro y el ánimo.', ["Salmón al horno con limón", "Salmón con puré", "Bowl de salmón y arroz"]],
+      ['Merluza', '🐟', 'Proteína', 'Es el pescado más consumido en Argentina.', 'Proteína liviana, fósforo y yodo.', 'Comer liviano y cuidar la tiroides.', ["Merluza al horno", "Buñuelos de merluza", "Merluza a la provenzal"]],
+      ['Choclo', '🌽', 'Cereal', 'Cada choclo tiene siempre un número par de hileras.', 'Hidratos, fibra y luteína.', 'La energía y la vista.', ["Humita", "Pastel de choclo", "Ensalada con choclo"]],
+      ['Banana', '🍌', 'Fruta', 'Botánicamente es una baya, y es apenas radiactiva por su potasio (no pasa nada).', 'Potasio, hidratos y vitamina B6.', 'Evitar calambres y dar energía rápida.', ["Licuado de banana", "Panqueques de banana", "Budín de banana"]],
+      ['Manzana', '🍎', 'Fruta', 'Flota en el agua porque una cuarta parte es aire.', 'Fibra (pectina), vitamina C y antioxidantes.', 'La digestión y calmar el antojo de dulce.', ["Tarta de manzana", "Manzanas asadas", "Ensalada Waldorf"]],
+      ['Limón', '🍋', 'Fruta', 'Los marineros lo llevaban en los barcos para no enfermarse de escorbuto.', 'Vitamina C y ácido cítrico.', 'Absorber mejor el hierro de las comidas y las defensas.', ["Pollo al limón", "Pescado al limón", "Lemon pie"]],
+      ['Ajo', '🧄', 'Verdura', 'Los obreros de las pirámides de Egipto lo comían para tener fuerza.', 'Alicina, antioxidantes y vitaminas B.', 'Las defensas y la circulación.', ["Fideos al ajo y aceite", "Pollo al ajillo", "Pan de ajo"]],
+      ['Quinoa', '🌾', 'Cereal', 'Los incas la llamaban "el grano madre".', 'Proteína completa, fibra, hierro y magnesio.', 'Reemplazar el arroz sumando más proteína.', ["Ensalada de quinoa", "Hamburguesas de quinoa", "Quinoa salteada con verduras"]],
+      ['Repollo', '🥬', 'Verdura', 'El chucrut, que es repollo fermentado, alimentó a los marineros en viajes larguísimos.', 'Vitamina C, vitamina K y fibra.', 'La digestión y las defensas.', ["Ensalada coleslaw", "Repollo salteado", "Niños envueltos"]],
+      ['Lechuga', '🥗', 'Verdura', 'Los antiguos egipcios la consideraban afrodisíaca.', 'Agua, fibra, vitamina K y folatos.', 'Hidratar y sumar volumen con pocas calorías.', ["Ensalada César", "Wraps de lechuga", "Ensalada completa"]],
+      ['Arvejas', '🟢', 'Legumbre', 'Mendel descubrió las leyes de la herencia estudiando arvejas.', 'Proteína vegetal, fibra y vitamina C.', 'La saciedad y el tránsito intestinal.', ["Arroz con arvejas", "Ensalada rusa", "Guiso con arvejas"]],
+      ['Chocolate amargo', '🍫', 'Antojo saludable', 'Los aztecas usaban las semillas de cacao como moneda.', 'Magnesio, hierro y antioxidantes (desde 70% de cacao).', 'El ánimo y el antojo de dulce, con moderación.', ["Brownies", "Mousse de chocolate", "Frutillas bañadas en chocolate"]]
     ];
     const ingOf = day => INGREDIENTS[((Math.floor(Date.parse(day + 'T12:00:00Z') / 86400000)) * 7 + 2) % INGREDIENTS.length];
+
+    function todayIng() {
+      const t = todayAR(), find = n => INGREDIENTS.find(x => x[0] === n);
+      if (state.ingSwap && state.ingSwap.day === t && find(state.ingSwap.name)) return find(state.ingSwap.name);
+      if (state.ingDay && state.ingDay.day === t && find(state.ingDay.name)) return find(state.ingDay.name);
+      const b = ingOf(t);
+      state.ingDay = { day: t, name: b[0] };
+      saveState();
+      return b;
+    }
+    let showSug = false;
+    function toggleSug() { showSug = !showSug; FX.sonar('click'); renderFood(); }
+    function useSug(i) {
+      const s = (todayIng()[6] || [])[i];
+      const inp = document.getElementById('food-input');
+      if (s && inp) { inp.value = s; inp.focus(); }
+    }
+    function swapIngredient() {
+      const t = todayAR();
+      if (state.ingSwap && state.ingSwap.day === t) { FX.cartel('Ya cambiaron el ingrediente hoy'); return; }
+      const cur = todayIng()[0], prev = state.foodYesterday && state.foodYesterday.ing;
+      const pool = INGREDIENTS.filter(x => x[0] !== cur && x[0] !== prev);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      state.ingSwap = { day: t, name: pick[0], by: state.activeUser };
+      saveState();
+      notifyPartner(`🔀 ${state[state.activeUser].name} cambió el ingrediente`, `Hoy: ${pick[1]} ${pick[0]}`);
+      renderFood();
+      FX.emoji(pick[1]); FX.sonar('ok');
+    }
 
     function foodMsgs() {
       return Object.entries(state.foodChat || {}).filter(([, m]) => m && m.text).map(([id, m]) => ({ ...m, id })).sort((a, b) => a.t - b.t);
@@ -2226,7 +2325,8 @@
       if (!box) return;
       const fi0 = document.getElementById('food-input');
       const draft = fi0 ? fi0.value : '', hadFocus = fi0 && document.activeElement === fi0;
-      const [name, emo, cat, dato, sirve, ayuda] = ingOf(todayAR());
+      const [name, emo, cat, dato, sirve, ayuda, sugs] = todayIng();
+      const swapped = state.ingSwap && state.ingSwap.day === todayAR();
       const me = state.activeUser, chosen = state.foodChosen && state.foodChosen.day === todayAR() ? state.foodChosen : null;
       const fy = state.foodYesterday;
       const yLine = fy && fy.text
@@ -2237,15 +2337,24 @@
         <div class="flex items-center gap-3 mt-2">
           <span class="text-5xl leading-none">${emo}</span>
           <div class="min-w-0">
-            <p class="text-xl font-medium text-white leading-tight">${name}</p>
-            <span class="inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-full" style="color:${CAT_COLOR[cat]};background:${CAT_COLOR[cat]}22;border:1px solid ${CAT_COLOR[cat]}55">${cat}</span>
+            <p class="text-xl font-medium text-white leading-tight">${esc(name)}</p>
+            <span class="inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-full" style="color:${CAT_COLOR[cat] || '#94A3B8'};background:${CAT_COLOR[cat] || '#94A3B8'}22;border:1px solid ${CAT_COLOR[cat] || '#94A3B8'}55">${esc(cat)}</span>
           </div>
         </div>
         <div class="space-y-1.5 mt-2 text-sm leading-relaxed">
-          <p><b class="text-emerald-300">💡 Dato curioso:</b> <span class="text-slate-200">${dato}</span></p>
-          <p><b class="text-emerald-300">🧪 Qué aporta:</b> <span class="text-slate-200">${sirve}</span></p>
-          <p><b class="text-emerald-300">💪 En qué ayuda:</b> <span class="text-slate-200">${ayuda}</span></p>
+          <p><b class="text-emerald-300">💡 Dato curioso:</b> <span class="text-slate-200">${esc(dato)}</span></p>
+          <p><b class="text-emerald-300">🧪 Qué aporta:</b> <span class="text-slate-200">${esc(sirve)}</span></p>
+          <p><b class="text-emerald-300">💪 En qué ayuda:</b> <span class="text-slate-200">${esc(ayuda)}</span></p>
         </div>
+        <div class="flex flex-wrap gap-2 mt-2.5">
+          <button onclick="toggleSug()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-100"><i class="ti ti-bulb"></i> Sugerencias</button>
+          <button onclick="swapIngredient()" class="text-xs font-semibold px-3 py-1.5 rounded-full border ${swapped ? 'border-white/10 text-slate-500' : 'border-white/20 text-slate-200 bg-white/5'}"><i class="ti ti-arrows-shuffle"></i> ${swapped ? 'Ya se cambió hoy' : 'Otro ingrediente (1 por día)'}</button>
+        </div>
+        ${showSug ? `<div class="mt-2 rounded-xl bg-black/25 border border-emerald-400/25 p-2.5">
+          <p class="text-xs text-emerald-200 mb-1.5">Ideas con ${esc(name.toLowerCase())} (tocá una para proponerla):</p>
+          <div class="flex flex-wrap gap-1.5">${(sugs || []).map((x, i) => `<button onclick="useSug(${i})" class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-100 border border-emerald-400/30">${esc(x)}</button>`).join('') || '<span class="text-xs text-slate-400">Sin sugerencias cargadas para este ingrediente.</span>'}</div>
+          ${aiButton(`Dame 3 recetas caseras, fáciles y ricas con ${name} para una pareja en Argentina, con ingredientes y pasos cortos.`)}
+        </div>` : ''}
         ${chosen ? `<div class="mt-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 p-2.5 text-sm text-emerald-100"><i class="ti ti-check"></i> Hoy comen: <b>${esc(chosen.text)}</b> <span class="text-xs text-emerald-300/80">(idea de ${esc(state[chosen.by] ? state[chosen.by].name : '')})</span></div>` : ''}
         <div class="mt-3 border-t border-white/10 pt-2.5">
           <p class="text-xs text-slate-300 mb-1.5"><i class="ti ti-chef-hat"></i> ¿Qué cocinamos con ${name.toLowerCase()}? ${chosen ? '' : '<span class="text-emerald-300">Si el otro elige tu idea, ganás +30 pts</span>'}</p>
@@ -2291,7 +2400,7 @@
       const m = (state.foodChat || {})[id];
       if (!m || m.from === state.activeUser) return;
       if (state.foodChosen && state.foodChosen.day === todayAR()) return;
-      state.foodChosen = { id, text: m.text, by: m.from, day: todayAR(), ing: ingOf(todayAR())[0] };
+      state.foodChosen = { id, text: m.text, by: m.from, day: todayAR(), ing: todayIng()[0] };
       state[m.from].score = (state[m.from].score || 0) + 30;
       saveState();
       renderScoreboard();
@@ -2302,9 +2411,9 @@
       FX.cartel(`+30 pts para ${state[m.from].name} 🍽️`);
       FX.pop(document.getElementById(`${m.from}-score`));
     }
-    function editYesterdayFood() {
+    async function editYesterdayFood() {
       const cur = state.foodYesterday && state.foodYesterday.text || '';
-      const v = prompt('¿Qué comieron ayer?', cur);
+      const v = await askText('¿Qué comieron ayer?', cur);
       if (v === null) return;
       state.foodYesterday = { text: v.trim().slice(0, 120), ing: '', day: dayPlus(-1) };
       saveState(); renderFood();
@@ -2313,7 +2422,7 @@
 
     // ===== PREGUNTA OBLIGATORIA DEL DÍA =====
     const DQ_START = '2026-12-04'; // desde este día corre el descuento de −50
-    const DECK_NAMES = { recuerdos: '🌱 Recuerdos', nivel1: '🏠 Convivencia', nivel2: '💗 Profundas', nivel3: '🔥 Sin filtro', incomodas: '🫣 Incómodas', hot: '🌶️ Hot', calificar: '⭐ Calificá' };
+    const DECK_NAMES = DECK_LABELS;
     function allQuestionKeys() {
       const out = [];
       Object.keys(QUESTIONS).forEach(d => QUESTIONS[d].forEach((_, i) => out.push([d, i])));
@@ -2324,10 +2433,13 @@
       const n = Math.floor(Date.parse(day + 'T12:00:00Z') / 86400000);
       const gcd = (a, b) => b ? gcd(b, a % b) : a;
       let step = 7; while (gcd(step, all.length) !== 1) step += 2;
+      // si ya quedó fijada la pregunta de ese día, se mantiene aunque cambie la planilla
+      const fixed = state.dailyQ && state.dailyQ.day === day ? state.dailyQ : (state.dailyQPrev && state.dailyQPrev.day === day ? state.dailyQPrev : null);
+      if (fixed) { const f = findQKey(fixed.key); if (f) return { deck: f[0], idx: f[1], key: fixed.key }; }
       const [deck, idx] = all[(n * step + 5) % all.length];
-      return { deck, idx, key: `${deck}_${idx}` };
+      return { deck, idx, key: qk(deck, idx) };
     }
-    const qTextOf = (deck, idx) => (state.questionEdits || {})[`${deck}_${idx}`] || QUESTIONS[deck][idx];
+    const qTextOf = (deck, idx) => (state.questionEdits || {})[qk(deck, idx)] || QUESTIONS[deck][idx];
     let dqRating = 0;
 
     function ratingPicker(id, cur) {
@@ -2399,9 +2511,9 @@
       renderQuestion();
     }
 
-    function editDailyQ() {
+    async function editDailyQ() {
       const q = dailyQOf(todayAR());
-      const v = prompt('Editar la pregunta del día:', qTextOf(q.deck, q.idx));
+      const v = await askText('Editar la pregunta del día', qTextOf(q.deck, q.idx));
       if (v === null || !v.trim()) return;
       state.questionEdits = state.questionEdits || {};
       state.questionEdits[q.key] = v.trim().slice(0, 240);
@@ -2414,7 +2526,7 @@
       if (y < DQ_START || !state.setupDone) return;
       const flag = `av_pen_${y}_${me}`;
       try { if (localStorage.getItem(flag)) return; } catch (e) { return; }
-      const q = dailyQOf(y), ans = state.answers[q.key] || {};
+      const q = state.dailyQPrev && state.dailyQPrev.day === y ? state.dailyQPrev : dailyQOf(y), ans = state.answers[q.key] || {};
       try { localStorage.setItem(flag, '1'); } catch (e) {}
       if (ans[me]) return;
       state[me].score = (state[me].score || 0) - 50;
@@ -2719,9 +2831,11 @@
     }
 
     // ===== PREMIO DEL DÍA: automático, cambia a las 00:00; se puede cambiar solo por hoy =====
+    const rewardPool = () => (Array.isArray(state.rewardList) && state.rewardList.length ? state.rewardList : REWARDS);
     function autoReward(day) {
       const d = Math.floor(Date.parse(day + 'T12:00:00Z') / 86400000);
-      return REWARDS[(d * 11 + 4) % REWARDS.length];
+      const pool = rewardPool();
+      return pool[(d * 11 + 4) % pool.length];
     }
 
     function currentReward() {
@@ -2729,21 +2843,70 @@
       return rt && rt.day === todayAR() && rt.text ? rt.text : autoReward(todayAR());
     }
 
+    // Panel de premios: elegir el de hoy, escribir uno, y armar "Nuestros premios"
     function editReward() {
-      const val = prompt('Premio para quien sume más puntos hoy (vale solo por hoy):', currentReward());
-      if (val && val.trim()) {
-        state.rewardToday = { day: todayAR(), text: val.trim().slice(0, 140) };
-        saveState();
-        renderScoreboard();
-        FX.brillos('🎁');
-        FX.sonar('ok');
-      }
+      const panel = document.getElementById('reward-panel');
+      const open = panel.classList.toggle('hidden') === false;
+      if (open) renderRewardPanel();
+      FX.sonar('click');
+    }
+    function renderRewardPanel() {
+      const panel = document.getElementById('reward-panel');
+      if (!panel || panel.classList.contains('hidden')) return;
+      const now = currentReward();
+      const typed = document.getElementById('reward-new-input');
+      const draft = typed ? typed.value : '';
+      panel.innerHTML = `
+        <p class="text-xs text-slate-300 font-semibold">Premio de hoy</p>
+        <div class="flex gap-2">
+          <input id="reward-today-input" maxlength="140" value="${esc(now)}" class="flex-1 min-w-0 bg-midnight/90 border border-rose-400/30 rounded-xl px-3 py-2 text-sm text-white" />
+          <button onclick="setRewardToday(document.getElementById('reward-today-input').value)" class="bg-rose-500 text-white text-xs font-semibold px-3 rounded-xl">Guardar</button>
+        </div>
+        <p class="text-xs text-slate-300 font-semibold pt-1">Nuestros premios <span class="font-normal text-slate-500">(tocá uno para elegirlo hoy · ✕ para sacarlo)</span></p>
+        <div class="space-y-1 max-h-56 overflow-y-auto pr-1">
+          ${rewardPool().map((r, i) => `<div class="flex items-center gap-2 rounded-lg px-2.5 py-1.5 ${r === now ? 'bg-rose-500/20 border border-rose-400/40' : 'bg-white/5'}">
+            <button onclick="setRewardToday(rewardPool()[${i}])" class="flex-1 text-left text-sm text-slate-100">${r === now ? '🎁 ' : ''}${esc(r)}</button>
+            <button onclick="removeReward(${i})" class="text-slate-500 hover:text-rose-300 text-sm" aria-label="Sacar"><i class="ti ti-x"></i></button>
+          </div>`).join('')}
+        </div>
+        <div class="flex gap-2">
+          <input id="reward-new-input" maxlength="140" placeholder="Agregar un premio a la lista..." class="flex-1 min-w-0 bg-midnight/90 border border-white/15 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" onkeydown="if(event.key==='Enter')addReward()" />
+          <button onclick="addReward()" class="bg-navylight border border-rose-400/30 text-rose-200 px-3 rounded-xl"><i class="ti ti-plus"></i></button>
+        </div>
+        <button onclick="editReward()" class="w-full text-xs text-slate-400 pt-1">Cerrar</button>`;
+      const ni = document.getElementById('reward-new-input');
+      if (ni && draft) ni.value = draft;
+    }
+    function setRewardToday(txt) {
+      txt = String(txt || '').trim();
+      if (!txt) return;
+      state.rewardToday = { day: todayAR(), text: txt.slice(0, 140) };
+      saveState(); renderScoreboard(); renderRewardPanel();
+      FX.brillos('🎁'); FX.sonar('ok');
+    }
+    function addReward() {
+      const inp = document.getElementById('reward-new-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      state.rewardList = rewardPool().slice();
+      state.rewardList.push(txt.slice(0, 140));
+      saveState(); renderRewardPanel();
+      FX.brillos('✨'); FX.sonar('click');
+    }
+    async function removeReward(i) {
+      const list = rewardPool().slice();
+      if (list.length <= 1) { FX.cartel('Tiene que quedar al menos un premio'); return; }
+      if (!(await askYes(`¿Sacar "${list[i]}" de la lista?`, 'Sacar'))) return;
+      list.splice(i, 1);
+      state.rewardList = list;
+      saveState(); renderScoreboard(); renderRewardPanel();
     }
 
     function shuffleReward() {
-      const now = currentReward();
+      const now = currentReward(), pool = rewardPool();
       let pick = now;
-      for (let i = 0; i < 10 && pick === now; i++) pick = REWARDS[Math.floor(Math.random() * REWARDS.length)];
+      for (let i = 0; i < 10 && pick === now; i++) pick = pool[Math.floor(Math.random() * pool.length)];
       state.rewardToday = { day: todayAR(), text: pick };
       saveState();
       renderScoreboard();
@@ -2776,8 +2939,8 @@
       renderWinnerYesterday();
     }
 
-    function resetDailyPoints() {
-      if (confirm('¿Reiniciar los puntos del día a 0 para ambos?')) {
+    async function resetDailyPoints() {
+      if (await askYes('¿Reiniciar los puntos del día a 0 para ambos?', 'Reiniciar')) {
         state.p1.score = 0;
         state.p2.score = 0;
         saveState();
@@ -2785,6 +2948,29 @@
       }
     }
 
+
+    // ===== Ventanas propias (texto y confirmación) =====
+    function askBox(title, initial, isConfirm, okLabel) {
+      return new Promise(resolve => {
+        const m = document.getElementById('ask-modal');
+        const inp = document.getElementById('ask-input');
+        document.getElementById('ask-title').textContent = title;
+        document.getElementById('ask-extra').innerHTML = '';
+        inp.classList.toggle('hidden', !!isConfirm);
+        inp.value = initial || '';
+        const ok = document.getElementById('ask-ok'), cancel = document.getElementById('ask-cancel');
+        ok.textContent = okLabel || (isConfirm ? 'Sí' : 'Guardar');
+        cancel.textContent = isConfirm ? 'No' : 'Cancelar';
+        const done = v => { m.classList.add('hidden'); ok.onclick = cancel.onclick = m.onclick = null; resolve(v); };
+        ok.onclick = () => done(isConfirm ? true : inp.value);
+        cancel.onclick = () => done(isConfirm ? false : null);
+        m.onclick = e => { if (e.target === m) done(isConfirm ? false : null); };
+        m.classList.remove('hidden');
+        if (!isConfirm) setTimeout(() => { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }, 50);
+      });
+    }
+    const askText = (title, initial) => askBox(title, initial, false);
+    const askYes = (title, okLabel) => askBox(title, '', true, okLabel);
 
     // ===== REINICIO DIARIO + HISTORIAL =====
     // El día se cuenta con la hora de Argentina (cambia a las 00:00).
@@ -2814,6 +3000,7 @@
       state.advice = { p1: '', p2: '' };
       state.completedChallenges = [];
       state.dayCustom = '';
+      if (state.dailyQ && state.dailyQ.day === state.day) state.dailyQPrev = state.dailyQ;
       state.customList = {};
       state.activity = {};
       // agenda: se borra lo de días pasados; lo anotado para "mañana" pasa solo a hoy
@@ -3087,7 +3274,7 @@
         val = `⭐ ${gameRating}/10${val ? ' · ' + val : ''}`;
       }
       if (!val) return;
-      const key = `${state.deck}_${state.qIdx}`;
+      const key = qk(state.deck, state.qIdx);
       document.getElementById('my-answer-input').value = '';
       gameRating = 0;
       saveAnswer(key, val);
@@ -3096,6 +3283,10 @@
     }
 
     function renderQuestion() {
+      if (!QUESTIONS[state.deck] || !QUESTIONS[state.deck].length) { state.deck = Object.keys(QUESTIONS)[0]; state.qIdx = 0; }
+      if (state.qIdx >= QUESTIONS[state.deck].length) state.qIdx = 0;
+      const pills = document.getElementById('deck-pills');
+      if (pills) pills.innerHTML = Object.keys(QUESTIONS).map(d => `<button onclick="selectDeck('${d}')" data-deck="${d}" class="deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold">${esc(DECK_LABELS[d] || d)}</button>`).join('');
       document.querySelectorAll('.deck-pill').forEach(btn => {
         const active = btn.dataset.deck === state.deck;
         btn.className = `deck-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold ${active ? 'bg-rose-500 text-white' : 'bg-navylight text-slate-300'}`;
@@ -3109,16 +3300,16 @@
         hot: 'Hot',
         calificar: 'Calificá (del 1 al 10)'
       };
-      document.getElementById('deck-badge').textContent = titles[state.deck];
+      document.getElementById('deck-badge').textContent = titles[state.deck] || (DECK_LABELS[state.deck] || '').replace(/^\S+\s/, '');
       const rb = document.getElementById('game-rating-box');
       if (rb) rb.innerHTML = state.deck === 'calificar' ? ratingPicker('game-rating', gameRating) : '';
       const ai = document.getElementById('my-answer-input');
       if (ai) ai.placeholder = state.deck === 'calificar' ? 'Comentario (opcional)' : 'Tu respuesta sincera...';
-      const qKey = `${state.deck}_${state.qIdx}`;
+      const qKey = qk(state.deck, state.qIdx);
       const edited = (state.questionEdits || {})[qKey];
       document.getElementById('question-text').innerHTML = esc(edited || QUESTIONS[state.deck][state.qIdx]) + (edited ? ' <span class="text-[11px] text-rose-300/70 align-middle">(editada)</span>' : '');
 
-      const key = `${state.deck}_${state.qIdx}`;
+      const key = qk(state.deck, state.qIdx);
       const ans = state.answers[key] || {};
       const bothAnswered = ans.p1 && ans.p2;
 
@@ -3138,7 +3329,7 @@
       document.getElementById('question-edit').classList.toggle('hidden', !on);
       document.getElementById('question-text').classList.toggle('hidden', on);
       if (on) {
-        const key = `${state.deck}_${state.qIdx}`;
+        const key = qk(state.deck, state.qIdx);
         const inp = document.getElementById('question-edit-input');
         inp.value = (state.questionEdits || {})[key] || QUESTIONS[state.deck][state.qIdx];
         inp.focus();
@@ -3148,7 +3339,7 @@
       const txt = document.getElementById('question-edit-input').value.trim();
       if (!txt) return;
       state.questionEdits = state.questionEdits || {};
-      state.questionEdits[`${state.deck}_${state.qIdx}`] = txt;
+      state.questionEdits[qk(state.deck, state.qIdx)] = txt;
       saveState();
       toggleQuestionEdit(false);
       renderQuestion();
@@ -3156,7 +3347,7 @@
       FX.sonar('ok');
     }
     function resetQuestionEdit() {
-      if (state.questionEdits) delete state.questionEdits[`${state.deck}_${state.qIdx}`];
+      if (state.questionEdits) delete state.questionEdits[qk(state.deck, state.qIdx)];
       saveState();
       toggleQuestionEdit(false);
       renderQuestion();
@@ -3416,20 +3607,20 @@
       FX.sonar('ok');
     }
 
-    function editChatMsg(slot, id) {
+    async function editChatMsg(slot, id) {
       const m = ((state.challengeChats || {})[slot] || {})[id];
       if (!m || m.from !== state.activeUser) return;
-      const txt = prompt('Editar mensaje:', m.text);
+      const txt = await askText('Editar mensaje', m.text);
       if (txt === null || !txt.trim()) return;
       state.challengeChats[slot][id] = { ...m, text: txt.trim().slice(0, 500), edited: true };
       saveState();
       renderChallenges();
     }
 
-    function deleteChatMsg(slot, id) {
+    async function deleteChatMsg(slot, id) {
       const m = ((state.challengeChats || {})[slot] || {})[id];
       if (!m || m.from !== state.activeUser) return;
-      if (!confirm('¿Borrar este mensaje?')) return;
+      if (!(await askYes('¿Borrar este mensaje?', 'Borrar'))) return;
       delete state.challengeChats[slot][id];
       saveState();
       renderChallenges();
@@ -3450,8 +3641,8 @@
       FX.sonar('ok');
     }
 
-    function removeCustomChallenge(slot) {
-      if (!confirm('¿Quitar este desafío? También se borra su chat.')) return;
+    async function removeCustomChallenge(slot) {
+      if (!(await askYes('¿Quitar este desafío? También se borra su chat.', 'Quitar'))) return;
       if (state.customList) delete state.customList[slot];
       if (state.challengeChats) delete state.challengeChats[slot];
       state.completedChallenges = state.completedChallenges.filter(x => x.slot !== slot);
@@ -3611,8 +3802,8 @@
       FX.sonar('ok');
     }
 
-    function deleteImportantDate(id) {
-      if (!confirm('¿Borrar esta fecha?')) return;
+    async function deleteImportantDate(id) {
+      if (!(await askYes('¿Borrar esta fecha?', 'Borrar'))) return;
       state.dates = state.dates.filter(d => d.id !== id);
       saveState();
       renderDates();
@@ -3732,8 +3923,10 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
+    loadSheetCache();
     renderAll();
     FX.renderMute();
+    loadSheet();
     setTimeout(checkDailyQPenalty, 4000);
     setTimeout(() => { if (notifyStatus() === 'granted') registerPush(false); }, 2500);
     FX.entrar(document.getElementById('tab-hoy'));
