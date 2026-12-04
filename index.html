@@ -1001,9 +1001,14 @@
       window._baseSoon = setTimeout(persistBase, 500);
     }
 
+    // El cambio de día solo se hace cuando ya llegaron los datos de la nube,
+    // así un celu que se abre tarde no pisa los puntos que el otro ya sumó hoy.
+    let cloudSynced = false;
     function listenCouple() {
       listeners.forEach(off => off());
       listeners = [];
+      cloudSynced = false;
+      const gotKeys = new Set();
       const base = fbDb.ref(`parejas/${state.cloud.room}`);
       // Solo baja datos cuando el otro cambia algo (no consulta cada X segundos).
       [['data/', SHARED_KEYS], ['media/', MEDIA_KEYS]].forEach(([prefix, keys]) => {
@@ -1013,6 +1018,13 @@
             applyRemote(prefix, key, snap.val());
             localStorage.setItem('astral_vinculo_v2', JSON.stringify(state));
             renderAll();
+            if (!cloudSynced && prefix === 'data/') {
+              gotKeys.add(key);
+              if (gotKeys.size >= SHARED_KEYS.length) {
+                cloudSynced = true;
+                setTimeout(() => { checkNewDay(); checkDailyQPenalty(); }, 500);
+              }
+            }
           };
           ref.on('value', cb);
           listeners.push(() => ref.off('value', cb));
@@ -2522,6 +2534,7 @@
 
     // −50 a quien no respondió la pregunta de ayer (cada celu se lo descuenta a su dueño, una sola vez)
     function checkDailyQPenalty() {
+      if (state.cloud && state.cloud.linked && !cloudSynced) return;
       const y = dayPlus(-1), me = state.activeUser;
       if (y < DQ_START || !state.setupDone) return;
       const flag = `av_pen_${y}_${me}`;
@@ -2979,6 +2992,7 @@
 
     function checkNewDay() {
       const today = todayAR();
+      if (state.cloud && state.cloud.linked && !cloudSynced) return; // esperar a la nube
       if (!state.day) { state.day = today; saveState(); return; }
       if (state.day >= today) return;
       const s1 = state.p1.score || 0, s2 = state.p2.score || 0;
@@ -3933,7 +3947,7 @@
     if (!state.setupDone) openModal('astro-modal');
     startCloud();
     // si está vinculado, espera a recibir los datos de la pareja antes de revisar el día
-    setTimeout(checkNewDay, state.cloud.linked ? 4000 : 0);
+    if (!state.cloud.linked) setTimeout(checkNewDay, 0); // vinculados: corre cuando llegan los datos
     setInterval(checkNewDay, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkNewDay, 1500); });
   </script>
