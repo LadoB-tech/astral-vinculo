@@ -868,9 +868,9 @@
       appId: '1:376659001948:web:cf9015cc30e45819645c99'
     };
     // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
-    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'activity', 'questionEdits', 'rewardList', 'agenda', 'foodChat', 'foodChosen', 'foodYesterday', 'dailyQ', 'dailyQPrev', 'ingSwap', 'ingDay', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
+    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'activity', 'questionEdits', 'rewardList', 'rewardExtra', 'rewardHidden', 'chDay', 'agenda', 'foodChat', 'foodChosen', 'foodYesterday', 'dailyQ', 'dailyQPrev', 'ingSwap', 'ingDay', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
     const MEDIA_KEYS = ['avatars', 'capsulePhotos'];
-    const ARRAY_KEYS = ['rewardList', 'completedChallenges', 'customChallenges', 'tasks', 'dates'];
+    const ARRAY_KEYS = ['rewardList', 'rewardExtra', 'rewardHidden', 'completedChallenges', 'customChallenges', 'tasks', 'dates'];
     let fbDb = null, fbUser = null, lastSynced = {}, listeners = [];
 
     const cloudReady = () => typeof firebase !== 'undefined' && !FIREBASE_CONFIG.apiKey.startsWith('PEGAR');
@@ -2165,6 +2165,18 @@
           QKEYS = K;
         }
       }
+      if (data.pr && data.pr.length) {
+        const P = data.pr.filter(r => (r[0] || '').trim() && !(r[1] || '').trim()).map(r => r[0].trim());
+        if (P.length) SHEET_REWARDS = P;
+      }
+      if (data.re && data.re.length) {
+        const R = data.re.filter(r => (r[0] || '').trim() && !(r[2] || '').trim());
+        if (R.length) {
+          DEFAULT_CHALLENGES.length = 0;
+          R.forEach(r => DEFAULT_CHALLENGES.push(r[0].trim()));
+          SHEET_TOGETHER = new Set(R.filter(r => (r[1] || '').trim()).map(r => r[0].trim()));
+        }
+      }
       if (data.i && data.i.length) {
         const L = data.i.filter(r => (r[0] || '').trim() && !(r[7] || '').trim()).map(r => [
           r[0].trim(), (r[1] || '').trim() || '🍽️', (r[2] || '').trim() || 'Verdura', r[3] || '', r[4] || '', r[5] || '',
@@ -2183,12 +2195,12 @@
           if (!r.ok) throw new Error('sheet');
           return parseCSV(await r.text()).slice(1);
         };
-        const [q, i] = await Promise.all([get('Preguntas'), get('Ingredientes')]);
+        const [q, i, pr, re] = await Promise.all([get('Preguntas'), get('Ingredientes'), get('Premios').catch(() => []), get('Retos').catch(() => [])]);
         if (!q.length && !i.length) return;
-        const str = JSON.stringify({ q, i });
+        const str = JSON.stringify({ q, i, pr, re });
         let old = '';
         try { old = localStorage.getItem('av_sheet') || ''; localStorage.setItem('av_sheet', str); } catch (e) {}
-        if (str !== old) { applySheet({ q, i }); dayCache = null; renderAll(); }
+        if (str !== old) { applySheet({ q, i, pr, re }); dayCache = null; renderAll(); }
       } catch (e) {}
     }
 
@@ -2844,7 +2856,15 @@
     }
 
     // ===== PREMIO DEL DÍA: automático, cambia a las 00:00; se puede cambiar solo por hoy =====
-    const rewardPool = () => (Array.isArray(state.rewardList) && state.rewardList.length ? state.rewardList : REWARDS);
+    let SHEET_REWARDS = null, SHEET_TOGETHER = null;
+    // lista = premios de la planilla (o los de fábrica) − los que sacaron en la app + los que agregaron en la app
+    function rewardPool() {
+      const base = SHEET_REWARDS && SHEET_REWARDS.length ? SHEET_REWARDS : REWARDS;
+      const hidden = state.rewardHidden || [], extra = state.rewardExtra || [];
+      const out = base.filter(r => !hidden.includes(r));
+      extra.forEach(r => { if (!out.includes(r) && !hidden.includes(r)) out.push(r); });
+      return out.length ? out : base;
+    }
     function autoReward(day) {
       const d = Math.floor(Date.parse(day + 'T12:00:00Z') / 86400000);
       const pool = rewardPool();
@@ -2886,7 +2906,10 @@
           <input id="reward-new-input" maxlength="140" placeholder="Agregar un premio a la lista..." class="flex-1 min-w-0 bg-midnight/90 border border-white/15 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" onkeydown="if(event.key==='Enter')addReward()" />
           <button onclick="addReward()" class="bg-navylight border border-rose-400/30 text-rose-200 px-3 rounded-xl"><i class="ti ti-plus"></i></button>
         </div>
-        <button onclick="editReward()" class="w-full text-xs text-slate-400 pt-1">Cerrar</button>`;
+        <div class="flex items-center justify-between pt-1">
+          <a href="https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit" target="_blank" rel="noopener" class="text-xs text-cyan-300 underline"><i class="ti ti-table"></i> Editar la lista en la planilla</a>
+          <button onclick="editReward()" class="text-xs text-slate-400">Cerrar</button>
+        </div>`;
       const ni = document.getElementById('reward-new-input');
       if (ni && draft) ni.value = draft;
     }
@@ -2902,8 +2925,9 @@
       const txt = inp.value.trim();
       if (!txt) return;
       inp.value = '';
-      state.rewardList = rewardPool().slice();
-      state.rewardList.push(txt.slice(0, 140));
+      const t = txt.slice(0, 140);
+      state.rewardExtra = (state.rewardExtra || []).filter(x => x !== t).concat([t]);
+      state.rewardHidden = (state.rewardHidden || []).filter(x => x !== t);
       saveState(); renderRewardPanel();
       FX.brillos('✨'); FX.sonar('click');
     }
@@ -2911,8 +2935,10 @@
       const list = rewardPool().slice();
       if (list.length <= 1) { FX.cartel('Tiene que quedar al menos un premio'); return; }
       if (!(await askYes(`¿Sacar "${list[i]}" de la lista?`, 'Sacar'))) return;
-      list.splice(i, 1);
-      state.rewardList = list;
+      const r = list[i];
+      state.rewardExtra = (state.rewardExtra || []).filter(x => x !== r);
+      const base = SHEET_REWARDS && SHEET_REWARDS.length ? SHEET_REWARDS : REWARDS;
+      if (base.includes(r)) state.rewardHidden = (state.rewardHidden || []).concat([r]);
       saveState(); renderScoreboard(); renderRewardPanel();
     }
 
@@ -3015,6 +3041,7 @@
       state.completedChallenges = [];
       state.dayCustom = '';
       if (state.dailyQ && state.dailyQ.day === state.day) state.dailyQPrev = state.dailyQ;
+      state.tasks = (state.tasks || []).filter(t => t && !t.done).map(t => ({ ...t, carried: true }));
       state.customList = {};
       state.activity = {};
       // agenda: se borra lo de días pasados; lo anotado para "mañana" pasa solo a hoy
@@ -3381,10 +3408,10 @@
       let b = (d * 7 + 3) % n;
       if (b === a) b = (a + 5) % n;
       const ed = state.challengeEdits || {};
-      const list = [a, b].map((k, i) => {
-        const orig = DEFAULT_CHALLENGES[k];
-        return { slot: 'r' + i, text: ed['r' + i] || orig, together: TOGETHER_RE.test(orig) };
-      });
+      const t = todayAR();
+      let picks = state.chDay && state.chDay.day === t && Array.isArray(state.chDay.texts) ? state.chDay.texts : null;
+      if (!picks) { picks = [DEFAULT_CHALLENGES[a], DEFAULT_CHALLENGES[b]]; state.chDay = { day: t, texts: picks }; saveState(); }
+      const list = picks.map((orig, i) => ({ slot: 'r' + i, text: ed['r' + i] || orig, together: SHEET_TOGETHER ? SHEET_TOGETHER.has(orig) : TOGETHER_RE.test(orig) }));
       Object.entries(state.customList || {}).filter(([, dc]) => dc && dc.text).sort((x, y) => (x[1].t || 0) - (y[1].t || 0)).forEach(([key, dc]) => {
         const forWho = dc.for || (dc.together ? 'both' : '');
         list.push({ slot: key, text: dc.text, by: dc.by, byKey: dc.byKey, custom: true, together: forWho === 'both', forWho: forWho === 'both' ? '' : forWho });
@@ -3667,10 +3694,12 @@
     function renderTasks() {
       const container = document.getElementById('tasks-list');
       container.innerHTML = state.tasks.map(t => `
-        <div class="flex items-center justify-between bg-midnight/75 px-3 py-2.5 rounded-xl border border-rose-500/15">
-          <span class="text-xs ${t.done ? 'line-through text-slate-500' : 'text-slate-200'}">${esc(t.text)}</span>
-          <button onclick="toggleTask(${t.id})" class="text-[11px] px-2.5 py-1 rounded-lg ${t.done ? 'bg-slate-800 text-slate-400' : 'bg-pink-600 text-white font-semibold'}">
-            ${t.done ? '<i class="ti ti-check"></i> Hecho' : '<i class="ti ti-sparkles"></i> Lo hice'}
+        <div class="flex items-center gap-2 bg-midnight/75 px-3 py-2.5 rounded-xl border border-rose-500/15">
+          <span class="flex-1 min-w-0 text-sm ${t.done ? 'line-through text-slate-500' : 'text-slate-200'}">${esc(t.text)}${t.carried && !t.done ? ' <span class="text-[10px] text-amber-300/80 no-underline">· quedó de ayer</span>' : ''}</span>
+          ${t.done ? '' : `<button onclick="editTask(${t.id})" class="text-slate-500 hover:text-white text-sm" aria-label="Editar"><i class="ti ti-pencil"></i></button>`}
+          <button onclick="deleteTask(${t.id})" class="text-slate-500 hover:text-rose-300 text-sm" aria-label="Borrar"><i class="ti ti-trash"></i></button>
+          <button onclick="toggleTask(${t.id})" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg ${t.done ? 'bg-slate-800 text-slate-400' : 'bg-pink-600 text-white font-semibold'}">
+            ${t.done ? `<i class="ti ti-check"></i> ${esc(t.doneBy || 'Hecho')}` : '<i class="ti ti-sparkles"></i> Lo hice'}
           </button>
         </div>
       `).join('');
@@ -3679,7 +3708,7 @@
     function addTask() {
       const inp = document.getElementById('new-task-input');
       if (!inp.value.trim()) return;
-      state.tasks.unshift({ id: Date.now(), text: inp.value.trim(), done: false });
+      state.tasks.unshift({ id: Date.now(), text: inp.value.trim().slice(0, 140), done: false });
       inp.value = '';
       saveState();
       renderTasks();
@@ -3689,8 +3718,27 @@
       const task = state.tasks.find(t => t.id === id);
       if (!task || task.done) return;
       task.done = true;
+      task.doneBy = state[state.activeUser].name;
+      notifyPartner(`🧹 ${state[state.activeUser].name} hizo una tarea`, task.text);
       addPoints(15, '🧹');
       renderTasks();
+    }
+
+    async function editTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      const v = await askText('Editar tarea', task.text);
+      if (v === null || !v.trim()) return;
+      task.text = v.trim().slice(0, 140);
+      saveState(); renderTasks();
+    }
+
+    async function deleteTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      if (!(await askYes(`¿Borrar "${task.text}"?`, 'Borrar'))) return;
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState(); renderTasks();
     }
 
     // ===== FECHAS: cumpleaños automáticos + fechas que se repiten cada mes o cada año =====
@@ -3905,6 +3953,12 @@
       state.tasks = (state.tasks || []).filter(t => !((t.id === 1 && t.text === 'Sacar la basura antes de dormir') || (t.id === 2 && t.text === 'Lavar lo que quedó de la cena')));
       state.dates = (state.dates || []).filter(d => !(/cumple/i.test(d.title || '') && ['p1', 'p2'].some(p => state[p] && state[p].date && state[p].date === d.date)));
       let mig = false;
+      if (Array.isArray(state.rewardList) && state.rewardList.length) {
+        state.rewardExtra = (state.rewardExtra || []).concat(state.rewardList.filter(r => !REWARDS.includes(r)));
+        state.rewardHidden = (state.rewardHidden || []).concat(REWARDS.filter(r => !state.rewardList.includes(r)));
+        state.rewardList = [];
+        mig = true;
+      }
       if (state.dayCustom && state.dayCustom.text) {
         state.customList = state.customList || {};
         if (!state.customList.c) state.customList.c = { ...state.dayCustom, t: state.dayCustom.t || 1 };
