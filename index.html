@@ -2,7 +2,7 @@
 <html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Astral Vínculo — Parejas &amp; Astrología</title>
   <meta name="theme-color" content="#070B19" />
   <meta name="description" content="Astrología, retos y juegos diarios para parejas 💞" />
@@ -181,7 +181,7 @@
       .tab-grid:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; grid-auto-flow: row dense; }
       .tab-grid > * { margin-top: 0 !important; margin-bottom: 0 !important; }
       .span-rows { grid-row: span 2; }
-      #tab-preguntas:not(.hidden) { max-width: 50rem; margin-left: auto; margin-right: auto; }
+      #tab-preguntas:not(.hidden), #tab-cocina:not(.hidden) { max-width: 50rem; margin-left: auto; margin-right: auto; }
       #planet-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .flip { height: 250px; }
       #synastry-wheel { width: 24rem; height: 24rem; }
@@ -190,11 +190,31 @@
       .text-\[11px\] { font-size: 14px !important; }
       .card-label { font-size: 13px; }
     }
+    /* ===== Cápsula que se abre, sobre del consejo, botones "más" ===== */
+    .more-chip { flex: 1; font-size: 13px; font-weight: 600; padding: .55rem .8rem; border-radius: 999px; color: #CBD5E1; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
+    .more-chip.on { color: #070B19; background: #FBBF24; border-color: #FBBF24; }
+    .cap3d { position: relative; width: 70px; height: 110px; margin: 8px auto 4px; cursor: pointer; }
+    .cap3d .ct, .cap3d .cb { position: absolute; left: 0; width: 70px; height: 55px; transition: transform .85s cubic-bezier(.2,.9,.3,1.2), opacity .85s; }
+    .cap3d .ct { top: 0; background: linear-gradient(160deg, #F472B6, #F43F5E); border-radius: 35px 35px 4px 4px; border: 2px solid #FDE68A; border-bottom: none; }
+    .cap3d .cb { bottom: 0; background: linear-gradient(160deg, #BE123C, #4C0519); border-radius: 4px 4px 35px 35px; border: 2px solid #FDE68A; border-top: 2px dashed #FDE68A; }
+    .cap3d .cg { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #FDE68A; opacity: 0; transition: all .85s; }
+    .cap3d.open .ct { transform: translate(-42px, -34px) rotate(-35deg); }
+    .cap3d.open .cb { transform: translate(42px, 34px) rotate(25deg); opacity: .3; }
+    .cap3d.open .cg { width: 190px; height: 190px; margin: -95px; opacity: .2; }
+    .wob { animation: wob 1.6s ease-in-out infinite; }
+    .reveal { animation: reveal .8s cubic-bezier(.2,.8,.3,1); }
+    .sobre-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(251,191,36,.12); border: 1px dashed rgba(251,191,36,.6); color: #FDE68A; text-align: left; }
+    .sobre-btn .ti { font-size: 26px; }
+    #tab-cocina #food-box { font-size: 1.05rem; }
+    #tab-cocina #food-box .text-5xl { font-size: 4.5rem; }
+    #tab-cocina #food-box .text-xl { font-size: 1.9rem; }
+    @keyframes wob { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+    @keyframes reveal { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
     @keyframes twinkle { from { opacity: .45; } to { opacity: 1; } }
     @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
     @keyframes breathe { 0%,100% { transform: scale(1); opacity: .8; } 50% { transform: scale(1.2); opacity: 1; } }
     @keyframes flicker { 0% { opacity: .55; transform: scaleX(1); } 100% { opacity: 1; transform: scaleX(1.15); } }
-    @media (prefers-reduced-motion: reduce) { .stars::before, .card-aurora::after, .card-fuego::after, .moon-float { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .wob, .reveal { animation: none; } .stars::before, .card-aurora::after, .card-fuego::after, .moon-float { animation: none; } }
   </style>
 </head>
 <body class="pb-24 selection:bg-rose-500 selection:text-white">
@@ -212,16 +232,16 @@
 
       <nav class="top-nav items-center gap-1">
         <button onclick="switchTab('hoy')" data-tab="hoy" class="nav-btn nav-top text-rose-400"><i class="ti ti-home-heart"></i> Hoy</button>
-        <button onclick="switchTab('preguntas')" data-tab="preguntas" class="nav-btn nav-top text-slate-400"><i class="ti ti-cards"></i> Preguntas</button>
-        <button onclick="switchTab('desafios')" data-tab="desafios" class="nav-btn nav-top text-slate-400"><i class="ti ti-flame"></i> Retos &amp; Casa</button>
-        <button onclick="switchTab('astral')" data-tab="astral" class="nav-btn nav-top text-slate-400"><i class="ti ti-planet"></i> Sinastría</button>
+        <button onclick="switchTab('cocina')" data-tab="cocina" class="nav-btn nav-top text-slate-400"><i class="ti ti-chef-hat"></i> Cocina</button>
+        <button onclick="switchTab('desafios')" data-tab="desafios" class="nav-btn nav-top text-slate-400"><i class="ti ti-flame"></i> Retos y casa</button>
+        <button onclick="switchTab('astral')" data-tab="astral" class="nav-btn nav-top text-slate-400"><i class="ti ti-planet"></i> Astros</button>
       </nav>
 
       <div class="flex items-center gap-1.5">
+        <button onclick="openJugar()" id="jugar-btn" title="Modo juego" class="px-2.5 py-1.5 rounded-full bg-amber-400 text-midnight text-xs font-bold flex items-center gap-1 shadow-lg shadow-amber-400/30"><i class="ti ti-dice-5"></i> Jugar</button>
         <button onclick="openModal('astro-modal')" id="role-btn" class="px-2.5 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-xs font-semibold text-rose-200 hover:bg-rose-500/30 transition flex items-center gap-1">
           <i class="ti ti-user-heart"></i> <span id="active-user-label">Yo</span>
         </button>
-        <button onclick="openModal('astro-modal')" title="Datos Natales" class="w-8 h-8 rounded-full bg-navylight/80 border border-rose-400/20 flex items-center justify-center text-rose-300 hover:text-white text-base"><i class="ti ti-sparkles"></i></button>
         <button onclick="openModal('cloud-modal')" title="Sincronización" class="w-8 h-8 rounded-full bg-navylight/80 border border-rose-400/20 flex items-center justify-center text-rose-300 hover:text-white text-base"><i class="ti ti-cloud-heart"></i></button>
         <button onclick="FX.toggle()" id="mute-btn" title="Sonido" class="w-8 h-8 rounded-full bg-navylight/80 border border-rose-400/20 flex items-center justify-center text-rose-300 hover:text-white text-base"><i class="ti ti-volume"></i></button>
       </div>
@@ -229,6 +249,9 @@
   </header>
 
   <main class="max-w-md wrap mx-auto px-4 pt-4 space-y-5">
+
+    <!-- AVISO: todos los dispositivos como la misma persona -->
+    <section id="role-warning" class="hidden rounded-2xl p-3.5 bg-rose-600/90 border border-rose-300 text-white"></section>
 
     <!-- MARCADOR DEL DÍA & PREMIO -->
     <section class="glass-pink rounded-2xl p-4 shadow-xl">
@@ -242,7 +265,7 @@
           <label id="p1-avatar-wrap" class="block w-full h-full rounded-full overflow-hidden border-2 border-rose-400/60 bg-navylight relative">
             <img id="p1-avatar" class="w-full h-full object-cover hidden" alt="" />
             <span id="p1-avatar-initial" class="absolute inset-0 flex items-center justify-center text-2xl lg:text-3xl font-bold text-rose-300"></span>
-            <span id="p1-avatar-edit" class="hidden absolute bottom-0 inset-x-0 bg-black/60 text-[11px] text-white leading-4">📷</span>
+            <span id="p1-avatar-edit" class="hidden absolute bottom-0 inset-x-0 bg-amber-400/95 text-midnight text-[11px] font-semibold leading-5"><i class="ti ti-camera"></i> Foto</span>
             <input id="p1-avatar-input" type="file" accept="image/*" class="hidden" onchange="uploadAvatar(event)" disabled />
           </label>
           <span id="p1-badge" class="hidden absolute -top-1 -right-1 min-w-[24px] h-6 px-1.5 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center border-2 border-midnight shadow-lg shadow-red-500/40"></span>
@@ -260,7 +283,7 @@
           <label id="p2-avatar-wrap" class="block w-full h-full rounded-full overflow-hidden border-2 border-pink-400/60 bg-navylight relative">
             <img id="p2-avatar" class="w-full h-full object-cover hidden" alt="" />
             <span id="p2-avatar-initial" class="absolute inset-0 flex items-center justify-center text-2xl lg:text-3xl font-bold text-pink-300"></span>
-            <span id="p2-avatar-edit" class="hidden absolute bottom-0 inset-x-0 bg-black/60 text-[11px] text-white leading-4">📷</span>
+            <span id="p2-avatar-edit" class="hidden absolute bottom-0 inset-x-0 bg-amber-400/95 text-midnight text-[11px] font-semibold leading-5"><i class="ti ti-camera"></i> Foto</span>
             <input id="p2-avatar-input" type="file" accept="image/*" class="hidden" onchange="uploadAvatar(event)" disabled />
           </label>
           <span id="p2-badge" class="hidden absolute -top-1 -right-1 min-w-[24px] h-6 px-1.5 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center border-2 border-midnight shadow-lg shadow-red-500/40"></span>
@@ -276,9 +299,9 @@
           <span id="daily-reward-text" onclick="editReward()" class="text-slate-200 cursor-pointer underline decoration-dotted decoration-rose-400/50 underline-offset-2"></span>
         </div>
         <div class="flex items-center gap-3 shrink-0">
-          <button onclick="editReward()" title="Cambiar premio" class="text-xs text-slate-300 hover:text-rose-300"><i class="ti ti-pencil"></i> Cambiar</button>
-          <button onclick="shuffleReward()" title="Otro premio" class="text-xs text-slate-300 hover:text-rose-300"><i class="ti ti-dice-5"></i> Otro</button>
-          <button onclick="openModal('history-modal')" title="Historial de días" class="text-xs text-slate-300 hover:text-rose-300"><i class="ti ti-history"></i> Historial</button>
+          <button onclick="editReward()" title="Cambiar premio" class="text-xs text-slate-300 hover:text-rose-300"><i class="ti ti-pencil"></i> Cambiar premio</button>
+          <button onclick="shuffleReward()" title="Otro premio" class="text-xs text-slate-300 hover:text-rose-300"><i class="ti ti-dice-5"></i> Otro premio</button>
+          <button onclick="openModal('history-modal')" title="Historial de días" class="text-xs text-slate-300 hover:text-rose-300"><i class="ti ti-history"></i> Días anteriores</button>
           <button onclick="resetDailyPoints()" title="Reiniciar puntos del día" class="text-xs text-slate-400 hover:text-rose-300"><i class="ti ti-refresh"></i></button>
         </div>
       </div>
@@ -286,7 +309,7 @@
       <div id="winner-yesterday" class="hidden mt-2.5 rounded-xl px-3 py-2 bg-amber-400/10 border border-amber-300/30 text-xs text-amber-100 flex items-start gap-2"></div>
     </section>
 
-    <!-- TAB 1: HOY (ordenado de más a menos importante) -->
+    <!-- TAB 1: HOY (lo del día compartido) -->
     <div id="tab-hoy" class="tab-grid space-y-5">
 
       <!-- ACTIVAR NOTIFICACIONES -->
@@ -295,35 +318,8 @@
       <!-- FECHA ESPECIAL DE HOY (solo aparece ese día) -->
       <section id="today-events" class="hidden card-quimica rounded-2xl p-4" style="grid-column: 1 / -1"></section>
 
-      <!-- MI DÍA (agenda de cada uno) -->
-      <section class="card-agenda rounded-2xl p-4 space-y-2.5" style="grid-column: 1 / -1">
-        <div class="flex items-center justify-between gap-2">
-          <span class="card-label text-sky-300"><i class="ti ti-calendar-time"></i> Mi día</span>
-          <span class="flex gap-1.5"><button id="ag-hoy" onclick="setAgendaView('hoy')" class="ag-tab on">Hoy</button><button id="ag-man" onclick="setAgendaView('man')" class="ag-tab">Mañana</button></span>
-        </div>
-        <p id="agenda-hint" class="text-xs text-slate-400 -mt-1"></p>
-        <div id="agenda-cols" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-        <div class="flex gap-2">
-          <input id="agenda-time" type="time" class="w-[92px] shrink-0 bg-midnight/90 border border-sky-400/25 rounded-xl px-2 py-2 text-sm text-white" />
-          <input id="agenda-text" maxlength="120" placeholder="Agregar a mi día..." class="flex-1 min-w-0 bg-midnight/90 border border-sky-400/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" onkeydown="if(event.key==='Enter')addAgenda()" />
-          <button onclick="addAgenda()" class="bg-sky-500 text-white px-3.5 rounded-xl font-semibold"><i class="ti ti-plus"></i></button>
-        </div>
-      </section>
-
-      <!-- 1. EL CIELO DE HOY -->
-      <section class="card-cielo stars span-rows rounded-2xl p-4">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <span class="card-label text-slate-200"><i class="ti ti-moon-stars"></i> El cielo de hoy</span>
-            <p id="sky-headline" class="text-sm text-white mt-1.5 font-medium"></p>
-            <p id="sky-phase-msg" class="text-xs text-slate-400 mt-0.5"></p>
-          </div>
-          <svg id="moon-phase" viewBox="0 0 60 60" class="w-14 h-14 shrink-0 moon-float"></svg>
-        </div>
-        <div id="sky-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar mt-3 pb-0.5"></div>
-        <div id="sky-chip-info" class="text-[11px] text-slate-300 mt-2 leading-relaxed">Tocá un planeta para ver qué trae hoy.</div>
-        <div id="sky-personal" class="space-y-2 mt-3"></div>
-      </section>
+      <!-- INGREDIENTE DE HOY (acceso a Cocina) -->
+      <section id="food-teaser" onclick="switchTab('cocina')" class="card-food rounded-2xl p-4 cursor-pointer" style="grid-column: 1 / -1; border-color: rgba(251,191,36,.55)"></section>
 
       <!-- 2. CÁPSULA DIARIA -->
       <section class="card-sobre rounded-2xl p-4 space-y-3">
@@ -337,7 +333,7 @@
 
         <div id="partner-capsule-box" class="rounded-xl bg-midnight/80 p-3 border border-rose-500/20">
           <p class="text-[11px] uppercase tracking-wider text-rose-300 mb-1" id="partner-capsule-label">Mensaje de tu pareja:</p>
-          <p id="partner-capsule-content" class="text-sm text-slate-300 italic">Aún no escribió su mensaje de hoy.</p>
+          <div id="partner-capsule-content" class="text-sm text-slate-300 italic">Aún no escribió su mensaje de hoy.</div>
           <div id="partner-capsule-photo" class="hidden mt-2"></div>
         </div>
         <div id="my-capsule-photo" class="hidden flex items-center gap-2 text-[11px] text-slate-400"></div>
@@ -363,8 +359,50 @@
         <div id="advice-mine" class="text-[11px] text-slate-400"></div>
       </section>
 
+      <!-- 1. MENSAJE ASTRAL DEL DÍA -->
+      <section class="card-aurora rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="card-label text-cyan-300"><i class="ti ti-sparkles"></i> Mensaje astral del día</span>
+          <span id="astral-date" class="text-[10px] text-cyan-200/70 capitalize"></span>
+        </div>
+        <p id="astral-couple-msg" class="text-lg font-light leading-snug text-white"></p>
+        <p id="astral-basis" class="text-[11px] text-cyan-200/75 mt-2 leading-relaxed"></p>
+      </section>
+
+      <!-- MODO JUEGO -->
+      <section onclick="openJugar()" class="card-cartas rounded-2xl p-4 cursor-pointer flex items-center gap-3">
+        <span class="text-4xl leading-none">🎲</span>
+        <div class="flex-1 min-w-0">
+          <span class="card-label text-amber-300">¿Aburridos?</span>
+          <p class="text-white font-medium leading-snug">Jugar a las cartas para conocerse</p>
+          <p class="text-xs text-slate-400">Cada respuesta suma +20 pts</p>
+        </div>
+        <i class="ti ti-chevron-right text-xl text-amber-300"></i>
+      </section>
+
+      <!-- MÁS: agenda y fechas (se abren al tocar) -->
+      <div class="flex gap-2" style="grid-column: 1 / -1">
+        <button id="more-agenda" onclick="toggleMore('agenda')" class="more-chip"><i class="ti ti-calendar-time"></i> Mi agenda</button>
+        <button id="more-fechas" onclick="toggleMore('fechas')" class="more-chip"><i class="ti ti-calendar-heart"></i> Fechas</button>
+      </div>
+
+      <!-- MI DÍA (agenda de cada uno) -->
+      <section id="sec-agenda" class="hidden card-agenda rounded-2xl p-4 space-y-2.5" style="grid-column: 1 / -1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="card-label text-sky-300"><i class="ti ti-calendar-time"></i> Mi agenda</span>
+          <span class="flex gap-1.5"><button id="ag-hoy" onclick="setAgendaView('hoy')" class="ag-tab on">Hoy</button><button id="ag-man" onclick="setAgendaView('man')" class="ag-tab">Mañana</button></span>
+        </div>
+        <p id="agenda-hint" class="text-xs text-slate-400 -mt-1"></p>
+        <div id="agenda-cols" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <div class="flex gap-2">
+          <input id="agenda-time" type="time" class="w-[92px] shrink-0 bg-midnight/90 border border-sky-400/25 rounded-xl px-2 py-2 text-sm text-white" />
+          <input id="agenda-text" maxlength="120" placeholder="Agregar a mi día..." class="flex-1 min-w-0 bg-midnight/90 border border-sky-400/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500" onkeydown="if(event.key==='Enter')addAgenda()" />
+          <button onclick="addAgenda()" class="bg-sky-500 text-white px-3.5 rounded-xl font-semibold"><i class="ti ti-plus"></i></button>
+        </div>
+      </section>
+
       <!-- FECHAS IMPORTANTES & SUGERENCIAS DE FESTEJO -->
-      <section class="card-fechas rounded-2xl p-4 space-y-3">
+      <section id="sec-fechas" class="hidden card-fechas rounded-2xl p-4 space-y-3" style="grid-column: 1 / -1">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="title-av text-xl">Fechas y aniversarios</h2>
@@ -393,67 +431,12 @@
 
     </div>
 
-    <!-- TAB 2: PREGUNTAS & LO INCÓMODO -->
-    <div id="tab-preguntas" class="hidden space-y-4">
-      <div class="glass rounded-2xl p-4">
-        <h2 class="title-av text-2xl"><i class="ti ti-cards"></i> Cartas para conocerse</h2>
-        <p class="text-xs text-slate-400 mt-0.5">Respondan por separado (+20 pts). Cuando ambos contestan, se revelan las dos respuestas.</p>
-
-        <!-- Selector de Mazos -->
-        <div id="deck-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar py-3"></div>
-
-        <!-- Carta Activa -->
-        <div class="glass-pink rounded-2xl p-5 mt-1 space-y-4">
-          <div class="flex items-center justify-between">
-            <span id="deck-badge" class="text-[10px] uppercase tracking-widest font-bold text-rose-300 bg-midnight/60 px-2.5 py-1 rounded-full">Infancia y Recuerdos</span>
-            <span class="flex items-center gap-3">
-              <button onclick="toggleQuestionEdit(true)" class="text-xs text-slate-400 hover:text-white"><i class="ti ti-pencil"></i> Editar</button>
-              <button onclick="nextQuestion()" class="text-xs text-rose-200 hover:text-white">Siguiente carta →</button>
-            </span>
-          </div>
-          <div id="question-edit" class="hidden space-y-2">
-            <textarea id="question-edit-input" rows="3" maxlength="240" class="w-full bg-midnight/90 border border-rose-400/40 rounded-xl p-3 text-base text-white"></textarea>
-            <div class="flex gap-2">
-              <button onclick="saveQuestionEdit()" class="flex-1 bg-rose-500 text-white text-sm font-semibold py-2 rounded-xl"><i class="ti ti-check"></i> Guardar pregunta</button>
-              <button onclick="resetQuestionEdit()" class="text-xs text-slate-400 px-2">Volver a la original</button>
-              <button onclick="toggleQuestionEdit(false)" class="text-xs text-slate-400 px-2">Cancelar</button>
-            </div>
-          </div>
-          <p id="question-text" class="text-xl font-light text-white leading-snug">
-            ¿Cuál es tu recuerdo más lindo o vívido de cuando eras chico/a?
-          </p>
-
-          <div class="space-y-2">
-            <div id="game-rating-box"></div>
-            <textarea id="my-answer-input" rows="2" placeholder="Tu respuesta sincera..." class="w-full bg-midnight/90 border border-rose-500/30 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"></textarea>
-            <button onclick="submitAnswer()" class="w-full bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold text-sm py-2.5 rounded-xl shadow-lg shadow-rose-500/25"><i class="ti ti-heart-handshake"></i> Guardar mi respuesta (+20 pts)</button>
-          </div>
-
-          <!-- Respuestas Reveladas -->
-          <div class="grid grid-cols-1 gap-2.5 pt-2 border-t border-rose-500/20">
-            <div class="bg-midnight/75 rounded-xl p-3">
-              <p id="ans-p1-label" class="text-[11px] font-bold text-rose-400">Persona 1:</p>
-              <p id="ans-p1-text" class="text-xs text-slate-300 mt-1 italic">Sin responder aún</p>
-            </div>
-            <div class="bg-midnight/75 rounded-xl p-3">
-              <p id="ans-p2-label" class="text-[11px] font-bold text-pink-400">Persona 2:</p>
-              <p id="ans-p2-text" class="text-xs text-slate-300 mt-1 italic">Sin responder aún</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 3: DESAFÍOS, TAREAS Y FECHAS -->
-    <div id="tab-desafios" class="tab-grid hidden space-y-5">
-
-      <!-- PREGUNTA OBLIGATORIA DEL DÍA -->
-      <section id="daily-q" class="card-tip rounded-2xl p-4" style="grid-column: 1 / -1"></section>
-
+    <!-- TAB 2: COCINA (el ingrediente es protagonista) -->
+    <div id="tab-cocina" class="hidden space-y-5">
       <!-- INGREDIENTE ESTRELLA -->
-      <section class="card-food rounded-2xl p-4">
+      <section id="cocina-hero" class="card-food rounded-2xl p-5">
         <div class="flex items-center justify-between">
-          <span class="card-label text-emerald-300"><i class="ti ti-salad"></i> Ingrediente estrella del día</span>
+          <span class="card-label text-emerald-300"><i class="ti ti-salad"></i> Ingrediente estrella</span>
           <span class="text-[10px] text-emerald-200/70"><i class="ti ti-clock"></i> cambia a las 00:00</span>
         </div>
         <div id="food-box" class="mt-1.5"></div>
@@ -470,7 +453,16 @@
               <button onclick="sendRecipe()" class="flex-1 bg-emerald-500 text-white text-sm font-semibold py-2 rounded-lg">Mandar receta</button>
               <button onclick="toggleRecipeForm(false)" class="text-xs text-slate-400 px-2">Cancelar</button>
             </div>
+          </div>
       </section>
+
+    </div>
+
+    <!-- TAB 3: RETOS Y CASA -->
+    <div id="tab-desafios" class="tab-grid hidden space-y-5">
+
+      <!-- PREGUNTA OBLIGATORIA DEL DÍA -->
+      <section id="daily-q" class="card-tip rounded-2xl p-4" style="grid-column: 1 / -1"></section>
 
       <!-- DESAFÍOS DE PAREJA -->
       <section class="card-fuego span-rows rounded-2xl p-4 space-y-3">
@@ -505,16 +497,21 @@
 
     </div>
 
-    <!-- TAB 4: SINASTRÍA & CARTA NATAL (ordenado de más a menos importante) -->
+    <!-- TAB 4: ASTROS (cielo de hoy + sinastría) -->
     <div id="tab-astral" class="tab-grid hidden space-y-5">
-      <!-- 1. MENSAJE ASTRAL DEL DÍA -->
-      <section class="card-aurora rounded-2xl p-4">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="card-label text-cyan-300"><i class="ti ti-sparkles"></i> Mensaje astral del día</span>
-          <span id="astral-date" class="text-[10px] text-cyan-200/70 capitalize"></span>
+      <!-- 1. EL CIELO DE HOY -->
+      <section class="card-cielo stars span-rows rounded-2xl p-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="card-label text-slate-200"><i class="ti ti-moon-stars"></i> El cielo de hoy</span>
+            <p id="sky-headline" class="text-sm text-white mt-1.5 font-medium"></p>
+            <p id="sky-phase-msg" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+          <svg id="moon-phase" viewBox="0 0 60 60" class="w-14 h-14 shrink-0 moon-float"></svg>
         </div>
-        <p id="astral-couple-msg" class="text-lg font-light leading-snug text-white"></p>
-        <p id="astral-basis" class="text-[11px] text-cyan-200/75 mt-2 leading-relaxed"></p>
+        <div id="sky-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar mt-3 pb-0.5"></div>
+        <div id="sky-chip-info" class="text-[11px] text-slate-300 mt-2 leading-relaxed">Tocá un planeta para ver qué trae hoy.</div>
+        <div id="sky-personal" class="space-y-2 mt-3"></div>
       </section>
 
       <!-- LOS ASTROS AHORA -->
@@ -565,6 +562,63 @@
       </section>
     </div>
 
+    <!-- MODO JUEGO (preguntas; se abre con el botón dorado) -->
+    <!-- PREGUNTAS -->
+    <div id="tab-preguntas" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <button onclick="switchTab(lastTab)" class="text-sm text-slate-300 hover:text-white flex items-center gap-1"><i class="ti ti-arrow-left"></i> Volver</button>
+        <span class="card-label text-amber-300"><i class="ti ti-dice-5"></i> Modo juego</span>
+      </div>
+      <div class="glass rounded-2xl p-4">
+        <h2 class="title-av text-2xl"><i class="ti ti-cards"></i> ¿Aburridos? A jugar</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Elijan una categoría y respondan por separado (+20 pts cada uno). Cuando los dos contestan, se revelan las respuestas.</p>
+
+        <!-- Selector de Mazos -->
+        <div id="deck-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar py-3"></div>
+
+        <!-- Carta Activa -->
+        <div class="glass-pink rounded-2xl p-5 mt-1 space-y-4">
+          <div class="flex items-center justify-between">
+            <span id="deck-badge" class="text-[10px] uppercase tracking-widest font-bold text-rose-300 bg-midnight/60 px-2.5 py-1 rounded-full">Infancia y Recuerdos</span>
+            <span class="flex items-center gap-3">
+              <button onclick="toggleQuestionEdit(true)" class="text-xs text-slate-400 hover:text-white"><i class="ti ti-pencil"></i> Editar</button>
+              <button onclick="nextQuestion()" class="text-xs text-rose-200 hover:text-white">Otra pregunta →</button>
+            </span>
+          </div>
+          <div id="question-edit" class="hidden space-y-2">
+            <textarea id="question-edit-input" rows="3" maxlength="240" class="w-full bg-midnight/90 border border-rose-400/40 rounded-xl p-3 text-base text-white"></textarea>
+            <div class="flex gap-2">
+              <button onclick="saveQuestionEdit()" class="flex-1 bg-rose-500 text-white text-sm font-semibold py-2 rounded-xl"><i class="ti ti-check"></i> Guardar pregunta</button>
+              <button onclick="resetQuestionEdit()" class="text-xs text-slate-400 px-2">Volver a la original</button>
+              <button onclick="toggleQuestionEdit(false)" class="text-xs text-slate-400 px-2">Cancelar</button>
+            </div>
+          </div>
+          <p id="question-text" class="text-xl font-light text-white leading-snug">
+            ¿Cuál es tu recuerdo más lindo o vívido de cuando eras chico/a?
+          </p>
+
+          <div class="space-y-2">
+            <div id="game-rating-box"></div>
+            <textarea id="my-answer-input" rows="2" placeholder="Tu respuesta sincera..." class="w-full bg-midnight/90 border border-rose-500/30 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"></textarea>
+            <button onclick="submitAnswer()" class="w-full bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold text-sm py-2.5 rounded-xl shadow-lg shadow-rose-500/25"><i class="ti ti-heart-handshake"></i> Guardar mi respuesta (+20 pts)</button>
+          </div>
+
+          <!-- Respuestas Reveladas -->
+          <div class="grid grid-cols-1 gap-2.5 pt-2 border-t border-rose-500/20">
+            <div class="bg-midnight/75 rounded-xl p-3">
+              <p id="ans-p1-label" class="text-[11px] font-bold text-rose-400">Persona 1:</p>
+              <p id="ans-p1-text" class="text-xs text-slate-300 mt-1 italic">Sin responder aún</p>
+            </div>
+            <div class="bg-midnight/75 rounded-xl p-3">
+              <p id="ans-p2-label" class="text-[11px] font-bold text-pink-400">Persona 2:</p>
+              <p id="ans-p2-text" class="text-xs text-slate-300 mt-1 italic">Sin responder aún</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
   </main>
 
   <!-- BOTTOM NAVIGATION -->
@@ -574,17 +628,17 @@
         <i class="ti ti-home-heart"></i>
         <span class="text-[10px] font-semibold">Hoy</span>
       </button>
-      <button onclick="switchTab('preguntas')" data-tab="preguntas" class="nav-btn flex flex-col items-center py-1 text-slate-400">
-        <i class="ti ti-cards"></i>
-        <span class="text-[10px] font-semibold">Preguntas</span>
+      <button onclick="switchTab('cocina')" data-tab="cocina" class="nav-btn flex flex-col items-center py-1 text-slate-400">
+        <i class="ti ti-chef-hat"></i>
+        <span class="text-[10px] font-semibold">Cocina</span>
       </button>
       <button onclick="switchTab('desafios')" data-tab="desafios" class="nav-btn flex flex-col items-center py-1 text-slate-400">
         <i class="ti ti-flame"></i>
-        <span class="text-[10px] font-semibold">Retos &amp; Casa</span>
+        <span class="text-[10px] font-semibold">Retos y casa</span>
       </button>
       <button onclick="switchTab('astral')" data-tab="astral" class="nav-btn flex flex-col items-center py-1 text-slate-400">
         <i class="ti ti-planet"></i>
-        <span class="text-[10px] font-semibold">Sinastría</span>
+        <span class="text-[10px] font-semibold">Astros</span>
       </button>
     </div>
   </nav>
@@ -596,10 +650,14 @@
         <h3 id="astro-modal-title" class="title-av text-xl">Datos de la Pareja</h3>
         <button id="astro-modal-close" onclick="closeModal('astro-modal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
-      <p id="welcome-text" class="hidden text-xs text-slate-300">¡Bienvenidos! Carguen sus nombres y datos de nacimiento para calcular su carta. La hora y la ciudad se pueden completar después. <button onclick="closeModal('astro-modal'); openModal('cloud-modal')" class="text-rose-300 underline">¿Tu pareja ya creó un código? Unite acá.</button></p>
+      <div id="welcome-text" class="hidden text-xs text-slate-300 space-y-1.5">
+        <p class="flex gap-2"><b class="text-amber-300">1.</b> Carguen sus nombres y fechas de nacimiento (la hora y la ciudad pueden ir después).</p>
+        <p class="flex gap-2"><b class="text-amber-300">2.</b> Uno crea el código de vínculo y el otro se une con ese código. <button onclick="closeModal('astro-modal'); openModal('cloud-modal')" class="text-rose-300 underline">¿Ya tienen código? Unite acá.</button></p>
+        <p class="flex gap-2"><b class="text-amber-300">3.</b> ¡Listo! Lo que hagan se ve en los dos dispositivos. Sin vincular, la app funciona solo en este.</p>
+      </div>
       <div class="space-y-3 text-xs">
         <div class="p-3 rounded-xl bg-midnight/70 border border-rose-500/20 space-y-2">
-          <p class="font-bold text-rose-400">Integrante 1</p>
+          <p class="font-bold text-rose-400">Persona 1</p>
           <p class="text-[10px] text-slate-400">Fecha y hora de nacimiento:</p>
           <input id="in-p1-name" type="text" placeholder="Nombre" class="w-full bg-navycard border border-rose-500/20 rounded-lg px-3 py-2 text-white" />
           <div class="grid grid-cols-2 gap-2">
@@ -609,7 +667,7 @@
           <input id="in-p1-city" list="ciudades-ar" type="text" placeholder="Ciudad de nacimiento (ej. Rosario)" class="w-full bg-navycard border border-rose-500/20 rounded-lg px-3 py-2 text-white" />
         </div>
         <div class="p-3 rounded-xl bg-midnight/70 border border-pink-500/20 space-y-2">
-          <p class="font-bold text-pink-400">Integrante 2</p>
+          <p class="font-bold text-pink-400">Persona 2</p>
           <p class="text-[10px] text-slate-400">Fecha y hora de nacimiento:</p>
           <input id="in-p2-name" type="text" placeholder="Nombre" class="w-full bg-navycard border border-pink-500/20 rounded-lg px-3 py-2 text-white" />
           <div class="grid grid-cols-2 gap-2">
@@ -620,10 +678,10 @@
         </div>
       </div>
       <div class="p-3 rounded-xl bg-midnight/70 border border-rose-500/20 space-y-2 text-xs">
-        <p class="font-bold text-white">¿Quién usa este celular?</p>
+        <p class="font-bold text-white">¿Quién usa este dispositivo?</p>
         <div class="grid grid-cols-2 gap-2">
-          <label class="flex items-center gap-2 bg-navycard rounded-lg px-3 py-2 border border-rose-500/20"><input type="radio" name="who-phone" value="p1" /> <span id="who-p1-label">Integrante 1</span></label>
-          <label class="flex items-center gap-2 bg-navycard rounded-lg px-3 py-2 border border-pink-500/20"><input type="radio" name="who-phone" value="p2" /> <span id="who-p2-label">Integrante 2</span></label>
+          <label class="flex items-center gap-2 bg-navycard rounded-lg px-3 py-2 border border-rose-500/20"><input type="radio" name="who-phone" value="p1" /> <span id="who-p1-label">Persona 1</span></label>
+          <label class="flex items-center gap-2 bg-navycard rounded-lg px-3 py-2 border border-pink-500/20"><input type="radio" name="who-phone" value="p2" /> <span id="who-p2-label">Persona 2</span></label>
         </div>
       </div>
       <p id="astro-modal-error" class="hidden text-[11px] text-amber-300"></p>
@@ -677,7 +735,7 @@
         <button onclick="closeModal('cloud-modal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
       <div id="link-off" class="space-y-3 text-xs text-slate-300">
-        <p>Conecten sus dos celulares para jugar juntos. Uno crea el código y el otro lo escribe en su celular.</p>
+        <p>Conecten sus dispositivos para jugar juntos. Uno crea el código y el otro lo escribe en el suyo. Cada uno puede usar la app en varios dispositivos (celu, compu) con el mismo código.</p>
         <button onclick="createLink()" class="w-full bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold py-2.5 rounded-xl">Crear código de vínculo</button>
         <div class="flex items-center gap-2 text-slate-500"><hr class="flex-1 border-rose-500/15" />o<hr class="flex-1 border-rose-500/15" /></div>
         <input id="join-code-input" type="text" maxlength="9" placeholder="Código que te pasó tu pareja" class="w-full bg-midnight border border-rose-500/25 rounded-lg px-3 py-2 text-white uppercase tracking-widest text-center" />
@@ -688,9 +746,10 @@
         <p id="link-code-show" class="text-3xl font-semibold tracking-[0.3em] text-cyan-200"></p>
         <button onclick="copyLinkCode()" class="text-rose-200 underline">Copiar código</button>
         <p id="link-members" class="text-slate-400"></p>
+        <div id="devices-list" class="text-left space-y-1.5"></div>
         <div id="push-status" class="rounded-xl bg-white/5 border border-white/10 p-3 text-left space-y-2"></div>
         <button onclick="reconnectSame()" class="w-full bg-gradient-to-r from-rose-500 to-pink-600 text-white font-semibold py-2.5 rounded-xl"><i class="ti ti-refresh"></i> Reconectar y elegir quién soy</button>
-        <button onclick="unlinkPhone()" class="w-full bg-navylight border border-rose-400/20 text-slate-300 py-2 rounded-xl">Desvincular este celular</button>
+        <button onclick="unlinkPhone()" class="w-full bg-navylight border border-rose-400/20 text-slate-300 py-2 rounded-xl">Desvincular este dispositivo</button>
       </div>
       <p id="link-msg" class="hidden text-[11px] text-amber-300 text-center"></p>
     </div>
@@ -904,9 +963,45 @@
       lastSynced = now;
       persistBase();
       if (Object.keys(changes).length) {
-        fbDb.ref(`parejas/${state.cloud.room}`).update(changes).catch(() => setSyncStatus('Sin conexión · se guarda en el celular'));
+        const box = loadOutbox();
+        Object.entries(changes).forEach(([k, v]) => addToOutbox(box, k, v));
+        saveOutbox(box);
+        flushOutbox();
       }
     }
+
+    // ===== Bandeja de salida: lo que no se pudo mandar se reintenta solo =====
+    function loadOutbox() { try { return JSON.parse(localStorage.getItem('av_outbox')) || {}; } catch (e) { return {}; } }
+    function saveOutbox(o) { try { localStorage.setItem('av_outbox', JSON.stringify(o)); } catch (e) {} }
+    function addToOutbox(box, path, val) {
+      Object.keys(box).forEach(k => { if (k.startsWith(path + '/')) delete box[k]; });
+      const anc = Object.keys(box).find(k => path.startsWith(k + '/'));
+      if (anc) {
+        const v = isObj(box[anc]) ? clone(box[anc]) : {};
+        setPath(v, path.slice(anc.length + 1), val);
+        box[anc] = v;
+      } else box[path] = val;
+    }
+    let outboxRetry = null, outboxBusy = false;
+    function flushOutbox() {
+      if (!fbDb || !state.cloud.linked || outboxBusy) return;
+      const box = loadOutbox(), keys = Object.keys(box);
+      if (!keys.length) return;
+      outboxBusy = true;
+      fbDb.ref(`parejas/${state.cloud.room}`).update(box).then(() => {
+        outboxBusy = false;
+        const now = loadOutbox();
+        keys.forEach(k => { if (JSON.stringify(now[k]) === JSON.stringify(box[k])) delete now[k]; });
+        saveOutbox(now);
+        if (Object.keys(now).length) flushOutbox();
+      }).catch(() => {
+        outboxBusy = false;
+        setSyncStatus('Sin conexión · se reintenta solo');
+        clearTimeout(outboxRetry);
+        outboxRetry = setTimeout(flushOutbox, 8000);
+      });
+    }
+    window.addEventListener('online', () => setTimeout(flushOutbox, 1000));
 
     async function initCloud() {
       if (!cloudReady()) return false;
@@ -1032,12 +1127,64 @@
       });
       const membersRef = base.child('members');
       const mcb = snap => {
-        const n = snap.numChildren();
-        document.getElementById('link-members').textContent = n >= 2 ? '💞 Los dos celulares están conectados.' : 'Esperando que tu pareja se una con el código…';
+        members = snap.val() || {};
+        const n = Object.keys(members).length;
+        document.getElementById('link-members').textContent = n >= 2 ? `💞 ${n} dispositivos conectados.` : 'Esperando que tu pareja se una con el código…';
         setSyncStatus(n >= 2 ? `Vinculados · ${state.cloud.room}` : `Esperando pareja · ${state.cloud.room}`);
+        renderDevices();
+        renderRoleWarning();
       };
       membersRef.on('value', mcb);
       listeners.push(() => membersRef.off('value', mcb));
+    }
+
+    // ===== Dispositivos de la pareja (cada persona puede usar varios) =====
+    let members = {};
+    function deviceKind() {
+      const ua = navigator.userAgent || '';
+      if (/iPad|Tablet/i.test(ua)) return 'Tablet';
+      if (/Mobi|Android|iPhone|iPod/i.test(ua)) return 'Celular';
+      return 'Compu';
+    }
+    const roleOf = v => (v && typeof v === 'object' ? v.role : (v === 'p1' || v === 'p2' ? v : ''));
+    function registerDevice() {
+      if (!fbDb || !fbUser || !state.cloud.linked || !state.setupDone || state.whoPending) return;
+      fbDb.ref(`parejas/${state.cloud.room}/members/${fbUser.uid}`).set({ role: state.activeUser, kind: deviceKind(), t: Date.now() }).catch(() => {});
+    }
+    function otherDevicesAs(role) {
+      return Object.entries(members).filter(([uid, v]) => uid !== (fbUser && fbUser.uid) && roleOf(v) === role);
+    }
+    function renderDevices() {
+      const box = document.getElementById('devices-list');
+      if (!box) return;
+      const rows = Object.entries(members);
+      if (!rows.length) { box.innerHTML = ''; return; }
+      box.innerHTML = `<p class="text-slate-400 mb-1.5">Dispositivos conectados:</p>` + rows.map(([uid, v]) => {
+        const r = roleOf(v), me = fbUser && uid === fbUser.uid;
+        const who = r ? esc(state[r].name || (r === 'p1' ? 'Persona 1' : 'Persona 2')) : 'Sin elegir';
+        const kind = v && v.kind ? v.kind : 'Dispositivo';
+        return `<div class="flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-lg px-3 py-2">
+          <span class="text-slate-200"><i class="ti ${kind === 'Compu' ? 'ti-device-laptop' : 'ti-device-mobile'}"></i> ${who} · ${kind}${me ? ' <span class="text-cyan-300">(este)</span>' : ''}</span>
+          ${me ? '' : `<button onclick="removeDevice('${uid}')" class="text-rose-300 underline">Quitar</button>`}
+        </div>`;
+      }).join('') + `<p class="text-[11px] text-slate-500 mt-1">Si quitás uno y se vuelve a abrir la app en ese dispositivo, aparece de nuevo.</p>`;
+    }
+    async function removeDevice(uid) {
+      if (!(await askYes('¿Quitar este dispositivo de la lista?', 'Quitar'))) return;
+      fbDb.ref(`parejas/${state.cloud.room}/members/${uid}`).remove().catch(() => {});
+    }
+    // Aviso si todos los dispositivos quedaron como la misma persona
+    function renderRoleWarning() {
+      const box = document.getElementById('role-warning');
+      if (!box) return;
+      const roles = Object.values(members).map(roleOf).filter(Boolean);
+      const bad = state.cloud.linked && roles.length >= 2 && new Set(roles).size === 1;
+      if (!bad) { box.classList.add('hidden'); return; }
+      const r = roles[0], other = r === 'p1' ? 'p2' : 'p1';
+      box.innerHTML = `<p class="font-semibold"><i class="ti ti-alert-triangle"></i> Todos los dispositivos están como ${esc(state[r].name || 'la misma persona')}</p>
+        <p class="text-xs mt-1">Nadie está como ${esc(state[other].name || 'tu pareja')}, por eso sus mensajes y puntos se mezclan. En el dispositivo de ${esc(state[other].name || 'tu pareja')}, tocá el botón de abajo y elegí su nombre.</p>
+        <button onclick="openModal('astro-modal')" class="mt-2 bg-white text-rose-700 font-semibold text-xs px-3 py-1.5 rounded-lg">Elegir quién soy en este dispositivo</button>`;
+      box.classList.remove('hidden');
     }
 
     function newCode() {
@@ -1060,7 +1207,7 @@
         await initCloud();
         const code = newCode();
         const base = fbDb.ref(`parejas/${code}`);
-        await base.child(`members/${fbUser.uid}`).set(state.activeUser);
+        await base.child(`members/${fbUser.uid}`).set({ role: state.activeUser, kind: deviceKind(), t: Date.now() });
         lastSynced = {};
         state.cloud = { room: code, linked: true };
         const all = {};
@@ -1137,6 +1284,8 @@
       listeners = [];
       if (fbDb && fbUser) fbDb.ref(`parejas/${state.cloud.room}/members/${fbUser.uid}`).remove().catch(() => {});
       state.cloud = { room: '', linked: false };
+      saveOutbox({});
+      members = {};
       localStorage.setItem('astral_vinculo_v2', JSON.stringify(state));
       setSyncStatus('Sin vincular · Modo local');
       renderLinkModal();
@@ -1158,6 +1307,8 @@
         lastSynced = loadBase();
         mergePending = new Set(SHARED_KEYS);
         listenCouple();
+        registerDevice();
+        setTimeout(flushOutbox, 3000);
       } catch (e) {
         setSyncStatus('Sin conexión · se guarda en el celular');
       }
@@ -1632,6 +1783,11 @@
         flip: () => { tono(880, 0, 0.12, 'sine', 0.06, 1320); tono(1760, 0.08, 0.2, 'sine', 0.03); },
         ok: () => { tono(784, 0, 0.12, 'triangle', 0.16); tono(1047, 0.09, 0.12, 'triangle', 0.16); tono(1568, 0.18, 0.3, 'triangle', 0.12); },
         fuego: () => { tono(220, 0, 0.35, 'sawtooth', 0.04, 660); [523, 784, 1047, 1568].forEach((f, i) => tono(f, 0.15 + i * 0.06, 0.16, 'triangle', 0.08)); },
+        capsula: () => {
+          [523, 659, 784, 1047, 1319].forEach((f, i) => { tono(f, i * 0.13, 0.9, 'sine', 0.13); tono(f * 2, i * 0.13, 0.4, 'sine', 0.025); });
+          [1568, 2093, 2637, 3136].forEach((f, i) => tono(f, 0.75 + i * 0.09, 0.5, 'triangle', 0.04));
+        },
+        sobre: () => { tono(660, 0, 0.12, 'triangle', 0.1, 990); [784, 988, 1175].forEach((f, i) => tono(f, 0.12 + i * 0.1, 0.5, 'sine', 0.09)); },
         tada: () => {
           [523, 659, 784].forEach(f => tono(f, 0, 0.18, 'triangle', 0.1));
           [659, 784, 1047, 1319].forEach(f => tono(f, 0.2, 0.9, 'triangle', 0.08));
@@ -2416,9 +2572,29 @@
           </div>
         </div>`;
       const fc = document.getElementById('food-chat'); if (fc) fc.scrollTop = fc.scrollHeight;
+      renderFoodTeaser();
       const fi = document.getElementById('food-input');
       if (fi && draft) fi.value = draft;
       if (fi && hadFocus) fi.focus();
+    }
+    function renderFoodTeaser() {
+      const box = document.getElementById('food-teaser');
+      if (!box) return;
+      const [name, emo, cat] = todayIng();
+      const chosen = state.foodChosen && state.foodChosen.day === todayAR() ? state.foodChosen : null;
+      const n = foodMsgs().length;
+      const sub = chosen ? `Hoy comen: <b class="text-white">${esc(chosen.text)}</b>`
+        : n ? `${n} ${n === 1 ? 'idea propuesta' : 'ideas propuestas'} · tocá para ver`
+        : '¿Qué cocinamos? Proponé una idea y ganá puntos';
+      box.innerHTML = `<div class="flex items-center gap-3">
+          <span class="text-5xl leading-none">${emo}</span>
+          <div class="flex-1 min-w-0">
+            <span class="card-label text-amber-300"><i class="ti ti-salad"></i> Ingrediente de hoy</span>
+            <p class="text-2xl font-medium text-white leading-tight">${esc(name)} <span class="text-xs align-middle font-semibold px-2 py-0.5 rounded-full" style="color:${CAT_COLOR[cat] || '#94A3B8'};background:${CAT_COLOR[cat] || '#94A3B8'}22">${esc(cat)}</span></p>
+            <p class="text-xs text-slate-300 mt-0.5">${sub}</p>
+          </div>
+          <i class="ti ti-chevron-right text-2xl text-amber-300"></i>
+        </div>`;
     }
     function sendFood() {
       const inp = document.getElementById('food-input');
@@ -2861,6 +3037,10 @@
 
       const s1 = state.p1.score || 0;
       const s2 = state.p2.score || 0;
+      [['p1', s1 > s2], ['p2', s2 > s1]].forEach(([p, lead]) => {
+        const w = document.getElementById(`${p}-avatar-wrap`);
+        if (w) w.style.boxShadow = lead ? '0 0 0 3px #FBBF24, 0 0 18px rgba(251,191,36,.45)' : '';
+      });
       const badge = document.getElementById('leader-badge');
       if (s1 > s2) badge.textContent = `Gana ${state.p1.name}`;
       else if (s2 > s1) badge.textContent = `Gana ${state.p2.name}`;
@@ -3001,7 +3181,7 @@
 
 
     // ===== Ventanas propias (texto y confirmación) =====
-    function askBox(title, initial, isConfirm, okLabel) {
+    function askBox(title, initial, isConfirm, okLabel, cancelLabel) {
       return new Promise(resolve => {
         const m = document.getElementById('ask-modal');
         const inp = document.getElementById('ask-input');
@@ -3011,7 +3191,7 @@
         inp.value = initial || '';
         const ok = document.getElementById('ask-ok'), cancel = document.getElementById('ask-cancel');
         ok.textContent = okLabel || (isConfirm ? 'Sí' : 'Guardar');
-        cancel.textContent = isConfirm ? 'No' : 'Cancelar';
+        cancel.textContent = cancelLabel || (isConfirm ? 'No' : 'Cancelar');
         const done = v => { m.classList.add('hidden'); ok.onclick = cancel.onclick = m.onclick = null; resolve(v); };
         ok.onclick = () => done(isConfirm ? true : inp.value);
         cancel.onclick = () => done(isConfirm ? false : null);
@@ -3033,6 +3213,21 @@
       if (state.cloud && state.cloud.linked && !cloudSynced) return; // esperar a la nube
       if (!state.day) { state.day = today; saveState(); return; }
       if (state.day >= today) return;
+      if (fbDb && state.cloud && state.cloud.linked) {
+        if (window._dayChecking) return;
+        window._dayChecking = true;
+        fbDb.ref(`parejas/${state.cloud.room}/data/day`).once('value').then(snap => {
+          window._dayChecking = false;
+          const d = snap.val();
+          if (d && d >= today) return; // el otro dispositivo ya empezó el día: no se borra nada
+          if (state.day < today) startNewDay(today);
+        }).catch(() => { window._dayChecking = false; });
+        return;
+      }
+      startNewDay(today);
+    }
+
+    function startNewDay(today) {
       const s1 = state.p1.score || 0, s2 = state.p2.score || 0;
       const c = state.capsules || {};
       const hadActivity = s1 || s2 || c.p1 || c.p2;
@@ -3183,17 +3378,28 @@
       const me = state.activeUser, other = me === 'p1' ? 'p2' : 'p1';
       const adv = state.advice || {};
       const on = esc(state[other].name || 'tu pareja');
-      document.getElementById('advice-from-other').innerHTML = adv[other]
-        ? `<div class="rounded-xl bg-amber-400/10 border border-amber-300/25 p-3">
+      const advKey = (state.day || '') + (adv[other] || '');
+      let advOpen = false;
+      try { advOpen = localStorage.getItem('av_open_adv') === advKey; } catch (e) {}
+      document.getElementById('advice-from-other').innerHTML = adv[other] && !advOpen
+        ? `<button onclick="openAdvice()" class="sobre-btn"><i class="ti ti-mail wob"></i><span><b>${on} te dejó un consejo</b><br><span class="text-xs text-amber-200/80">Tocá el sobre para abrirlo</span></span></button>`
+        : adv[other]
+        ? `<div class="rounded-xl bg-amber-400/10 border border-amber-300/25 p-3 ${window._advJustOpened ? 'reveal' : ''}">
              <p class="text-[11px] text-amber-300 mb-1"><i class="ti ti-quote"></i> ${on} te dice:</p>
              <p class="text-sm text-white">“${esc(adv[other])}”</p></div>`
         : `<p class="text-xs text-slate-400">Hoy ${on} todavía no te dejó ningún consejo.</p>`;
       document.getElementById('advice-mine').innerHTML = adv[me]
         ? `<span>Tu consejo para ${on}: “${esc(adv[me])}”</span> <button onclick="deleteAdvice()" class="text-amber-300 underline ml-1">Borrar</button>`
         : '';
-      const key = (state.day || '') + (adv[other] || '');
-      if (adv[other] && window._lastAdviceShown !== undefined && window._lastAdviceShown !== key) FX.sonar('click');
-      window._lastAdviceShown = key;
+      window._advJustOpened = false;
+    }
+    function openAdvice() {
+      const other = state.activeUser === 'p1' ? 'p2' : 'p1';
+      try { localStorage.setItem('av_open_adv', (state.day || '') + ((state.advice || {})[other] || '')); } catch (e) {}
+      window._advJustOpened = true;
+      FX.sonar('sobre');
+      FX.brillos('💛');
+      renderAdvice();
     }
 
     function compressImage(file, maxSide, quality) {
@@ -3268,24 +3474,25 @@
       } else if (!myMsg) {
         box.textContent = `🔒 ${state[other].name} ya escribió su mensaje. Enviá el tuyo para desbloquearlo.`;
         box.className = 'text-xs text-rose-300 font-medium';
+      } else if (!capsuleOpened()) {
+        box.className = 'text-center';
+        box.innerHTML = `<div id="cap3d" class="cap3d wob" onclick="openCapsule()" role="button" aria-label="Abrir cápsula"><div class="cg"></div><div class="cb"></div><div class="ct"></div></div>
+          <p class="text-sm text-amber-200 font-medium"><i class="ti ti-hand-finger"></i> ¡Los dos escribieron! Tocá la cápsula para abrirla</p>`;
       } else {
+        box.innerHTML = '';
         box.textContent = `"${otherMsg}"`;
-        box.className = 'text-sm text-rose-100 font-medium';
-        const key = (state.day || '') + otherMsg;
-        if (window._lastCapsuleShown !== key) {
-          if (window._lastCapsuleShown !== undefined) { FX.lluviaCorazones(); FX.sonar('tada'); }
-          window._lastCapsuleShown = key;
-        }
+        box.className = 'text-sm text-rose-100 font-medium' + (window._capJustOpened ? ' reveal' : '');
+        window._capJustOpened = false;
       }
 
       const otherPhoto = state.capsulePhotos[other];
       const photoBox = document.getElementById('partner-capsule-photo');
-      if (otherPhoto && otherMsg && myMsg) {
+      if (otherPhoto && otherMsg && myMsg && capsuleOpened()) {
         photoBox.innerHTML = `<div class="polaroid mx-auto max-w-[260px]"><img src="${otherPhoto}" alt="Foto del día" class="w-full rounded-lg" />
           <a href="${otherPhoto}" download="foto-del-dia.jpg" class="block text-center text-[10px] text-slate-500 mt-1.5 uppercase tracking-widest">Guardar en el celular</a></div>`;
         photoBox.classList.remove('hidden');
       } else if (otherPhoto && otherMsg) {
-        photoBox.innerHTML = `<p class="text-[11px] text-rose-300">📷 Además te dejó una foto.</p>`;
+        photoBox.innerHTML = `<p class="text-[11px] text-rose-300">📷 Además te dejó una foto${myMsg ? ' adentro de la cápsula' : ''}.</p>`;
         photoBox.classList.remove('hidden');
       } else {
         photoBox.innerHTML = '';
@@ -3303,6 +3510,27 @@
         mine.innerHTML = '';
         mine.classList.add('hidden');
       }
+    }
+
+    function capsuleKey() {
+      const other = state.activeUser === 'p1' ? 'p2' : 'p1';
+      return (state.day || '') + (state.capsules[other] || '');
+    }
+    function capsuleOpened() {
+      try { return localStorage.getItem('av_open_cap') === capsuleKey(); } catch (e) { return true; }
+    }
+    function openCapsule() {
+      const el = document.getElementById('cap3d');
+      if (!el || el.classList.contains('open')) return;
+      el.classList.remove('wob');
+      el.classList.add('open');
+      FX.sonar('capsula');
+      setTimeout(() => FX.lluviaCorazones(), 250);
+      setTimeout(() => {
+        try { localStorage.setItem('av_open_cap', capsuleKey()); } catch (e) {}
+        window._capJustOpened = true;
+        renderCapsule();
+      }, 950);
     }
 
     function selectDeck(deck) {
@@ -3883,8 +4111,11 @@
       renderDates();
     }
 
+    let currentTab = 'hoy', lastTab = 'hoy';
     function switchTab(tab) {
-      ['hoy', 'preguntas', 'desafios', 'astral'].forEach(t => {
+      if (currentTab !== 'preguntas') lastTab = currentTab;
+      currentTab = tab;
+      ['hoy', 'cocina', 'desafios', 'astral', 'preguntas'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
       });
       FX.sonar('click');
@@ -3895,6 +4126,17 @@
         btn.classList.toggle('text-rose-400', active);
         btn.classList.toggle('text-slate-400', !active);
       });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function openJugar() { switchTab('preguntas'); }
+
+    // Agenda y fechas se abren al tocar (y se acuerda cómo las dejaste)
+    function toggleMore(k, silent) {
+      const el = document.getElementById('sec-' + k);
+      const open = el.classList.toggle('hidden') === false;
+      document.getElementById('more-' + k).classList.toggle('on', open);
+      try { localStorage.setItem('av_more_' + k, open ? '1' : '0'); } catch (e) {}
+      if (!silent) { FX.sonar('click'); if (open) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50); }
     }
 
     function openModal(id) {
@@ -3910,8 +4152,8 @@
         document.getElementById('in-p2-time').value = state.p2.time;
         document.getElementById('in-p2-city').value = state.p2.city;
         document.querySelectorAll('input[name="who-phone"]').forEach(r => { r.checked = state.setupDone && !state.whoPending && r.value === state.activeUser; });
-        document.getElementById('who-p1-label').textContent = state.p1.name || 'Integrante 1';
-        document.getElementById('who-p2-label').textContent = state.p2.name || 'Integrante 2';
+        document.getElementById('who-p1-label').textContent = state.p1.name || 'Persona 1';
+        document.getElementById('who-p2-label').textContent = state.p2.name || 'Persona 2';
         const first = !state.setupDone || state.whoPending;
         document.getElementById('welcome-text').classList.toggle('hidden', !first);
         document.getElementById('astro-modal-close').classList.toggle('hidden', first);
@@ -3931,14 +4173,22 @@
       document.getElementById(id).classList.add('hidden');
     }
 
-    function saveAstroProfiles() {
+    async function saveAstroProfiles() {
       const val = id => document.getElementById(id).value.trim();
       const who = document.querySelector('input[name="who-phone"]:checked');
       const err = document.getElementById('astro-modal-error');
       let msg = '';
       if (!val('in-p1-name') || !val('in-p2-name')) msg = 'Falta el nombre de alguno de los dos.';
-      else if (!who) msg = 'Elegí quién usa este celular.';
+      else if (!who) msg = 'Elegí quién usa este dispositivo.';
       if (msg) { err.textContent = msg; err.classList.remove('hidden'); return; }
+      const changing = state.whoPending || who.value !== state.activeUser || !state.setupDone;
+      const others = state.cloud.linked ? otherDevicesAs(who.value) : [];
+      if (changing && others.length) {
+        const nm = val(`in-${who.value}-name`);
+        const kinds = others.map(([, v]) => (v && v.kind) || 'dispositivo').join(' y ');
+        const yes = await askBox(`Ya hay otro dispositivo como ${nm} (${kinds}). ¿Sos vos desde otro lado?`, '', true, 'Sí, soy yo', 'No, me equivoqué');
+        if (!yes) { err.textContent = 'Entonces elegí la otra persona.'; err.classList.remove('hidden'); return; }
+      }
 
       ['p1', 'p2'].forEach(p => {
         state[p].name = val(`in-${p}-name`);
@@ -3954,8 +4204,10 @@
       state.setupDone = true;
 
       saveState();
+      registerDevice();
       closeModal('astro-modal');
       renderAll();
+      renderRoleWarning();
     }
 
 
@@ -4004,6 +4256,7 @@
     }
 
     loadSheetCache();
+    ['agenda', 'fechas'].forEach(k => { try { if (localStorage.getItem('av_more_' + k) === '1') toggleMore(k, true); } catch (e) {} });
     renderAll();
     FX.renderMute();
     loadSheet();
