@@ -3363,13 +3363,25 @@
     }
 
     // ===== CONSEJO PARA TU PAREJA (opcional, se borra cada día) =====
+    // Borra los mensajes que no son de hoy (así el chat arranca vacío cada día, lo reinicie quien lo reinicie)
+    function pruneOldDays(chat) {
+      const today = todayAR();
+      let gone = false;
+      Object.keys(chat).forEach(id => {
+        const m = chat[id];
+        const d = m && (m.day || (m.t > 1000 ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date(m.t)) : ''));
+        if (!m || !d || d !== today) { delete chat[id]; gone = true; }
+      });
+      if (gone) setTimeout(saveState, 0);
+    }
     function adviceMsgs() {
       // los consejos de antes (uno por persona) pasan a ser los primeros mensajes, sin duplicarse
       state.adviceChat = state.adviceChat || {};
       ['p1', 'p2'].forEach(p => {
         const old = (state.advice || {})[p];
-        if (old && !state.adviceChat['old_' + p]) state.adviceChat['old_' + p] = { from: p, text: old, t: p === 'p1' ? 1 : 2 };
+        if (old && state.day === todayAR() && !state.adviceChat['old_' + p]) state.adviceChat['old_' + p] = { from: p, text: old, t: p === 'p1' ? 1 : 2, day: todayAR() };
       });
+      pruneOldDays(state.adviceChat);
       return Object.entries(state.adviceChat).filter(([, m]) => m && m.text).map(([id, m]) => ({ ...m, id })).sort((x, y) => x.t - y.t);
     }
     function saveAdvice() {
@@ -3378,7 +3390,7 @@
       if (!txt) return;
       adviceMsgs();
       const id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      state.adviceChat[id] = { from: state.activeUser, text: txt.slice(0, 160), t: Date.now() };
+      state.adviceChat[id] = { from: state.activeUser, text: txt.slice(0, 160), t: Date.now(), day: todayAR() };
       notifyPartner(`💬 ${state[state.activeUser].name} te dejó un consejo`, txt);
       inp.value = '';
       saveState();
@@ -3487,7 +3499,7 @@
       if (!txt) return;
       const wasEmpty = !state.capsules[state.activeUser];
       capsuleMsgs();
-      state.capsuleChat['c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)] = { from: state.activeUser, text: txt.slice(0, 300), t: Date.now() };
+      state.capsuleChat['c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)] = { from: state.activeUser, text: txt.slice(0, 300), t: Date.now(), day: todayAR() };
       state.capsules[state.activeUser] = txt;
       inp.value = '';
       if (wasEmpty) { addPoints(15, '💌'); notifyPartner(`💌 ${state[state.activeUser].name} te dejó una cápsula`, 'Escribí la tuya para poder leerla'); }
@@ -3558,8 +3570,9 @@
       const list = () => Object.entries(state.capsuleChat).filter(([, m]) => m && m.text).map(([id, m]) => ({ ...m, id }));
       ['p1', 'p2'].forEach(p => {
         const old = (state.capsules || {})[p];
-        if (old && !list().some(m => m.from === p)) state.capsuleChat['old_' + p] = { from: p, text: old, t: p === 'p1' ? 1 : 2 };
+        if (old && state.day === todayAR() && !list().some(m => m.from === p)) state.capsuleChat['old_' + p] = { from: p, text: old, t: p === 'p1' ? 1 : 2, day: todayAR() };
       });
+      pruneOldDays(state.capsuleChat);
       return list().sort((x, y) => x.t - y.t);
     }
     function capsuleKey() {
