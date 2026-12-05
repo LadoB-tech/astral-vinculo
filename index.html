@@ -915,6 +915,7 @@
     state.history = state.history || {};
     state.advice = state.advice || { p1: '', p2: '' };
     state.adviceChat = state.adviceChat || {};
+    state.capsuleChat = state.capsuleChat || {};
     state.dayCustom = state.dayCustom || '';
     state.customList = state.customList || {};
     state.activity = state.activity || {};
@@ -934,7 +935,7 @@
       appId: '1:376659001948:web:cf9015cc30e45819645c99'
     };
     // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
-    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'adviceChat', 'activity', 'questionEdits', 'rewardList', 'rewardExtra', 'rewardHidden', 'chDay', 'agenda', 'foodChat', 'foodChosen', 'foodYesterday', 'dailyQ', 'dailyQPrev', 'ingSwap', 'ingDay', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
+    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'adviceChat', 'capsuleChat', 'activity', 'questionEdits', 'rewardList', 'rewardExtra', 'rewardHidden', 'chDay', 'agenda', 'foodChat', 'foodChosen', 'foodYesterday', 'dailyQ', 'dailyQPrev', 'ingSwap', 'ingDay', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
     const MEDIA_KEYS = ['avatars', 'capsulePhotos'];
     const ARRAY_KEYS = ['rewardList', 'rewardExtra', 'rewardHidden', 'completedChallenges', 'customChallenges', 'tasks', 'dates'];
     let fbDb = null, fbUser = null, lastSynced = {}, listeners = [];
@@ -3253,6 +3254,7 @@
       state.capsulePhotos = { p1: '', p2: '' };
       state.advice = { p1: '', p2: '' };
       state.adviceChat = {};
+      state.capsuleChat = {};
       state.completedChallenges = [];
       state.dayCustom = '';
       if (state.dailyQ && state.dailyQ.day === state.day) state.dailyQPrev = state.dailyQ;
@@ -3484,6 +3486,8 @@
       const txt = inp.value.trim();
       if (!txt) return;
       const wasEmpty = !state.capsules[state.activeUser];
+      capsuleMsgs();
+      state.capsuleChat['c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)] = { from: state.activeUser, text: txt.slice(0, 300), t: Date.now() };
       state.capsules[state.activeUser] = txt;
       inp.value = '';
       if (wasEmpty) { addPoints(15, '💌'); notifyPartner(`💌 ${state[state.activeUser].name} te dejó una cápsula`, 'Escribí la tuya para poder leerla'); }
@@ -3510,9 +3514,14 @@
         box.innerHTML = `<div id="cap3d" class="cap3d wob" onclick="openCapsule()" role="button" aria-label="Abrir cápsula"><div class="cg"></div><div class="cb"></div><div class="ct"></div></div>
           <p class="text-sm text-amber-200 font-medium"><i class="ti ti-hand-finger"></i> ¡Los dos escribieron! Tocá la cápsula para abrirla</p>`;
       } else {
-        box.innerHTML = '';
-        box.textContent = `"${otherMsg}"`;
-        box.className = 'text-sm text-rose-100 font-medium' + (window._capJustOpened ? ' reveal' : '');
+        box.className = 'space-y-1.5 max-h-80 overflow-y-auto pr-1' + (window._capJustOpened ? ' reveal' : '');
+        box.innerHTML = capsuleMsgs().map(m => {
+          const mine = m.from === me;
+          return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] rounded-2xl px-3 py-1.5 text-sm not-italic ${mine ? 'bg-rose-500/80 text-white rounded-br-md' : 'bg-white/10 text-rose-50 rounded-bl-md'}">
+            ${mine ? '' : `<p class="text-[11px] text-pink-300 font-semibold">${esc(state[m.from] ? state[m.from].name : '')}</p>`}
+            <p class="leading-snug break-words">${esc(m.text)}</p></div></div>`;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
         window._capJustOpened = false;
       }
 
@@ -3543,9 +3552,20 @@
       }
     }
 
+    // Todos los mensajes del día en la cápsula (los de antes quedan como los primeros)
+    function capsuleMsgs() {
+      state.capsuleChat = state.capsuleChat || {};
+      const list = () => Object.entries(state.capsuleChat).filter(([, m]) => m && m.text).map(([id, m]) => ({ ...m, id }));
+      ['p1', 'p2'].forEach(p => {
+        const old = (state.capsules || {})[p];
+        if (old && !list().some(m => m.from === p)) state.capsuleChat['old_' + p] = { from: p, text: old, t: p === 'p1' ? 1 : 2 };
+      });
+      return list().sort((x, y) => x.t - y.t);
+    }
     function capsuleKey() {
       const other = state.activeUser === 'p1' ? 'p2' : 'p1';
-      return (state.day || '') + (state.capsules[other] || '');
+      const l = capsuleMsgs().filter(m => m.from === other);
+      return (state.day || '') + (l.length ? l[l.length - 1].id : (state.capsules[other] || ''));
     }
     function capsuleOpened() {
       try { return localStorage.getItem('av_open_cap') === capsuleKey(); } catch (e) { return true; }
