@@ -32,7 +32,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
   <script>
     tailwind.config = {
@@ -40,8 +40,8 @@
       theme: {
         extend: {
           fontFamily: {
-            serif: ['Outfit', 'system-ui', 'sans-serif'],
-            sans: ['Outfit', 'system-ui', 'sans-serif'],
+            serif: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
           },
           colors: {
             midnight: '#070B19',
@@ -59,7 +59,7 @@
     body {
       background-color: #070B19;
       color: #F8FAFC;
-      font-family: 'Outfit', system-ui, sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       -webkit-tap-highlight-color: transparent;
       background-image:
         radial-gradient(circle at 15% 10%, rgba(244, 63, 94, 0.14), transparent 38%),
@@ -91,7 +91,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     /* ===== Estética nueva ===== */
-    .title-av { font-family: 'Outfit', sans-serif; font-weight: 500 !important; letter-spacing: .01em; background: linear-gradient(90deg, #7DF3F0, #3B9BFF 70%, #8B9CFF); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+    .title-av { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500 !important; letter-spacing: .01em; background: linear-gradient(90deg, #7DF3F0, #3B9BFF 70%, #8B9CFF); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
     .card-label { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; }
     .card-label .ti { font-size: 16px; letter-spacing: 0; }
     .ti { line-height: 1; vertical-align: -0.12em; }
@@ -149,7 +149,7 @@
     .more-box[open] .more-open { display: inline; }
     .more-box[open] .more-closed { display: none; }
     .av-fx { position: fixed; pointer-events: none; z-index: 9999; }
-    .av-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 9999; pointer-events: none; background: linear-gradient(90deg, #F43F5E, #EC4899); color: #fff; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.15rem; padding: .6rem 1.3rem; border-radius: 999px; box-shadow: 0 10px 30px rgba(244,63,94,.45); white-space: nowrap; }
+    .av-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 9999; pointer-events: none; background: linear-gradient(90deg, #F43F5E, #EC4899); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 1.15rem; padding: .6rem 1.3rem; border-radius: 999px; box-shadow: 0 10px 30px rgba(244,63,94,.45); white-space: nowrap; }
     .nav-btn .ti { font-size: 22px; }
     .nav-btn.text-rose-400 .ti { filter: drop-shadow(0 0 8px rgba(244,63,94,.7)); }
     button:active { transform: scale(.97); }
@@ -191,7 +191,12 @@
       .card-label { font-size: 13px; }
     }
     /* ===== Cápsula que se abre, sobre del consejo, botones "más" ===== */
+    html { font-size: 18px; }
+    body { line-height: 1.55; }
     html, body { overflow-x: hidden; max-width: 100%; }
+    .text-\[10px\] { font-size: 12px !important; }
+    .text-\[11px\] { font-size: 13px !important; }
+    @media (max-width: 380px) { html { font-size: 17px; } }
     .more-chip { flex: 1; font-size: 13px; font-weight: 600; padding: .55rem .8rem; border-radius: 999px; color: #CBD5E1; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
     .more-chip.on { color: #070B19; background: #FBBF24; border-color: #FBBF24; }
     .cap3d { position: relative; width: 70px; height: 110px; margin: 8px auto 4px; cursor: pointer; }
@@ -909,6 +914,7 @@
     state.capsulePhotos = state.capsulePhotos || { p1: '', p2: '' };
     state.history = state.history || {};
     state.advice = state.advice || { p1: '', p2: '' };
+    state.adviceChat = state.adviceChat || {};
     state.dayCustom = state.dayCustom || '';
     state.customList = state.customList || {};
     state.activity = state.activity || {};
@@ -928,7 +934,7 @@
       appId: '1:376659001948:web:cf9015cc30e45819645c99'
     };
     // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
-    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'activity', 'questionEdits', 'rewardList', 'rewardExtra', 'rewardHidden', 'chDay', 'agenda', 'foodChat', 'foodChosen', 'foodYesterday', 'dailyQ', 'dailyQPrev', 'ingSwap', 'ingDay', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
+    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'adviceChat', 'activity', 'questionEdits', 'rewardList', 'rewardExtra', 'rewardHidden', 'chDay', 'agenda', 'foodChat', 'foodChosen', 'foodYesterday', 'dailyQ', 'dailyQPrev', 'ingSwap', 'ingDay', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
     const MEDIA_KEYS = ['avatars', 'capsulePhotos'];
     const ARRAY_KEYS = ['rewardList', 'rewardExtra', 'rewardHidden', 'completedChallenges', 'customChallenges', 'tasks', 'dates'];
     let fbDb = null, fbUser = null, lastSynced = {}, listeners = [];
@@ -3246,6 +3252,7 @@
       state.capsules = { p1: '', p2: '' };
       state.capsulePhotos = { p1: '', p2: '' };
       state.advice = { p1: '', p2: '' };
+      state.adviceChat = {};
       state.completedChallenges = [];
       state.dayCustom = '';
       if (state.dailyQ && state.dailyQ.day === state.day) state.dailyQPrev = state.dailyQ;
@@ -3354,49 +3361,72 @@
     }
 
     // ===== CONSEJO PARA TU PAREJA (opcional, se borra cada día) =====
+    function adviceMsgs() {
+      // los consejos de antes (uno por persona) pasan a ser los primeros mensajes, sin duplicarse
+      state.adviceChat = state.adviceChat || {};
+      ['p1', 'p2'].forEach(p => {
+        const old = (state.advice || {})[p];
+        if (old && !state.adviceChat['old_' + p]) state.adviceChat['old_' + p] = { from: p, text: old, t: p === 'p1' ? 1 : 2 };
+      });
+      return Object.entries(state.adviceChat).filter(([, m]) => m && m.text).map(([id, m]) => ({ ...m, id })).sort((x, y) => x.t - y.t);
+    }
     function saveAdvice() {
       const inp = document.getElementById('advice-input');
       const txt = inp.value.trim();
       if (!txt) return;
-      state.advice[state.activeUser] = txt;
+      adviceMsgs();
+      const id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      state.adviceChat[id] = { from: state.activeUser, text: txt.slice(0, 160), t: Date.now() };
       notifyPartner(`💬 ${state[state.activeUser].name} te dejó un consejo`, txt);
       inp.value = '';
       saveState();
       renderAdvice();
       FX.emoji('💬');
-      FX.brillos('✨');
       FX.sonar('ok');
       FX.cartel('Consejo enviado 💬');
     }
 
-    function deleteAdvice() {
-      state.advice[state.activeUser] = '';
+    function deleteAdvice(id) {
+      const m = (state.adviceChat || {})[id];
+      if (!m || m.from !== state.activeUser) return;
+      delete state.adviceChat[id];
+      if (id.startsWith('old_')) { state.adviceChat[id] = { from: m.from, text: '', t: m.t }; state.advice[m.from] = ''; }
       saveState();
       renderAdvice();
     }
 
+    function lastFromOther() {
+      const other = state.activeUser === 'p1' ? 'p2' : 'p1';
+      const l = adviceMsgs().filter(m => m.from === other);
+      return l.length ? (state.day || '') + l[l.length - 1].id : '';
+    }
     function renderAdvice() {
       const me = state.activeUser, other = me === 'p1' ? 'p2' : 'p1';
-      const adv = state.advice || {};
       const on = esc(state[other].name || 'tu pareja');
-      const advKey = (state.day || '') + (adv[other] || '');
-      let advOpen = false;
-      try { advOpen = localStorage.getItem('av_open_adv') === advKey; } catch (e) {}
-      document.getElementById('advice-from-other').innerHTML = adv[other] && !advOpen
-        ? `<button onclick="openAdvice()" class="sobre-btn"><i class="ti ti-mail wob"></i><span><b>${on} te dejó un consejo</b><br><span class="text-xs text-amber-200/80">Tocá el sobre para abrirlo</span></span></button>`
-        : adv[other]
-        ? `<div class="rounded-xl bg-amber-400/10 border border-amber-300/25 p-3 ${window._advJustOpened ? 'reveal' : ''}">
-             <p class="text-[11px] text-amber-300 mb-1"><i class="ti ti-quote"></i> ${on} te dice:</p>
-             <p class="text-sm text-white">“${esc(adv[other])}”</p></div>`
-        : `<p class="text-xs text-slate-400">Hoy ${on} todavía no te dejó ningún consejo.</p>`;
-      document.getElementById('advice-mine').innerHTML = adv[me]
-        ? `<span>Tu consejo para ${on}: “${esc(adv[me])}”</span> <button onclick="deleteAdvice()" class="text-amber-300 underline ml-1">Borrar</button>`
-        : '';
+      const msgs = adviceMsgs(), last = lastFromOther();
+      let seen = '';
+      try { seen = localStorage.getItem('av_open_adv') || ''; } catch (e) {}
+      const sealed = last && seen !== last;
+      document.getElementById('advice-mine').innerHTML = '';
+      const box = document.getElementById('advice-from-other');
+      if (sealed) {
+        box.innerHTML = `<button onclick="openAdvice()" class="sobre-btn"><i class="ti ti-mail wob"></i><span><b>${on} te dejó un consejo</b><br><span class="text-xs text-amber-200/80">Tocá el sobre para abrirlo</span></span></button>`;
+        return;
+      }
+      box.innerHTML = msgs.length ? `<div id="advice-chat" class="space-y-1.5 max-h-72 overflow-y-auto pr-1 ${window._advJustOpened ? 'reveal' : ''}">${msgs.map(m => {
+          const mine = m.from === me;
+          return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] rounded-2xl px-3 py-1.5 text-sm ${mine ? 'bg-amber-500/80 text-midnight rounded-br-md' : 'bg-white/10 text-slate-100 rounded-bl-md'}">
+            ${mine ? '' : `<p class="text-[11px] text-amber-300 font-semibold">${esc(state[m.from] ? state[m.from].name : '')}</p>`}
+            <p class="leading-snug break-words">${esc(m.text)}</p>
+            ${mine ? `<button onclick="deleteAdvice('${m.id}')" class="text-[11px] underline opacity-70">Borrar</button>` : ''}
+          </div></div>`;
+        }).join('')}</div>`
+        : `<p class="text-xs text-slate-400">Hoy todavía no hay consejos. ¡Escribí el primero!</p>`;
+      const c = document.getElementById('advice-chat'); if (c) c.scrollTop = c.scrollHeight;
       window._advJustOpened = false;
     }
     function openAdvice() {
-      const other = state.activeUser === 'p1' ? 'p2' : 'p1';
-      try { localStorage.setItem('av_open_adv', (state.day || '') + ((state.advice || {})[other] || '')); } catch (e) {}
+      try { localStorage.setItem('av_open_adv', lastFromOther()); } catch (e) {}
       window._advJustOpened = true;
       FX.sonar('sobre');
       FX.brillos('💛');
