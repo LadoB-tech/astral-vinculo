@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Astral Vínculo — Parejas &amp; Astrología</title>
-  <meta name="theme-color" content="#070B19" />
+  <meta name="theme-color" content="#0D0A24" />
   <meta name="description" content="Astrología, retos y juegos diarios para parejas 💞" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Astral Vínculo" />
@@ -44,12 +44,14 @@
             sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
           },
           colors: {
-            midnight: '#070B19',
-            navycard: '#0E152B',
-            navylight: '#162040',
-            roseprimary: '#F43F5E',
-            rosesoft: '#FB7185',
-            pinkglow: '#F472B6'
+            rose: { 50:'#EEEDFE',100:'#E3E0FF',200:'#CECBF6',300:'#AFA9EC',400:'#A99BFF',500:'#7F77DD',600:'#534AB7',700:'#3C3489',800:'#2B2468',900:'#26215C' },
+            pink: { 50:'#E6FFFE',100:'#C9FBF9',200:'#A8F5F2',300:'#7DF3F0',400:'#5DE0E6',500:'#38BDF8',600:'#0EA5C6',700:'#0B7F9A',800:'#0A5B70',900:'#083F4E' },
+            midnight: '#0D0A24',
+            navycard: '#141036',
+            navylight: '#1E1850',
+            roseprimary: '#7F77DD',
+            rosesoft: '#A99BFF',
+            pinkglow: '#7DF3F0'
           }
         }
       }
@@ -57,13 +59,13 @@
   </script>
   <style>
     body {
-      background-color: #070B19;
+      background-color: #0D0A24;
       color: #F8FAFC;
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       -webkit-tap-highlight-color: transparent;
       background-image:
-        radial-gradient(circle at 15% 10%, rgba(244, 63, 94, 0.14), transparent 38%),
-        radial-gradient(circle at 85% 25%, rgba(244, 114, 182, 0.11), transparent 42%),
+        radial-gradient(circle at 15% 10%, rgba(127, 119, 221, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 25%, rgba(125, 243, 240, 0.11), transparent 42%),
         radial-gradient(circle at 50% 90%, rgba(30, 58, 138, 0.22), transparent 50%);
       min-height: 100vh;
     }
@@ -71,18 +73,18 @@
       background: rgba(14, 21, 43, 0.78);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(251, 113, 133, 0.16);
+      border: 1px solid rgba(169, 155, 255, 0.16);
     }
     .glass-pink {
-      background: linear-gradient(135deg, rgba(244, 63, 94, 0.16), rgba(14, 21, 43, 0.88));
-      border: 1px solid rgba(244, 63, 94, 0.34);
+      background: linear-gradient(135deg, rgba(127, 119, 221, 0.16), rgba(14, 21, 43, 0.88));
+      border: 1px solid rgba(127, 119, 221, 0.34);
     }
     .polaroid {
-      background: #FFF5F7;
+      background: #F4F2FF;
       color: #0F172A;
       padding: 10px 10px 26px 10px;
       border-radius: 12px;
-      box-shadow: 0 18px 36px -10px rgba(244, 63, 94, 0.32);
+      box-shadow: 0 18px 36px -10px rgba(127, 119, 221, 0.32);
       transform: rotate(-1.2deg);
       transition: transform 0.25s ease;
     }
@@ -104,13 +106,13 @@
     .card-aurora { background: linear-gradient(135deg, rgba(45,212,191,.16), rgba(59,130,246,.12) 45%, rgba(14,21,43,.92)); border: 1px solid rgba(110,231,240,.28); }
     .card-aurora::after { content: ''; position: absolute; width: 180px; height: 180px; right: -60px; top: -70px; border-radius: 50%; background: radial-gradient(circle, rgba(110,231,240,.22), transparent 65%); animation: breathe 6s ease-in-out infinite; pointer-events: none; }
     .card-tip { background: linear-gradient(135deg, rgba(251,191,36,.14), rgba(14,21,43,.92) 55%); border: 1px solid rgba(251,191,36,.28); }
-    .card-sobre { background: linear-gradient(180deg, rgba(244,63,94,.10), rgba(14,21,43,.94) 60%); border: 1px solid rgba(244,63,94,.32); }
-    .card-sobre::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 54px; background: rgba(244,63,94,.10); clip-path: polygon(0 0, 100% 0, 50% 100%); pointer-events: none; }
+    .card-sobre { background: linear-gradient(180deg, rgba(127,119,221,.10), rgba(14,21,43,.94) 60%); border: 1px solid rgba(127,119,221,.32); }
+    .card-sobre::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 54px; background: rgba(127,119,221,.10); clip-path: polygon(0 0, 100% 0, 50% 100%); pointer-events: none; }
     .card-fuego { background: linear-gradient(0deg, rgba(249,115,22,.18), rgba(14,21,43,.94) 55%); border: 1px solid rgba(249,115,22,.35); }
     .card-fuego::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -40px; height: 80px; background: radial-gradient(ellipse at center, rgba(251,146,60,.35), transparent 70%); animation: flicker 2.2s ease-in-out infinite alternate; pointer-events: none; }
     .card-casa { background: linear-gradient(135deg, rgba(52,211,153,.12), rgba(14,21,43,.94) 55%); border: 1px solid rgba(52,211,153,.28); }
     .card-fechas { background: linear-gradient(135deg, rgba(167,139,250,.16), rgba(14,21,43,.94) 55%); border: 1px solid rgba(167,139,250,.3); }
-    .card-quimica { background: linear-gradient(135deg, rgba(244,114,182,.18), rgba(110,231,240,.10) 60%, rgba(14,21,43,.94)); border: 1px solid rgba(244,114,182,.3); }
+    .card-quimica { background: linear-gradient(135deg, rgba(125,243,240,.18), rgba(110,231,240,.10) 60%, rgba(14,21,43,.94)); border: 1px solid rgba(125,243,240,.3); }
     .card-agenda { background: linear-gradient(135deg, rgba(56,189,248,.13), rgba(14,21,43,.94) 55%); border: 1px solid rgba(56,189,248,.3); }
     .card-food { background: linear-gradient(135deg, rgba(52,211,153,.14), rgba(14,21,43,.94) 55%); border: 1px solid rgba(52,211,153,.32); }
     .card-agenda > *, .card-food > * { position: relative; z-index: 1; }
@@ -139,7 +141,7 @@
     .ptitle { font-size: 12px; font-weight: 600; color: var(--pc); margin-bottom: 4px; }
     .ptext { font-size: 12px; line-height: 1.45; color: #E2E8F0; }
     .meter { height: 10px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; }
-    .meter > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #6EE7F0, #F472B6, #F43F5E); transition: width 1.4s cubic-bezier(.2,.8,.3,1); box-shadow: 0 0 14px rgba(244,114,182,.6); }
+    .meter > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #6EE7F0, #7DF3F0, #7F77DD); transition: width 1.4s cubic-bezier(.2,.8,.3,1); box-shadow: 0 0 14px rgba(125,243,240,.6); }
     .combo { border-radius: 14px; padding: 10px 12px; background: linear-gradient(135deg, color-mix(in srgb, var(--pc) 12%, transparent), rgba(7,11,25,.7)); border: 1px solid color-mix(in srgb, var(--pc) 30%, transparent); }
     .combo-ic { width: 24px; height: 24px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--pc); background: color-mix(in srgb, var(--pc) 18%, transparent); }
     .wheel-pl { cursor: pointer; transition: transform .2s; transform-box: fill-box; transform-origin: center; }
@@ -149,9 +151,9 @@
     .more-box[open] .more-open { display: inline; }
     .more-box[open] .more-closed { display: none; }
     .av-fx { position: fixed; pointer-events: none; z-index: 9999; }
-    .av-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 9999; pointer-events: none; background: linear-gradient(90deg, #F43F5E, #EC4899); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 1.15rem; padding: .6rem 1.3rem; border-radius: 999px; box-shadow: 0 10px 30px rgba(244,63,94,.45); white-space: nowrap; }
+    .av-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 9999; pointer-events: none; background: linear-gradient(90deg, #7F77DD, #534AB7); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 1.15rem; padding: .6rem 1.3rem; border-radius: 999px; box-shadow: 0 10px 30px rgba(127,119,221,.45); white-space: nowrap; }
     .nav-btn .ti { font-size: 22px; }
-    .nav-btn.text-rose-400 .ti { filter: drop-shadow(0 0 8px rgba(244,63,94,.7)); }
+    .nav-btn.text-rose-400 .ti { filter: drop-shadow(0 0 8px rgba(127,119,221,.7)); }
     button:active { transform: scale(.97); }
 
     /* ===== Letra más grande + versión compu ===== */
@@ -170,7 +172,7 @@
     .top-nav { display: none; }
     .nav-top { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .95rem; border-radius: 999px; font-size: .9rem; font-weight: 600; border: 1px solid transparent; transition: background .2s; }
     .nav-top:hover { background: rgba(255,255,255,.06); }
-    .nav-top.text-rose-400 { background: rgba(244,63,94,.15); border-color: rgba(244,63,94,.35); }
+    .nav-top.text-rose-400 { background: rgba(127,119,221,.15); border-color: rgba(127,119,221,.35); }
     .nav-top .ti { font-size: 19px; }
     @media (min-width: 1024px) {
       html { font-size: 18px; }
@@ -192,17 +194,22 @@
     }
     /* ===== Cápsula que se abre, sobre del consejo, botones "más" ===== */
     html { font-size: 18px; }
-    body { line-height: 1.55; }
+    body { line-height: 1.55; font-weight: 500; }
+    .font-medium { font-weight: 600 !important; }
+    .font-semibold { font-weight: 700 !important; }
+    .font-bold { font-weight: 800 !important; }
+    .title-av { font-weight: 800 !important; }
+    .card-label { font-weight: 800 !important; }
     html, body { overflow-x: hidden; max-width: 100%; }
     .text-\[10px\] { font-size: 12px !important; }
     .text-\[11px\] { font-size: 13px !important; }
     @media (max-width: 380px) { html { font-size: 17px; } }
     .more-chip { flex: 1; font-size: 13px; font-weight: 600; padding: .55rem .8rem; border-radius: 999px; color: #CBD5E1; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
-    .more-chip.on { color: #070B19; background: #FBBF24; border-color: #FBBF24; }
+    .more-chip.on { color: #0D0A24; background: #FBBF24; border-color: #FBBF24; }
     .cap3d { position: relative; width: 70px; height: 110px; margin: 8px auto 4px; cursor: pointer; }
     .cap3d .ct, .cap3d .cb { position: absolute; left: 0; width: 70px; height: 55px; transition: transform .85s cubic-bezier(.2,.9,.3,1.2), opacity .85s; }
-    .cap3d .ct { top: 0; background: linear-gradient(160deg, #F472B6, #F43F5E); border-radius: 35px 35px 4px 4px; border: 2px solid #FDE68A; border-bottom: none; }
-    .cap3d .cb { bottom: 0; background: linear-gradient(160deg, #BE123C, #4C0519); border-radius: 4px 4px 35px 35px; border: 2px solid #FDE68A; border-top: 2px dashed #FDE68A; }
+    .cap3d .ct { top: 0; background: linear-gradient(160deg, #7DF3F0, #7F77DD); border-radius: 35px 35px 4px 4px; border: 2px solid #FDE68A; border-bottom: none; }
+    .cap3d .cb { bottom: 0; background: linear-gradient(160deg, #3C3489, #26215C); border-radius: 4px 4px 35px 35px; border: 2px solid #FDE68A; border-top: 2px dashed #FDE68A; }
     .cap3d .cg { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #FDE68A; opacity: 0; transition: all .85s; }
     .cap3d.open .ct { transform: translate(-42px, -34px) rotate(-35deg); }
     .cap3d.open .cb { transform: translate(42px, 34px) rotate(25deg); opacity: .3; }
@@ -214,6 +221,16 @@
     #tab-cocina #food-box { font-size: 1.05rem; }
     #tab-cocina #food-box .text-5xl { font-size: 4.5rem; }
     #tab-cocina #food-box .text-xl { font-size: 1.9rem; }
+    .mcd { aspect-ratio: 3/4; perspective: 600px; cursor: pointer; }
+    .mcd .in { position: relative; width: 100%; height: 100%; transition: transform .45s; transform-style: preserve-3d; }
+    .mcd.up .in { transform: rotateY(180deg); }
+    .mcd .fb, .mcd .ff { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+    .mcd .fb { background: linear-gradient(155deg, #534AB7, #26215C); border: 1.5px solid #E9C46A; }
+    .mcd .fb svg { width: 70%; height: 70%; }
+    .mcd .ff { transform: rotateY(180deg); background: #F4F2FF; border: 2px solid #7DF3F0; }
+    .mcd .ff img { width: 100%; height: 100%; object-fit: cover; }
+    .mcd .ff .e { font-size: 30px; line-height: 1; } .mcd .ff .l { font-size: 10px; font-weight: 800; color: #3C3489; margin-top: 4px; letter-spacing: .04em; }
+    .mcd.ok { opacity: .55; }
     @keyframes wob { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
     @keyframes reveal { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
     @keyframes twinkle { from { opacity: .45; } to { opacity: 1; } }
@@ -575,6 +592,8 @@
         <button onclick="switchTab(lastTab)" class="text-sm text-slate-300 hover:text-white flex items-center gap-1"><i class="ti ti-arrow-left"></i> Volver</button>
         <span class="card-label text-amber-300"><i class="ti ti-dice-5"></i> Modo juego</span>
       </div>
+      <!-- MEMOTEST DEL DÍA -->
+      <section id="memo-box" class="glass rounded-2xl p-4"></section>
       <div class="glass rounded-2xl p-4">
         <h2 class="title-av text-2xl"><i class="ti ti-cards"></i> ¿Aburridos? A jugar</h2>
         <p class="text-xs text-slate-400 mt-0.5">Elijan una categoría y respondan por separado (+20 pts cada uno). Cuando los dos contestan, se revelan las respuestas.</p>
@@ -916,6 +935,7 @@
     state.advice = state.advice || { p1: '', p2: '' };
     state.adviceChat = state.adviceChat || {};
     state.capsuleChat = state.capsuleChat || {};
+    state.capsulePhotoDay = state.capsulePhotoDay || { p1: '', p2: '' };
     state.dayCustom = state.dayCustom || '';
     state.customList = state.customList || {};
     state.activity = state.activity || {};
@@ -935,8 +955,8 @@
       appId: '1:376659001948:web:cf9015cc30e45819645c99'
     };
     // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
-    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'adviceChat', 'capsuleChat', 'activity', 'questionEdits', 'rewardList', 'rewardExtra', 'rewardHidden', 'chDay', 'agenda', 'foodChat', 'foodChosen', 'foodYesterday', 'dailyQ', 'dailyQPrev', 'ingSwap', 'ingDay', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
-    const MEDIA_KEYS = ['avatars', 'capsulePhotos'];
+    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'adviceChat', 'capsuleChat', 'capsulePhotoDay', 'memo', 'activity', 'questionEdits', 'rewardList', 'rewardExtra', 'rewardHidden', 'chDay', 'agenda', 'foodChat', 'foodChosen', 'foodYesterday', 'dailyQ', 'dailyQPrev', 'ingSwap', 'ingDay', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
+    const MEDIA_KEYS = ['avatars', 'capsulePhotos', 'memoPhotos'];
     const ARRAY_KEYS = ['rewardList', 'rewardExtra', 'rewardHidden', 'completedChallenges', 'customChallenges', 'tasks', 'dates'];
     let fbDb = null, fbUser = null, lastSynced = {}, listeners = [];
 
@@ -980,7 +1000,14 @@
 
     // ===== Bandeja de salida: lo que no se pudo mandar se reintenta solo =====
     function loadOutbox() { try { return JSON.parse(localStorage.getItem('av_outbox')) || {}; } catch (e) { return {}; } }
-    function saveOutbox(o) { try { localStorage.setItem('av_outbox', JSON.stringify(o)); } catch (e) {} }
+    function saveOutbox(o) { try { localStorage.setItem('av_outbox', JSON.stringify(o)); if (Object.keys(o).length) localStorage.setItem('av_outbox_day', todayAR()); } catch (e) {} }
+    function dropStaleOutbox() {
+      let d = ''; try { d = localStorage.getItem('av_outbox_day') || ''; } catch (e) {}
+      if (!d || d === todayAR()) return;
+      const box = loadOutbox();
+      Object.keys(box).forEach(k => { if (/capsule|advice|Chat|completedChallenges|rewardToday|dailyQ|foodChosen|\/score|data\/day/.test(k)) delete box[k]; });
+      saveOutbox(box);
+    }
     function addToOutbox(box, path, val) {
       Object.keys(box).forEach(k => { if (k.startsWith(path + '/')) delete box[k]; });
       const anc = Object.keys(box).find(k => path.startsWith(k + '/'));
@@ -1093,7 +1120,7 @@
       }
       if (val === null || val === undefined) {
         if (ARRAY_KEYS.includes(key)) val = [];
-        else if (['answers', 'history', 'challengeChats', 'challengeEdits', 'customList', 'activity', 'questionEdits', 'agenda', 'foodChat'].includes(key)) val = {};
+        else if (['answers', 'history', 'challengeChats', 'challengeEdits', 'customList', 'activity', 'questionEdits', 'agenda', 'foodChat', 'adviceChat', 'capsuleChat', 'capsulePhotoDay'].includes(key)) val = {};
         else if (key === 'dayCustom') val = '';
         else return;
       }
@@ -1313,7 +1340,10 @@
       try {
         await initCloud();
         lastSynced = loadBase();
-        mergePending = new Set(SHARED_KEYS);
+        const DAILY = ['capsules', 'advice', 'adviceChat', 'capsuleChat', 'capsulePhotoDay', 'challengeChats', 'foodChat', 'foodChosen', 'completedChallenges', 'rewardToday', 'dailyQ', 'memo', 'day'];
+        const staleDay = !state.day || state.day < todayAR();
+        mergePending = new Set(SHARED_KEYS.filter(k => !DAILY.includes(k) && !(staleDay && (k === 'p1' || k === 'p2'))));
+        dropStaleOutbox();
         listenCouple();
         registerDevice();
         setTimeout(flushOutbox, 3000);
@@ -1488,7 +1518,7 @@
       { k: 'sun', sym: '☉', name: 'Sol', art: 'el Sol', label: 'Su esencia', color: '#FBBF24', icon: 'ti-sun' },
       { k: 'moon', sym: '☽', name: 'Luna', art: 'la Luna', label: 'Lo que siente', color: '#CBD5E1', icon: 'ti-moon' },
       { k: 'asc', sym: 'AC', name: 'Ascendente', art: 'el Ascendente', label: 'Cómo se muestra', color: '#6EE7F0', icon: 'ti-eye' },
-      { k: 'venus', sym: '♀', name: 'Venus', art: 'Venus', label: 'Cómo ama', color: '#F472B6', icon: 'ti-heart' },
+      { k: 'venus', sym: '♀', name: 'Venus', art: 'Venus', label: 'Cómo ama', color: '#7DF3F0', icon: 'ti-heart' },
       { k: 'mars', sym: '♂', name: 'Marte', art: 'Marte', label: 'Su deseo', color: '#F87171', icon: 'ti-flame' },
       { k: 'mercury', sym: '☿', name: 'Mercurio', art: 'Mercurio', label: 'Cómo se comunica', color: '#FDE047', icon: 'ti-message-circle' }
     ];
@@ -1814,7 +1844,7 @@
       function confeti(cols, n) {
         if (quieto) return;
         const { x, y } = pt;
-        cols = cols || ['#F43F5E', '#F472B6', '#6EE7F0', '#3B82F6', '#FBBF24', '#FFFFFF'];
+        cols = cols || ['#7F77DD', '#7DF3F0', '#6EE7F0', '#3B82F6', '#FBBF24', '#FFFFFF'];
         for (let i = 0; i < (n || 40); i++) {
           const a = Math.random() * Math.PI * 2, dist = 80 + Math.random() * 190;
           const dx = Math.cos(a) * dist, dy = Math.sin(a) * dist * 0.7 - 90;
@@ -2234,7 +2264,7 @@
           <span class="ml-auto text-[10px] text-slate-400 font-normal">${Math.floor(norm360(sky[k]) % 30)}°</span>
         </p>
         <p class="text-xs text-slate-200 mt-1 leading-relaxed">${SKY_TEXT[k][i]}${retro ? ' Al estar retrógrado, conviene revisar antes que avanzar.' : ''}</p>
-        <p class="text-xs text-slate-200 mt-1.5"><b style="color:#FB7185">${esc(state.p1.name)}:</b> ${effectOn('p1', k, sky[k])}</p>
+        <p class="text-xs text-slate-200 mt-1.5"><b style="color:#A99BFF">${esc(state.p1.name)}:</b> ${effectOn('p1', k, sky[k])}</p>
         <p class="text-xs text-slate-200 mt-1"><b style="color:#E879F9">${esc(state.p2.name)}:</b> ${effectOn('p2', k, sky[k])}</p>
         ${moreBox('now-' + k, `<p><b class="text-white">Cuánto dura:</b> ${SIGN_STAY[k]}.</p><p><b class="text-white">Qué mueve:</b> ${TRANSIT_ACT[k]}.</p>${aiButton(q)}`)}
       </div>`;
@@ -2400,7 +2430,7 @@
       box.innerHTML = ['p1', 'p2'].map(p => {
         const list = agendaItems(p, date), mine = p === state.activeUser;
         return `<div class="rounded-xl bg-black/25 border border-white/10 p-2.5 min-w-0">
-          <p class="text-xs font-semibold mb-1.5" style="color:${p === 'p1' ? '#FB7185' : '#E879F9'}"><i class="ti ti-user"></i> ${esc(state[p].name || '')}${mine ? ' (vos)' : ''}</p>
+          <p class="text-xs font-semibold mb-1.5" style="color:${p === 'p1' ? '#A99BFF' : '#E879F9'}"><i class="ti ti-user"></i> ${esc(state[p].name || '')}${mine ? ' (vos)' : ''}</p>
           ${list.length ? list.map(a => `
             <div class="flex items-start gap-2 py-1 border-b border-white/5 last:border-0">
               <span class="text-xs text-slate-400 w-11 shrink-0 pt-0.5">${a.time || '—'}</span>
@@ -2442,7 +2472,7 @@
     }
 
     // ===== INGREDIENTE ESTRELLA DEL DÍA =====
-    const CAT_COLOR = { 'Proteína': '#F87171', 'Verdura': '#34D399', 'Hidrato': '#FBBF24', 'Cereal': '#FBBF24', 'Legumbre': '#FB923C', 'Fruta': '#F472B6', 'Lácteo': '#60A5FA', 'Grasa buena': '#A3E635', 'Antojo saludable': '#C084FC' };
+    const CAT_COLOR = { 'Proteína': '#F87171', 'Verdura': '#34D399', 'Hidrato': '#FBBF24', 'Cereal': '#FBBF24', 'Legumbre': '#FB923C', 'Fruta': '#7DF3F0', 'Lácteo': '#60A5FA', 'Grasa buena': '#A3E635', 'Antojo saludable': '#C084FC' };
     const INGREDIENTS = [
       ['Pollo', '🍗', 'Proteína', 'Es la carne más consumida del mundo: se comen más de 70 mil millones de pollos por año.', 'Proteína de alta calidad, vitaminas B3 y B6 y poca grasa (sin piel).', 'Mantener los músculos y tener energía pareja durante el día.', ["Pollo al horno con papas", "Wok de pollo y verduras", "Tacos de pollo"]],
       ['Carne picada', '🥩', 'Proteína', 'La carne picada ya se comía en la antigua Roma, mucho antes de la hamburguesa.', 'Hierro, zinc, vitamina B12 y proteína.', 'Prevenir el cansancio y la anemia; ideal en días de mucho desgaste.', ["Berenjenas rellenas", "Hamburguesas caseras", "Pastel de papas"]],
@@ -2701,7 +2731,7 @@
         <p class="text-xs mt-1.5">${esc(state.p1.name)}: ${st('p1')} · ${esc(state.p2.name)}: ${st('p2')}</p>
         ${ans[me] ? `
           <div class="rounded-xl bg-black/25 border border-white/10 p-2.5 mt-2 space-y-1.5">
-            <p class="text-xs"><b style="color:#FB7185">${esc(state[me].name)}:</b> <span class="text-slate-200">${esc(ans[me])}</span></p>
+            <p class="text-xs"><b style="color:#A99BFF">${esc(state[me].name)}:</b> <span class="text-slate-200">${esc(ans[me])}</span></p>
             <p class="text-xs"><b style="color:#E879F9">${esc(state[other].name)}:</b> <span class="text-slate-200">${ans[other] ? esc(ans[other]) : 'Todavía no respondió'}</span></p>
           </div>
           ${both ? '<p class="text-xs text-emerald-300 mt-1.5">💞 ¡Respondieron los dos! +20 para cada uno</p>' : ''}`
@@ -2824,7 +2854,7 @@
       }
       box.innerHTML = ['p1', 'p2'].map(p => {
         const tr = personalTransits(esc(state[p].name), calcChart(state[p]), sky);
-        const col = p === 'p1' ? '#FB7185' : '#F472B6';
+        const col = p === 'p1' ? '#A99BFF' : '#7DF3F0';
         return `<div class="rounded-xl bg-black/25 border border-white/10 p-2.5">
           <p class="text-[11px] font-semibold tracking-wider uppercase mb-1" style="color:${col}"><i class="ti ti-user-heart"></i> Para ${esc(state[p].name)}</p>
           ${tr.map(t => `<div class="mb-1.5 last:mb-0"><p class="text-xs text-slate-200 leading-relaxed flex gap-1.5"><i class="ti ${t.icon} mt-0.5" style="color:${t.color}"></i><span>${t.text}</span></p>${transitDetail(p, t)}</div>`).join('')}
@@ -2904,7 +2934,7 @@
       const svg = document.getElementById('synastry-wheel');
       if (!state.p1.date || !state.p2.date) {
         svg.innerHTML = `
-          <circle cx="150" cy="150" r="140" fill="#070B19" stroke="#6EE7F0" stroke-width="1.5" stroke-opacity="0.5" stroke-dasharray="4 6"/>
+          <circle cx="150" cy="150" r="140" fill="#0D0A24" stroke="#6EE7F0" stroke-width="1.5" stroke-opacity="0.5" stroke-dasharray="4 6"/>
           <text x="150" y="140" fill="#A5F3FC" font-size="13" text-anchor="middle">Completen sus datos</text>
           <text x="150" y="160" fill="#A5F3FC" font-size="13" text-anchor="middle">para ver la carta ✨</text>`;
         document.getElementById('chem-box').innerHTML = `<button onclick="openModal('astro-modal')" class="w-full bg-rose-500/20 text-rose-200 text-xs py-2.5 rounded-xl border border-rose-400/30">Cargar fechas de nacimiento</button>`;
@@ -2936,8 +2966,8 @@
 
       // Rueda
       let html = `
-        <circle cx="150" cy="150" r="140" fill="#070B19" stroke="#6EE7F0" stroke-width="1.2" stroke-opacity="0.45"/>
-        <circle cx="150" cy="150" r="118" fill="none" stroke="#F472B6" stroke-width="1" stroke-opacity="0.3"/>
+        <circle cx="150" cy="150" r="140" fill="#0D0A24" stroke="#6EE7F0" stroke-width="1.2" stroke-opacity="0.45"/>
+        <circle cx="150" cy="150" r="118" fill="none" stroke="#7DF3F0" stroke-width="1" stroke-opacity="0.3"/>
         <circle cx="150" cy="150" r="58" fill="none" stroke="#6EE7F0" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.3"/>`;
       for (let i = 0; i < 12; i++) {
         const a = (i * 30 - 90) * rad;
@@ -2963,7 +2993,7 @@
         const a = pos[x.from + x.ka], b = pos[other + x.kb];
         if (a && b) html += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${x.tone === 2 ? '#F87171' : '#6EE7F0'}" stroke-width="1.4" stroke-opacity="0.75" stroke-dasharray="${x.tone === 2 ? '4 3' : ''}"/>`;
       });
-      [['p1', '#FB7185'], ['p2', '#E879F9']].forEach(([p, ring]) => {
+      [['p1', '#A99BFF'], ['p2', '#E879F9']].forEach(([p, ring]) => {
         PLANETS.forEach(pl => {
           const q = pos[p + pl.k]; if (!q) return;
           html += `<g class="wheel-pl" onclick="showPlanetInfo('${p}','${pl.k}')">
@@ -2973,7 +3003,7 @@
       });
       svg.innerHTML = html;
       document.getElementById('wheel-legend').innerHTML =
-        `<span><b style="color:#FB7185">●</b> afuera: ${n1}</span><span><b style="color:#E879F9">●</b> adentro: ${n2}</span><span><b style="color:#6EE7F0">—</b> fluye</span><span><b style="color:#F87171">- -</b> tensión</span>`;
+        `<span><b style="color:#A99BFF">●</b> afuera: ${n1}</span><span><b style="color:#E879F9">●</b> adentro: ${n2}</span><span><b style="color:#6EE7F0">—</b> fluye</span><span><b style="color:#F87171">- -</b> tensión</span>`;
 
       // Combinaciones
       document.getElementById('synastry-aspects-list').innerHTML = syn.list.map(x => `
@@ -3173,6 +3203,33 @@
       box.classList.remove('hidden');
     }
 
+    function showFestejo() {
+      const t = todayAR();
+      const y = Object.keys(state.history || {}).filter(d => d < t).sort().pop();
+      const h = y ? state.history[y] : null;
+      const [ty, tm, td] = t.split('-').map(Number);
+      const yest = new Date(Date.UTC(ty, tm - 1, td - 1)).toISOString().slice(0, 10);
+      let seen = false;
+      try { seen = localStorage.getItem('av_fest_seen') === t; } catch (e) {}
+      if (!h || y !== yest || seen || h.p1.score === h.p2.score || !state.setupDone) return;
+      try { localStorage.setItem('av_fest_seen', t); } catch (e) {}
+      const wk = h.p1.score > h.p2.score ? 'p1' : 'p2', lk = wk === 'p1' ? 'p2' : 'p1';
+      const w = h[wk], l = h[lk], gane = state.activeUser === wk;
+      const ov = document.createElement('div');
+      ov.id = 'festejo';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9998;background:rgba(13,10,36,.88);display:flex;align-items:center;justify-content:center;padding:24px';
+      ov.innerHTML = `<div class="reveal glass rounded-3xl p-6 text-center max-w-sm w-full" style="border:1px solid #7DF3F0">
+          <div style="font-size:72px;line-height:1" class="wob">${gane ? '🏆' : '💜'}</div>
+          <p class="title-av text-3xl mt-3">${gane ? '¡Ganaste ayer!' : `¡Ayer ganó ${esc(w.name)}!`}</p>
+          <p class="text-slate-200 mt-2 font-semibold">${w.score} a ${l.score}</p>
+          <p class="text-sm text-slate-300 mt-3">${gane ? `${esc(l.name)} te debe:` : 'Te toca cumplir:'}<br><b class="text-amber-300 text-base">${esc(h.reward || '')}</b></p>
+          <button class="mt-5 w-full bg-pink-300 text-midnight font-bold rounded-xl py-2.5">${gane ? '¡A festejar! 🎉' : 'Dale, me la banco 😅'}</button>
+        </div>`;
+      document.body.appendChild(ov);
+      ov.querySelector('button').addEventListener('click', () => { if (gane) { FX.confeti(); FX.sonar('tada'); } ov.remove(); });
+      if (gane) { FX.confeti(); setTimeout(() => FX.lluviaCorazones(), 400); FX.sonar('tada'); }
+    }
+
     function hideWinner() {
       try { localStorage.setItem('av_winner_seen', todayAR()); } catch (e) {}
       renderWinnerYesterday();
@@ -3255,6 +3312,7 @@
       state.advice = { p1: '', p2: '' };
       state.adviceChat = {};
       state.capsuleChat = {};
+      state.capsulePhotoDay = { p1: '', p2: '' };
       state.completedChallenges = [];
       state.dayCustom = '';
       if (state.dailyQ && state.dailyQ.day === state.day) state.dailyQPrev = state.dailyQ;
@@ -3436,8 +3494,14 @@
           </div></div>`;
         }).join('')}</div>`
         : `<p class="text-xs text-slate-400">Hoy todavía no hay consejos. ¡Escribí el primero!</p>`;
+      if (msgs.length && last) box.innerHTML += `<div class="text-center pt-1.5"><button onclick="closeAdvice()" class="text-xs text-amber-300 underline"><i class="ti ti-mail"></i> Guardar en el sobre</button></div>`;
       const c = document.getElementById('advice-chat'); if (c) c.scrollTop = c.scrollHeight;
       window._advJustOpened = false;
+    }
+    function closeAdvice() {
+      try { localStorage.removeItem('av_open_adv'); } catch (e) {}
+      FX.sonar('click');
+      renderAdvice();
     }
     function openAdvice() {
       try { localStorage.setItem('av_open_adv', lastFromOther()); } catch (e) {}
@@ -3483,6 +3547,8 @@
       if (!file) return;
       const hadPhoto = !!state.capsulePhotos[state.activeUser];
       state.capsulePhotos[state.activeUser] = await compressImage(file, 800, 0.7);
+      state.capsulePhotoDay = state.capsulePhotoDay || {};
+      state.capsulePhotoDay[state.activeUser] = todayAR();
       if (!hadPhoto) addPoints(10, '📸'); else saveState();
       renderCapsule();
     }
@@ -3523,8 +3589,9 @@
         box.className = 'text-xs text-rose-300 font-medium';
       } else if (!capsuleOpened()) {
         box.className = 'text-center';
-        box.innerHTML = `<div id="cap3d" class="cap3d wob" onclick="openCapsule()" role="button" aria-label="Abrir cápsula"><div class="cg"></div><div class="cb"></div><div class="ct"></div></div>
+        box.innerHTML = `<div id="cap3d" class="cap3d ${window._capClosing ? 'open' : 'wob'}" onclick="openCapsule()" role="button" aria-label="Abrir cápsula"><div class="cg"></div><div class="cb"></div><div class="ct"></div></div>
           <p class="text-sm text-amber-200 font-medium"><i class="ti ti-hand-finger"></i> ¡Los dos escribieron! Tocá la cápsula para abrirla</p>`;
+        if (window._capClosing) { window._capClosing = false; setTimeout(() => { const c = document.getElementById('cap3d'); if (c) { c.classList.remove('open'); setTimeout(() => c.classList.add('wob'), 900); } }, 30); }
       } else {
         box.className = 'space-y-1.5 max-h-80 overflow-y-auto pr-1' + (window._capJustOpened ? ' reveal' : '');
         box.innerHTML = capsuleMsgs().map(m => {
@@ -3533,10 +3600,16 @@
             ${mine ? '' : `<p class="text-[11px] text-pink-300 font-semibold">${esc(state[m.from] ? state[m.from].name : '')}</p>`}
             <p class="leading-snug break-words">${esc(m.text)}</p></div></div>`;
         }).join('');
+        box.innerHTML += `<div class="text-center pt-1"><button onclick="closeCapsule()" class="text-xs text-pink-300 underline"><i class="ti ti-lock"></i> Cerrar la cápsula</button></div>`;
         box.scrollTop = box.scrollHeight;
         window._capJustOpened = false;
       }
 
+      // las fotos sin fecha o de otro día se sacan solas
+      state.capsulePhotoDay = state.capsulePhotoDay || {};
+      let stale = false;
+      ['p1', 'p2'].forEach(p => { if (state.capsulePhotos[p] && state.capsulePhotoDay[p] !== todayAR()) { state.capsulePhotos[p] = ''; stale = true; } });
+      if (stale) setTimeout(saveState, 0);
       const otherPhoto = state.capsulePhotos[other];
       const photoBox = document.getElementById('partner-capsule-photo');
       if (otherPhoto && otherMsg && myMsg && capsuleOpened()) {
@@ -3582,6 +3655,125 @@
     }
     function capsuleOpened() {
       try { return localStorage.getItem('av_open_cap') === capsuleKey(); } catch (e) { return true; }
+    }
+    // ===== MEMOTEST DEL DÍA: cada uno juega cuando puede, gana el más rápido =====
+    const MEMO_ICONS = [['🌙', 'LUNA'], ['☀️', 'SOL'], ['🪐', 'SATURNO'], ['⭐', 'ESTRELLA'], ['☄️', 'COMETA'], ['🌌', 'GALAXIA']];
+    const MEMO_BACK = '<svg viewBox="0 0 40 40"><g stroke="#E9C46A" stroke-width=".8" fill="none" opacity=".8"><path d="M8 28 L16 18 L24 22 L32 10"/></g><g fill="#E9C46A"><circle cx="8" cy="28" r="1.6"/><circle cx="16" cy="18" r="1.3"/><circle cx="24" cy="22" r="1.6"/><circle cx="32" cy="10" r="2"/></g><circle cx="12" cy="9" r=".7" fill="#7DF3F0"/><circle cx="30" cy="31" r=".7" fill="#7DF3F0"/></svg>';
+    function memoPhotoList() { const o = state.memoPhotos || {}; return ['f0', 'f1', 'f2', 'f3', 'f4', 'f5'].map(k => o[k]).filter(Boolean); }
+    function memoItems() {
+      const ph = memoPhotoList();
+      return Array.from({ length: 6 }, (_, i) => i < ph.length ? { img: ph[i] } : { ic: MEMO_ICONS[i] });
+    }
+    async function addMemoPhotos(e) {
+      const files = [...e.target.files]; e.target.value = '';
+      state.memoPhotos = state.memoPhotos || {};
+      for (const f of files) {
+        const k = ['f0', 'f1', 'f2', 'f3', 'f4', 'f5'].find(k => !state.memoPhotos[k]);
+        if (!k) { FX.cartel('Ya hay 6 fotos: borrá alguna para cambiarla'); break; }
+        state.memoPhotos[k] = await compressImage(f, 260, 0.7);
+      }
+      saveState(); renderMemo(); FX.sonar('ok');
+    }
+    function removeMemoPhoto(k) { state.memoPhotos = state.memoPhotos || {}; state.memoPhotos[k] = ''; saveState(); renderMemo(); }
+    let memoRun = null;
+    function memoToday() {
+      const t = todayAR();
+      if (!state.memo || state.memo.day !== t) state.memo = { day: t, p1: 0, p2: 0, bonus: '' };
+      return state.memo;
+    }
+    function memoDeck() {
+      let seed = [...todayAR()].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+      const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+      const d = [0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5];
+      for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+      return d;
+    }
+    const fmtMs = ms => { const s = Math.round(ms / 100) / 10; return s >= 60 ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : `${s.toFixed(1)} s`; };
+    function renderMemo() {
+      const box = document.getElementById('memo-box');
+      if (!box) return;
+      const m = memoToday(), me = state.activeUser, other = me === 'p1' ? 'p2' : 'p1';
+      const nm = p => esc(state[p].name || (p === 'p1' ? 'Persona 1' : 'Persona 2'));
+      if (memoRun) {
+        box.innerHTML = `<div class="flex items-center justify-between mb-3"><span class="card-label text-pink-300"><i class="ti ti-brain"></i> Memotest</span><span id="memo-time" class="text-lg font-bold text-amber-300 tabular-nums">0.0 s</span></div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${memoRun.deck.map((k, i) => {
+            const up = memoRun.found.includes(i) || memoRun.open.includes(i), it = memoRun.items[k];
+            const face = it.img ? `<img src="${it.img}" alt="">` : `<span class="e">${it.ic[0]}</span><span class="l">${it.ic[1]}</span>`;
+            return `<div onclick="memoFlip(${i})" class="mcd ${up ? 'up' : ''} ${memoRun.found.includes(i) ? 'ok' : ''}"><div class="in"><div class="fb">${MEMO_BACK}</div><div class="ff">${face}</div></div></div>`;
+          }).join('')}</div>`;
+        return;
+      }
+      const res = p => m[p] ? `<b class="text-white">${fmtMs(m[p])}</b>` : '<span class="text-slate-500">no jugó</span>';
+      let verdict = '';
+      if (m.p1 && m.p2) {
+        const w = m.p1 < m.p2 ? 'p1' : m.p2 < m.p1 ? 'p2' : '';
+        verdict = w ? `<p class="text-sm text-amber-300 font-bold mt-2">🏆 Ganó ${nm(w)} (+30 pts)</p>` : `<p class="text-sm text-amber-300 font-bold mt-2">¡Empate exacto!</p>`;
+      } else if (m[me]) verdict = `<p class="text-xs text-slate-400 mt-2">Esperando que ${nm(other)} juegue para ver quién ganó…</p>`;
+      box.innerHTML = `<div class="flex items-center justify-between"><span class="card-label text-pink-300"><i class="ti ti-brain"></i> Memotest del día</span><span class="text-[11px] text-slate-400">6 pares · gana el más rápido</span></div>
+        <div class="grid grid-cols-2 gap-2 mt-3 text-center">
+          <div class="bg-white/5 rounded-xl p-2"><p class="text-xs text-slate-400">${nm('p1')}</p><p>${res('p1')}</p></div>
+          <div class="bg-white/5 rounded-xl p-2"><p class="text-xs text-slate-400">${nm('p2')}</p><p>${res('p2')}</p></div>
+        </div>${verdict}
+        <details class="mt-3 text-xs">
+          <summary class="cursor-pointer text-pink-300 font-semibold"><i class="ti ti-photo"></i> Fotos del memotest (${memoPhotoList().length}/6)</summary>
+          <p class="text-slate-400 mt-1.5">Las fotos que suban acá son las cartas (las ven los dos). Si hay menos de 6, se completan con íconos astrales.</p>
+          <div class="grid grid-cols-6 gap-1.5 mt-2">${['f0', 'f1', 'f2', 'f3', 'f4', 'f5'].map(k => (state.memoPhotos || {})[k]
+            ? `<div class="relative"><img src="${state.memoPhotos[k]}" class="w-full aspect-square object-cover rounded-lg" alt=""><button onclick="removeMemoPhoto('${k}')" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-black/80 text-white text-[11px]" aria-label="Quitar foto">×</button></div>`
+            : `<label class="aspect-square rounded-lg border border-dashed border-pink-300/50 flex items-center justify-center text-pink-300 cursor-pointer"><i class="ti ti-plus"></i><input type="file" accept="image/*" multiple class="hidden" onchange="addMemoPhotos(event)"></label>`).join('')}</div>
+        </details>
+        <button onclick="memoStart()" class="mt-3 w-full rounded-xl py-2.5 font-bold ${m[me] ? 'bg-white/10 text-slate-200' : 'bg-pink-300 text-midnight'}">${m[me] ? 'Jugar de nuevo (sin puntos)' : '¡Jugar! (+10 pts al terminar)'}</button>`;
+    }
+    function memoStart() {
+      memoRun = { deck: memoDeck(), items: memoItems(), open: [], found: [], start: 0, lock: false, counts: !memoToday()[state.activeUser] };
+      FX.sonar('click');
+      renderMemo();
+      document.getElementById('memo-box').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function memoFlip(i) {
+      const r = memoRun;
+      if (!r || r.lock || r.found.includes(i) || r.open.includes(i)) return;
+      if (!r.start) { r.start = performance.now(); r.tick = setInterval(() => { const el = document.getElementById('memo-time'); if (el && memoRun) el.textContent = fmtMs(performance.now() - memoRun.start); }, 100); }
+      r.open.push(i);
+      FX.sonar('click');
+      if (r.open.length === 2) {
+        const [a, b] = r.open;
+        if (r.deck[a] === r.deck[b]) {
+          r.found.push(a, b); r.open = [];
+          FX.sonar('ok');
+          if (r.found.length === r.deck.length) return memoEnd();
+        } else {
+          r.lock = true;
+          setTimeout(() => { r.open = []; r.lock = false; renderMemo(); }, 650);
+        }
+      }
+      renderMemo();
+    }
+    function memoEnd() {
+      const r = memoRun, ms = performance.now() - r.start;
+      clearInterval(r.tick);
+      memoRun = null;
+      const m = memoToday(), me = state.activeUser, other = me === 'p1' ? 'p2' : 'p1';
+      if (!r.counts) { FX.cartel(`Tiempo: ${fmtMs(ms)} (de práctica)`); FX.brillos(); renderMemo(); return; }
+      m[me] = Math.round(ms);
+      FX.confeti(['#7DF3F0', '#A99BFF', '#FBBF24', '#FFFFFF']);
+      if (m[other] && !m.bonus) {
+        const w = m[me] < m[other] ? me : m[other] < m[me] ? other : '';
+        m.bonus = w || 'empate';
+        if (w && w !== me) { state[w].score = (state[w].score || 0) + 30; }
+        notifyPartner(`🧠 Memotest: ${w ? (state[w].name || '') + ' ganó' : 'empate'}`, `${fmtMs(m.p1)} vs ${fmtMs(m.p2)}`);
+        addPoints(w === me ? 40 : 10, w === me ? '🏆' : '🧠');
+      } else {
+        notifyPartner(`🧠 ${state[me].name} terminó el memotest en ${fmtMs(ms)}`, '¿Le ganás?');
+        addPoints(10, '🧠');
+      }
+      renderMemo();
+    }
+
+    function closeCapsule() {
+      try { localStorage.removeItem('av_open_cap'); } catch (e) {}
+      window._capClosing = true;
+      FX.sonar('click');
+      renderCapsule();
     }
     function openCapsule() {
       const el = document.getElementById('cap3d');
@@ -4192,7 +4384,7 @@
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    function openJugar() { switchTab('preguntas'); }
+    function openJugar() { switchTab('preguntas'); renderMemo(); }
 
     // Agenda y fechas se abren al tocar (y se acuerda cómo las dejaste)
     function toggleMore(k, silent) {
@@ -4300,6 +4492,7 @@
       if (sanitizeLegacy()) saveState();
       document.getElementById('active-user-label').textContent = state.setupDone ? `Soy ${state[state.activeUser].name}` : 'Configurar';
       renderAstralMsg();
+      if (!memoRun) renderMemo();
       renderAdvice();
       renderAgenda();
       renderFood();
@@ -4322,6 +4515,7 @@
     loadSheetCache();
     ['agenda', 'fechas'].forEach(k => { try { if (localStorage.getItem('av_more_' + k) === '1') toggleMore(k, true); } catch (e) {} });
     renderAll();
+    setTimeout(showFestejo, 2500);
     FX.renderMute();
     loadSheet();
     setTimeout(checkDailyQPenalty, 4000);
