@@ -4508,8 +4508,28 @@
       renderSynastry();
     }
 
+    // ===== Actualización automática: si hay una versión nueva publicada, se carga sola =====
+    const APP_VERSION = '2026-12-05-c';
+    let lastVersionCheck = 0;
+    async function checkNewVersion() {
+      if (Date.now() - lastVersionCheck < 60000) return;
+      lastVersionCheck = Date.now();
+      try {
+        const txt = await (await fetch('./index.html?v=' + Date.now(), { cache: 'no-store' })).text();
+        const m = txt.match(/const APP_VERSION = '([^']+)'/);
+        if (!m || m[1] === APP_VERSION) return;
+        if (sessionStorage.getItem('av_reloaded') === m[1]) return; // evita recargar en bucle
+        sessionStorage.setItem('av_reloaded', m[1]);
+        await Promise.all([fetch('./', { cache: 'reload' }), fetch('./index.html', { cache: 'reload' })]).catch(() => {});
+        if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
+        location.reload();
+      } catch (e) {}
+    }
+    setTimeout(checkNewVersion, 1500);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkNewVersion(); });
+
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
     }
 
     loadSheetCache();
