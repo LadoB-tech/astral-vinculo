@@ -955,7 +955,7 @@
       appId: '1:376659001948:web:cf9015cc30e45819645c99'
     };
     // Lo que se comparte entre los dos celulares. El resto (quién usa el celular, mazo abierto, etc.) queda local.
-    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'adviceChat', 'capsuleChat', 'capsulePhotoDay', 'memo', 'activity', 'questionEdits', 'rewardList', 'rewardExtra', 'rewardHidden', 'chDay', 'agenda', 'foodChat', 'foodChosen', 'foodYesterday', 'dailyQ', 'dailyQPrev', 'ingSwap', 'ingDay', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
+    const SHARED_KEYS = ['setupDone', 'p1', 'p2', 'reward', 'rewardToday', 'capsules', 'advice', 'adviceChat', 'capsuleChat', 'capsulePhotoDay', 'memo', 'points', 'activity', 'questionEdits', 'rewardList', 'rewardExtra', 'rewardHidden', 'chDay', 'agenda', 'foodChat', 'foodChosen', 'foodYesterday', 'dailyQ', 'dailyQPrev', 'ingSwap', 'ingDay', 'dayCustom', 'customList', 'challengeChats', 'challengeEdits', 'answers', 'completedChallenges', 'customChallenges', 'tasks', 'dates', 'day', 'history'];
     const MEDIA_KEYS = ['avatars', 'capsulePhotos', 'memoPhotos'];
     const ARRAY_KEYS = ['rewardList', 'rewardExtra', 'rewardHidden', 'completedChallenges', 'customChallenges', 'tasks', 'dates'];
     let fbDb = null, fbUser = null, lastSynced = {}, listeners = [];
@@ -968,7 +968,9 @@
       const out = {};
       SHARED_KEYS.forEach(k => out['data/' + k] = state[k]);
       MEDIA_KEYS.forEach(k => out['media/' + k] = state[k]);
-      return clone(out);
+      const c = clone(out);
+      ['p1', 'p2'].forEach(p => { if (c['data/' + p]) delete c['data/' + p].score; });
+      return c;
     }
 
     // Arma la lista de cambios campo por campo (equivale a PATCH): así no se pisan los datos del otro.
@@ -1111,7 +1113,7 @@
         if (remote !== null && remote !== undefined && ARRAY_KEYS.includes(key) && isObj(remote)) remote = Object.values(remote);
         const m = mergeLocal(key, remote === undefined ? null : remote, base);
         if (m.push && m.val !== null && m.val !== undefined) {
-          state[key] = m.val;
+          state[key] = m.val; if (key === 'p1' || key === 'p2' || key === 'points' || key === 'day') syncScores();
           lastSynced[prefix + key] = clone(remote === undefined ? null : remote);
           clearTimeout(pushSoon);
           pushSoon = setTimeout(saveState, 400);
@@ -1120,12 +1122,12 @@
       }
       if (val === null || val === undefined) {
         if (ARRAY_KEYS.includes(key)) val = [];
-        else if (['answers', 'history', 'challengeChats', 'challengeEdits', 'customList', 'activity', 'questionEdits', 'agenda', 'foodChat', 'adviceChat', 'capsuleChat', 'capsulePhotoDay'].includes(key)) val = {};
+        else if (['answers', 'history', 'challengeChats', 'challengeEdits', 'customList', 'activity', 'questionEdits', 'agenda', 'foodChat', 'adviceChat', 'capsuleChat', 'capsulePhotoDay', 'points'].includes(key)) val = {};
         else if (key === 'dayCustom') val = '';
         else return;
       }
       if (ARRAY_KEYS.includes(key) && isObj(val)) val = Object.values(val);
-      state[key] = val;
+      state[key] = val; if (key === 'p1' || key === 'p2' || key === 'points' || key === 'day') syncScores();
       lastSynced[prefix + key] = clone(val);
       clearTimeout(window._baseSoon);
       window._baseSoon = setTimeout(persistBase, 500);
@@ -1181,10 +1183,11 @@
       if (/Mobi|Android|iPhone|iPod/i.test(ua)) return 'Celular';
       return 'Compu';
     }
-    const roleOf = v => (v && typeof v === 'object' ? v.role : (v === 'p1' || v === 'p2' ? v : ''));
+    const roleOf = v => { const r = v && typeof v === 'object' ? v.role : String(v || '').split('|')[0]; return r === 'p1' || r === 'p2' ? r : ''; };
+    const kindOf = v => v && typeof v === 'object' ? v.kind : (String(v || '').split('|')[1] || '');
     function registerDevice() {
       if (!fbDb || !fbUser || !state.cloud.linked || !state.setupDone || state.whoPending) return;
-      fbDb.ref(`parejas/${state.cloud.room}/members/${fbUser.uid}`).set({ role: state.activeUser, kind: deviceKind(), t: Date.now() }).catch(() => {});
+      fbDb.ref(`parejas/${state.cloud.room}/members/${fbUser.uid}`).set(`${state.activeUser}|${deviceKind()}`).catch(() => {});
     }
     function otherDevicesAs(role) {
       return Object.entries(members).filter(([uid, v]) => uid !== (fbUser && fbUser.uid) && roleOf(v) === role);
@@ -1197,7 +1200,7 @@
       box.innerHTML = `<p class="text-slate-400 mb-1.5">Dispositivos conectados:</p>` + rows.map(([uid, v]) => {
         const r = roleOf(v), me = fbUser && uid === fbUser.uid;
         const who = r ? esc(state[r].name || (r === 'p1' ? 'Persona 1' : 'Persona 2')) : 'Sin elegir';
-        const kind = v && v.kind ? v.kind : 'Dispositivo';
+        const kind = kindOf(v) || 'Dispositivo';
         return `<div class="flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-lg px-3 py-2">
           <span class="text-slate-200"><i class="ti ${kind === 'Compu' ? 'ti-device-laptop' : 'ti-device-mobile'}"></i> ${who} · ${kind}${me ? ' <span class="text-cyan-300">(este)</span>' : ''}</span>
           ${me ? '' : `<button onclick="removeDevice('${uid}')" class="text-rose-300 underline">Quitar</button>`}
@@ -1242,7 +1245,7 @@
         await initCloud();
         const code = newCode();
         const base = fbDb.ref(`parejas/${code}`);
-        await base.child(`members/${fbUser.uid}`).set({ role: state.activeUser, kind: deviceKind(), t: Date.now() });
+        await base.child(`members/${fbUser.uid}`).set(`${state.activeUser}|${deviceKind()}`);
         lastSynced = {};
         state.cloud = { room: code, linked: true };
         const all = {};
@@ -2651,7 +2654,7 @@
       if (!m || m.from === state.activeUser) return;
       if (state.foodChosen && state.foodChosen.day === todayAR()) return;
       state.foodChosen = { id, text: m.text, by: m.from, day: todayAR(), ing: todayIng()[0] };
-      state[m.from].score = (state[m.from].score || 0) + 30;
+      addScore(m.from, 30);
       saveState();
       renderScoreboard();
       notifyPartner(`✅ ${state[state.activeUser].name} eligió tu idea: +30 pts`, m.text, m.from);
@@ -2780,7 +2783,7 @@
       const q = state.dailyQPrev && state.dailyQPrev.day === y ? state.dailyQPrev : dailyQOf(y), ans = state.answers[q.key] || {};
       try { localStorage.setItem(flag, '1'); } catch (e) {}
       if (ans[me]) return;
-      state[me].score = (state[me].score || 0) - 50;
+      addScore(me, -50);
       saveState();
       renderScoreboard();
       FX.cartel('😬 −50: no respondiste la pregunta de ayer');
@@ -3031,11 +3034,30 @@
       FX.brillos('✦');
     }
 
+    // ===== Puntos como lista de sumas por día (nunca se pisan entre dispositivos) =====
+    function scoreOf(p, day) {
+      const d = (state.points || {})[day || state.day || todayAR()] || {};
+      return Object.values(d).reduce((a, e) => a + (e && e.w === p ? (e.p || 0) : 0), 0);
+    }
+    function syncScores() {
+      state.p1 = state.p1 || {}; state.p2 = state.p2 || {};
+      const day = state.day || todayAR();
+      state.points = state.points || {};
+      state.p1.score = scoreOf('p1'); state.p2.score = scoreOf('p2');
+    }
+    function addScore(who, pts) {
+      const day = state.day || todayAR();
+      state.points = state.points || {};
+      state.points[day] = state.points[day] || {};
+      state.points[day]['s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = { w: who, p: pts, t: Date.now() };
+      Object.keys(state.points).sort().slice(0, -3).forEach(k => delete state.points[k]); // guarda solo los últimos 3 días
+      syncScores();
+    }
     const leaderOf = () => (state.p1.score || 0) > (state.p2.score || 0) ? 'p1' : (state.p2.score || 0) > (state.p1.score || 0) ? 'p2' : '';
 
     function addPoints(pts, emo) {
       const before = leaderOf();
-      state[state.activeUser].score = (state[state.activeUser].score || 0) + pts;
+      addScore(state.activeUser, pts);
       saveState();
       renderScoreboard();
       FX.emoji(emo || '✨');
@@ -3067,6 +3089,7 @@
         document.getElementById(`${p}-avatar-edit`).classList.toggle('hidden', !mine);
         document.getElementById(`${p}-avatar-wrap`).classList.toggle('cursor-pointer', mine);
       });
+      syncScores();
       document.getElementById('p1-score').textContent = state.p1.score || 0;
       document.getElementById('p2-score').textContent = state.p2.score || 0;
       document.getElementById('daily-reward-text').textContent = currentReward();
@@ -3237,8 +3260,9 @@
 
     async function resetDailyPoints() {
       if (await askYes('¿Reiniciar los puntos del día a 0 para ambos?', 'Reiniciar')) {
-        state.p1.score = 0;
-        state.p2.score = 0;
+        state.points = state.points || {};
+        state.points[state.day || todayAR()] = {};
+        syncScores();
         saveState();
         renderScoreboard();
       }
@@ -3293,7 +3317,7 @@
     }
 
     function startNewDay(today) {
-      const s1 = state.p1.score || 0, s2 = state.p2.score || 0;
+      const s1 = scoreOf('p1', state.day), s2 = scoreOf('p2', state.day);
       const c = state.capsules || {};
       const hadActivity = s1 || s2 || c.p1 || c.p2;
       state.history = state.history || {};
@@ -3305,8 +3329,7 @@
           reward: (state.rewardToday && state.rewardToday.day === state.day && state.rewardToday.text) || autoReward(state.day)
         };
       }
-      state.p1.score = 0;
-      state.p2.score = 0;
+      // los puntos del día nuevo arrancan solos en 0 (lista nueva)
       state.capsules = { p1: '', p2: '' };
       state.capsulePhotos = { p1: '', p2: '' };
       state.advice = { p1: '', p2: '' };
@@ -3328,7 +3351,7 @@
       state.foodChat = {};
       state.challengeChats = {};
       state.challengeEdits = {};
-      state.day = today;
+      state.day = today; syncScores();
       saveState();
       renderAll();
     }
@@ -3759,7 +3782,7 @@
       if (m[other] && !m.bonus) {
         const w = m[me] < m[other] ? me : m[other] < m[me] ? other : '';
         m.bonus = w || 'empate';
-        if (w && w !== me) { state[w].score = (state[w].score || 0) + 30; }
+        if (w && w !== me) { addScore(w, 30); }
         notifyPartner(`🧠 Memotest: ${w ? (state[w].name || '') + ' ganó' : 'empate'}`, `${fmtMs(m.p1)} vs ${fmtMs(m.p2)}`);
         addPoints(w === me ? 40 : 10, w === me ? '🏆' : '🧠');
       } else {
@@ -4058,8 +4081,8 @@
       if (c.together) {
         state.completedChallenges.push({ slot, text: c.text, user: 'Los dos', together: true, t: Date.now() });
         notifyPartner('👫 ¡Desafío de a dos cumplido! +30 para cada uno', c.text);
-        state.p1.score = (state.p1.score || 0) + 30;
-        state.p2.score = (state.p2.score || 0) + 30;
+        addScore('p1', 30);
+        addScore('p2', 30);
         saveState();
         renderScoreboard();
         FX.llamas();
@@ -4441,7 +4464,7 @@
       const others = state.cloud.linked ? otherDevicesAs(who.value) : [];
       if (changing && others.length) {
         const nm = val(`in-${who.value}-name`);
-        const kinds = others.map(([, v]) => (v && v.kind) || 'dispositivo').join(' y ');
+        const kinds = others.map(([, v]) => kindOf(v) || 'dispositivo').join(' y ');
         const yes = await askBox(`Ya hay otro dispositivo como ${nm} (${kinds}). ¿Sos vos desde otro lado?`, '', true, 'Sí, soy yo', 'No, me equivoqué');
         if (!yes) { err.textContent = 'Entonces elegí la otra persona.'; err.classList.remove('hidden'); return; }
       }
@@ -4509,7 +4532,7 @@
     }
 
     // ===== Actualización automática: si hay una versión nueva publicada, se carga sola =====
-    const APP_VERSION = '2026-12-05-c';
+    const APP_VERSION = '2026-12-08-a';
     let lastVersionCheck = 0;
     async function checkNewVersion() {
       if (Date.now() - lastVersionCheck < 60000) return;
