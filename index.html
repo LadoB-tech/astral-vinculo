@@ -675,6 +675,7 @@
         <h3 id="astro-modal-title" class="title-av text-xl">Datos de la Pareja</h3>
         <button id="astro-modal-close" onclick="closeModal('astro-modal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
+      <div class="google-box"></div>
       <div id="welcome-text" class="hidden text-xs text-slate-300 space-y-1.5">
         <p><b class="text-amber-300">1.</b> Carguen sus nombres y fechas de nacimiento (la hora y la ciudad pueden ir después).</p>
         <p><b class="text-amber-300">2.</b> Uno crea el código de vínculo y el otro se une con ese código. <button onclick="closeModal('astro-modal'); openModal('cloud-modal')" class="text-rose-300 underline">¿Ya tienen código? Unite acá.</button></p>
@@ -770,6 +771,7 @@
         <p>Código de vínculo de ustedes:</p>
         <p id="link-code-show" class="text-3xl font-semibold tracking-[0.3em] text-cyan-200"></p>
         <button onclick="copyLinkCode()" class="text-rose-200 underline">Copiar código</button>
+        <div class="google-box"></div>
         <p id="link-members" class="text-slate-400"></p>
         <div id="devices-list" class="text-left space-y-1.5"></div>
         <div id="push-status" class="rounded-xl bg-white/5 border border-white/10 p-3 text-left space-y-2"></div>
@@ -1068,11 +1070,69 @@
         fbDb = firebase.database();
       }
       if (!fbUser) {
-        const cred = await firebase.auth().signInAnonymously();
-        fbUser = cred.user;
+        // si ya entró con Google en este dispositivo, se usa esa cuenta; si no, entra como invitado
+        fbUser = await new Promise(res => { const un = firebase.auth().onAuthStateChanged(u => { un(); res(u); }); });
+        if (!fbUser) { const cred = await firebase.auth().signInAnonymously(); fbUser = cred.user; }
+        renderGoogleBox();
       }
       return true;
     }
+
+    // ===== Entrar con Google: cada uno con su cuenta, la app sabe sola quién es =====
+    const isGoogle = () => !!(fbUser && !fbUser.isAnonymous && fbUser.providerData && fbUser.providerData.some(p => p.providerId === 'google.com'));
+    function renderGoogleBox() {
+      document.querySelectorAll('.google-box').forEach(box => {
+        box.innerHTML = isGoogle()
+          ? `<div class="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-left"><i class="ti ti-brand-google text-pink-300"></i><span class="text-xs text-slate-200">Conectado con Google como <b>${esc(fbUser.displayName || fbUser.email || '')}</b></span></div>`
+          : `<button onclick="googleSignIn()" class="w-full flex items-center justify-center gap-2 bg-white text-slate-900 font-bold rounded-xl py-2.5"><i class="ti ti-brand-google"></i> Entrar con Google</button>
+             <p class="text-[11px] text-slate-400 mt-1">Así la app sabe siempre quién sos, en el celu y en la compu.</p>`;
+      });
+    }
+    async function googleSignIn() {
+      if (!(await initCloud())) { FX.cartel('Sin conexión, probá de nuevo'); return; }
+      const prov = new firebase.auth.GoogleAuthProvider();
+      prov.setCustomParameters({ prompt: 'select_account' });
+      const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+      try {
+        if (standalone && /iPhone|iPad|iPod/i.test(navigator.userAgent)) { await firebase.auth().signInWithRedirect(prov); return; }
+        const cred = await firebase.auth().signInWithPopup(prov);
+        await afterGoogle(cred.user);
+      } catch (e) {
+        if (e && e.code === 'auth/popup-blocked') { await firebase.auth().signInWithRedirect(prov); return; }
+        if (e && e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') FX.cartel('No se pudo entrar con Google' + (e.code ? ' (' + e.code + ')' : ''));
+      }
+    }
+    async function afterGoogle(u) {
+      const oldUid = fbUser && fbUser.uid;
+      fbUser = u;
+      // dispositivo nuevo sin código: busca a qué pareja pertenece esta cuenta
+      if (!state.cloud.linked) {
+        try {
+          const r = (await fbDb.ref('usuarios/' + u.uid).once('value')).val();
+          if (r && r.room) { const inp = document.getElementById('join-code-input'); if (inp) { inp.value = r.room; await joinLink(); } }
+        } catch (e) {}
+      }
+      if (state.cloud.linked) {
+        const base = fbDb.ref(`parejas/${state.cloud.room}`);
+        let mine = null;
+        try { mine = (await base.child('members/' + u.uid).once('value')).val(); } catch (e) {}
+        const r = roleOf(mine);
+        if (r) { state.activeUser = r; delete state.whoPending; }
+        try { await base.child('members/' + u.uid).set(`${state.activeUser}|${deviceKind()}`); } catch (e) {}
+        if (oldUid && oldUid !== u.uid) base.child('members/' + oldUid).remove().catch(() => {});
+        fbDb.ref('usuarios/' + u.uid).set({ room: state.cloud.room, role: state.activeUser }).catch(() => {});
+        localStorage.setItem('astral_vinculo_v2', JSON.stringify(state));
+        listenCouple();
+      }
+      renderGoogleBox();
+      renderAll();
+      FX.cartel('¡Listo! Entraste como ' + (u.displayName || u.email || 'vos'));
+    }
+    // vuelta del inicio de sesión en iPhone (redirect)
+    setTimeout(() => {
+      if (typeof firebase === 'undefined' || !cloudReady()) return;
+      initCloud().then(() => firebase.auth().getRedirectResult()).then(c => { if (c && c.user) afterGoogle(c.user); }).catch(() => {});
+    }, 800);
 
     // ===== Que nunca se pierda lo guardado en el celu antes de conectarse =====
     // Se guarda una copia de lo último sincronizado; al conectar, lo que se cambió en el celu
@@ -4575,7 +4635,7 @@
     }
 
     // ===== Actualización automática: si hay una versión nueva publicada, se carga sola =====
-    const APP_VERSION = '2026-12-10-a';
+    const APP_VERSION = '2026-12-10-b';
     let lastVersionCheck = 0;
     async function checkNewVersion() {
       if (Date.now() - lastVersionCheck < 60000) return;
@@ -4602,6 +4662,7 @@
     ['agenda', 'fechas'].forEach(k => { try { if (localStorage.getItem('av_more_' + k) === '1') toggleMore(k, true); } catch (e) {} });
     renderAll();
     setTimeout(showFestejo, 2500);
+    renderGoogleBox();
     FX.renderMute();
     loadSheet();
     setTimeout(checkDailyQPenalty, 4000);
