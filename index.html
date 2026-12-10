@@ -987,9 +987,30 @@
     function saveState() {
       localStorage.setItem('astral_vinculo_v2', JSON.stringify(state));
       if (!fbDb || !state.cloud.linked) return;
+      // 1) Mientras no llegó todo de la nube, este dispositivo NO manda nada (así uno viejo no pisa lo de hoy)
+      if (!cloudSynced) return;
       const now = pickSynced();
       const changes = {};
       Object.keys(now).forEach(k => diffInto(k, lastSynced[k], now[k], changes));
+      const today = todayAR(), allowDel = !!window._allowDelete;
+      const staleDev = !state.day || state.day < today;
+      // Puntos y mensajes se mandan de a uno (nunca se reemplaza la lista entera del otro)
+      Object.keys(changes).forEach(k => {
+        const v = changes[k];
+        const lvl = /^data\/points$/.test(k) ? 2 : /^data\/points\/[^/]+$/.test(k) || /^data\/(capsuleChat|adviceChat)$/.test(k) ? 1 : 0;
+        if (!lvl || !isObj(v)) return;
+        delete changes[k];
+        Object.entries(v).forEach(([a1, v1]) => {
+          if (lvl === 2 && isObj(v1)) Object.entries(v1).forEach(([a2, v2]) => { changes[`${k}/${a1}/${a2}`] = v2; });
+          else changes[`${k}/${a1}`] = v1;
+        });
+      });
+      Object.keys(changes).forEach(k => {
+        // 2) Puntos y mensajes: solo se agregan, nunca se borran (salvo borrar uno propio o reiniciar a mano)
+        if (changes[k] === null && !allowDel && /^data\/(points|capsuleChat|adviceChat)(\/|$)/.test(k)) delete changes[k];
+        // 3) Un dispositivo que todavía cree que es otro día no puede tocar lo del día
+        else if (staleDev && /^data\/(capsules|advice|adviceChat|capsuleChat|capsulePhotoDay|memo|challengeChats|foodChat|foodChosen|completedChallenges|rewardToday|dailyQ|day)(\/|$)/.test(k)) delete changes[k];
+      });
       lastSynced = now;
       persistBase();
       if (Object.keys(changes).length) {
@@ -1135,7 +1156,7 @@
 
     // El cambio de día solo se hace cuando ya llegaron los datos de la nube,
     // así un celu que se abre tarde no pisa los puntos que el otro ya sumó hoy.
-    let cloudSynced = false;
+    var cloudSynced = false;
     function listenCouple() {
       listeners.forEach(off => off());
       listeners = [];
@@ -1154,7 +1175,7 @@
               gotKeys.add(key);
               if (gotKeys.size >= SHARED_KEYS.length) {
                 cloudSynced = true;
-                setTimeout(() => { checkNewDay(); checkDailyQPenalty(); }, 500);
+                setTimeout(() => { saveState(); checkNewDay(); checkDailyQPenalty(); }, 500);
               }
             }
           };
@@ -2568,7 +2589,7 @@
       box.innerHTML = `
         ${yLine}
         <div class="flex items-center gap-3 mt-2">
-          <span class="text-5xl leading-none">${emo}</span>
+          ${ingIcon(emo, cat)}
           <div class="min-w-0">
             <p class="text-xl font-medium text-white leading-tight">${esc(name)}</p>
             <span class="inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-full" style="color:${CAT_COLOR[cat] || '#94A3B8'};background:${CAT_COLOR[cat] || '#94A3B8'}22;border:1px solid ${CAT_COLOR[cat] || '#94A3B8'}55">${esc(cat)}</span>
@@ -2618,6 +2639,15 @@
       if (fi && draft) fi.value = draft;
       if (fi && hadFocus) fi.focus();
     }
+    // El ícono del ingrediente puede ser un emoji o el link de una imagen (desde la planilla)
+    function ingIcon(emo, cat) {
+      const v = String(emo || '').trim();
+      if (/^https?:\/\//i.test(v)) {
+        const fb = { 'Proteína': '🍗', 'Verdura': '🥦', 'Fruta': '🍎', 'Cereal': '🌾', 'Legumbre': '🫘', 'Lácteo': '🧀' }[cat] || '🍽️';
+        return `<img src="${esc(v)}" alt="" referrerpolicy="no-referrer" class="w-14 h-14 rounded-2xl object-cover shrink-0" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'text-5xl leading-none',textContent:'${fb}'}))">`;
+      }
+      return `<span class="text-5xl leading-none">${esc(v)}</span>`;
+    }
     function renderFoodTeaser() {
       const box = document.getElementById('food-teaser');
       if (!box) return;
@@ -2628,7 +2658,7 @@
         : n ? `${n} ${n === 1 ? 'idea propuesta' : 'ideas propuestas'} · tocá para ver`
         : '¿Qué cocinamos? Proponé una idea y ganá puntos';
       box.innerHTML = `<div class="flex items-center gap-3">
-          <span class="text-5xl leading-none">${emo}</span>
+          ${ingIcon(emo, cat)}
           <div class="flex-1 min-w-0">
             <span class="card-label text-amber-300"><i class="ti ti-salad"></i> Ingrediente de hoy</span>
             <p class="text-2xl font-medium text-white leading-tight">${esc(name)} <span class="text-xs align-middle font-semibold px-2 py-0.5 rounded-full" style="color:${CAT_COLOR[cat] || '#94A3B8'};background:${CAT_COLOR[cat] || '#94A3B8'}22">${esc(cat)}</span></p>
@@ -2689,7 +2719,11 @@
       // si ya quedó fijada la pregunta de ese día, se mantiene aunque cambie la planilla
       const fixed = state.dailyQ && state.dailyQ.day === day ? state.dailyQ : (state.dailyQPrev && state.dailyQPrev.day === day ? state.dailyQPrev : null);
       if (fixed) { const f = findQKey(fixed.key); if (f) return { deck: f[0], idx: f[1], key: fixed.key }; }
-      const [deck, idx] = all[(n * step + 5) % all.length];
+      let pos = (n * step + 5) % all.length;
+      if (day >= todayAR()) { // días nuevos: se saltean las que ya respondieron los dos (los días pasados no se tocan)
+        for (let j = 0; j < all.length && bothAnswered(qk(all[pos][0], all[pos][1])); j++) pos = (pos + 1) % all.length;
+      }
+      const [deck, idx] = all[pos];
       return { deck, idx, key: qk(deck, idx) };
     }
     const qTextOf = (deck, idx) => (state.questionEdits || {})[qk(deck, idx)] || QUESTIONS[deck][idx];
@@ -3125,8 +3159,11 @@
     }
 
     function currentReward() {
-      const rt = state.rewardToday;
-      return rt && rt.day === todayAR() && rt.text ? rt.text : autoReward(todayAR());
+      const rt = state.rewardToday, t = todayAR();
+      if (rt && rt.day === t && rt.text) return rt.text;
+      const auto = autoReward(t);
+      if (auto && state.setupDone) { state.rewardToday = { day: t, text: auto }; setTimeout(saveState, 0); } // queda fijo aunque cambie la planilla
+      return auto;
     }
 
     // Panel de premios: elegir el de hoy, escribir uno, y armar "Nuestros premios"
@@ -3263,7 +3300,7 @@
         state.points = state.points || {};
         state.points[state.day || todayAR()] = {};
         syncScores();
-        saveState();
+        window._allowDelete = true; saveState(); window._allowDelete = false;
         renderScoreboard();
       }
     }
@@ -3453,7 +3490,7 @@
         const d = m && (m.day || (m.t > 1000 ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date(m.t)) : ''));
         if (!m || !d || d !== today) { delete chat[id]; gone = true; }
       });
-      if (gone) setTimeout(saveState, 0);
+      if (gone) setTimeout(() => { window._allowDelete = true; saveState(); window._allowDelete = false; }, 0);
     }
     function adviceMsgs() {
       // los consejos de antes (uno por persona) pasan a ser los primeros mensajes, sin duplicarse
@@ -3484,9 +3521,11 @@
     function deleteAdvice(id) {
       const m = (state.adviceChat || {})[id];
       if (!m || m.from !== state.activeUser) return;
+      window._allowDelete = true;
       delete state.adviceChat[id];
       if (id.startsWith('old_')) { state.adviceChat[id] = { from: m.from, text: '', t: m.t }; state.advice[m.from] = ''; }
       saveState();
+      window._allowDelete = false;
       renderAdvice();
     }
 
@@ -3819,9 +3858,13 @@
       renderQuestion();
     }
 
+    const bothAnswered = key => { const a = (state.answers || {})[key] || {}; return !!(a.p1 && a.p2); };
     function nextQuestion() {
       const list = QUESTIONS[state.deck];
-      state.qIdx = (state.qIdx + 1) % list.length;
+      let i = state.qIdx, tries = 0;
+      do { i = (i + 1) % list.length; tries++; } while (state.deck !== 'calificar' && bothAnswered(qk(state.deck, i)) && tries < list.length);
+      if (state.deck !== 'calificar' && bothAnswered(qk(state.deck, i))) { FX.cartel('¡Ya respondieron todas las de este mazo! 🎉 Probá otra categoría'); return; }
+      state.qIdx = i;
       saveState();
       renderQuestion();
     }
@@ -4532,7 +4575,7 @@
     }
 
     // ===== Actualización automática: si hay una versión nueva publicada, se carga sola =====
-    const APP_VERSION = '2026-12-08-a';
+    const APP_VERSION = '2026-12-10-a';
     let lastVersionCheck = 0;
     async function checkNewVersion() {
       if (Date.now() - lastVersionCheck < 60000) return;
